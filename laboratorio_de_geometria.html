@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Laboratorio de Geometría 2D y 3D • Primaria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      font-family: 'Fredoka', cursive, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .btn-bouncy {
+      transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.16);
+      cursor: pointer;
+    }
+    .btn-bouncy:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    @keyframes goldenGlow {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.4)); }
+      50% { filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.9)); }
+    }
+    .glow-gold { animation: goldenGlow 2s infinite ease-in-out; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-sky-50 to-teal-50 h-[100dvh] text-slate-800 flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+
+  <!-- ENCABEZADO COMPACTO -->
+  <header class="w-full max-w-4xl mx-auto flex items-center justify-between bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-sm border-2 border-indigo-200 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl shadow-inner shrink-0">
+        📐
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-lg font-bold text-indigo-950 leading-tight truncate">Laboratorio de Geometría</h1>
+        <p class="hidden sm:block text-[11px] text-indigo-700 font-semibold truncate">¡Figuras 2D, perímetro, área y cuerpos 3D!</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-sound" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border border-indigo-300 text-sm flex items-center justify-center active:scale-95" title="Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center px-2.5 py-1 bg-amber-100 border border-amber-300 text-amber-900 rounded-xl text-[11px] font-bold">
+        ⭐ 1° a 6°
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL SIN SCROLL -->
+  <main class="w-full max-w-4xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/85 backdrop-blur-sm rounded-2xl border-2 border-slate-200 shadow-sm shrink-0">
+      <button id="tab-geoboard" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow flex items-center justify-center gap-1">
+        <span>📍</span> <span class="truncate">Geoplano</span>
+      </button>
+      <button id="tab-3d" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-indigo-100 flex items-center justify-center gap-1">
+        <span>🧊</span> <span class="truncate">Cuerpos 3D</span>
+      </button>
+      <button id="tab-detective" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-indigo-100 flex items-center justify-center gap-1">
+        <span>🕵️</span> <span class="truncate">Detective</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         VISTA 1: GEOPLANO TÁCTIL
+    ========================================================================= -->
+    <section id="view-geoboard" class="bg-white/95 rounded-3xl p-2 sm:p-3.5 shadow-xl border-4 border-indigo-200 flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+
+      <!-- Métricas compactas -->
+      <div class="grid grid-cols-4 gap-1.5 text-center shrink-0">
+        <div class="bg-indigo-50 py-1 px-1 rounded-xl border border-indigo-200">
+          <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Figura</span>
+          <span id="geo-shape-name" class="text-[11px] sm:text-xs font-bold text-indigo-700 truncate block">Triángulo</span>
+        </div>
+        <div class="bg-rose-50 py-1 px-1 rounded-xl border border-rose-200">
+          <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Vértices</span>
+          <span id="geo-vertices-count" class="text-xs sm:text-sm font-bold text-rose-600">3</span>
+        </div>
+        <div class="bg-emerald-50 py-1 px-1 rounded-xl border border-emerald-300">
+          <span class="text-[8px] uppercase font-bold text-emerald-700 block leading-none">Área</span>
+          <span id="geo-area" class="text-xs sm:text-sm font-bold text-emerald-700">2.0 u²</span>
+        </div>
+        <div class="bg-sky-50 py-1 px-1 rounded-xl border border-sky-300">
+          <span class="text-[8px] uppercase font-bold text-sky-700 block leading-none">Perímetro</span>
+          <span id="geo-perimeter" class="text-xs sm:text-sm font-bold text-sky-700">6.5 u</span>
+        </div>
+      </div>
+
+      <!-- Canvas del Geoplano (se adapta al espacio libre) -->
+      <div class="flex-1 min-h-[180px] bg-amber-50 rounded-2xl p-2 border-4 border-amber-200 shadow-inner flex flex-col items-center justify-center relative touch-none overflow-hidden">
+        <canvas id="geoboard-canvas" class="h-full max-h-full aspect-square max-w-full block rounded-xl bg-[#fef8ee] shadow-sm cursor-pointer"></canvas>
+      </div>
+
+      <!-- Botonera horizontal de figuras rápidas -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 pb-0.5">
+        <button type="button" onclick="setGeoPreset('triangle')" class="btn-bouncy py-1.5 px-2.5 bg-white border-2 border-indigo-200 text-indigo-900 rounded-xl text-[11px] font-bold shrink-0">🔺 Triángulo</button>
+        <button type="button" onclick="setGeoPreset('square')" class="btn-bouncy py-1.5 px-2.5 bg-white border-2 border-indigo-200 text-indigo-900 rounded-xl text-[11px] font-bold shrink-0">🟩 Cuadrado</button>
+        <button type="button" onclick="setGeoPreset('rectangle')" class="btn-bouncy py-1.5 px-2.5 bg-white border-2 border-indigo-200 text-indigo-900 rounded-xl text-[11px] font-bold shrink-0">🟦 Rectángulo</button>
+        <button type="button" onclick="setGeoPreset('trapezoid')" class="btn-bouncy py-1.5 px-2.5 bg-white border-2 border-indigo-200 text-indigo-900 rounded-xl text-[11px] font-bold shrink-0">📐 Trapecio</button>
+        <button type="button" onclick="setGeoPreset('house')" class="btn-bouncy py-1.5 px-2.5 bg-white border-2 border-indigo-200 text-indigo-900 rounded-xl text-[11px] font-bold shrink-0">🏠 Casita</button>
+        <button id="btn-clear-geo" type="button" class="btn-bouncy py-1.5 px-2.5 bg-rose-100 border-2 border-rose-300 text-rose-800 rounded-xl text-[11px] font-bold shrink-0">🧹 Reiniciar</button>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 2: CUERPOS 3D (Three.js)
+    ========================================================================= -->
+    <section id="view-3d" class="hidden bg-white/95 rounded-3xl p-2 sm:p-3.5 shadow-xl border-4 border-sky-200 flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+
+      <!-- Selector horizontal de cuerpos 3D -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 pb-0.5">
+        <button type="button" onclick="loadBody3D('cube')" id="btn-body-cube" class="body-btn py-1.5 px-3 rounded-xl text-[11px] font-bold shrink-0 bg-sky-500 text-white shadow">🎲 Cubo</button>
+        <button type="button" onclick="loadBody3D('prism')" id="btn-body-prism" class="body-btn py-1.5 px-3 rounded-xl text-[11px] font-bold shrink-0 bg-white border border-slate-300 text-slate-700">📦 Prisma</button>
+        <button type="button" onclick="loadBody3D('pyramid')" id="btn-body-pyramid" class="body-btn py-1.5 px-3 rounded-xl text-[11px] font-bold shrink-0 bg-white border border-slate-300 text-slate-700">⛺ Pirámide</button>
+        <button type="button" onclick="loadBody3D('cylinder')" id="btn-body-cylinder" class="body-btn py-1.5 px-3 rounded-xl text-[11px] font-bold shrink-0 bg-white border border-slate-300 text-slate-700">🛢️ Cilindro</button>
+        <button type="button" onclick="loadBody3D('cone')" id="btn-body-cone" class="body-btn py-1.5 px-3 rounded-xl text-[11px] font-bold shrink-0 bg-white border border-slate-300 text-slate-700">🍦 Cono</button>
+        <button type="button" onclick="loadBody3D('sphere')" id="btn-body-sphere" class="body-btn py-1.5 px-3 rounded-xl text-[11px] font-bold shrink-0 bg-white border border-slate-300 text-slate-700">⚽ Esfera</button>
+      </div>
+
+      <!-- Visor 3D (flex-1) -->
+      <div class="relative w-full flex-1 min-h-[180px] bg-gradient-to-b from-slate-900 to-indigo-950 rounded-2xl border-4 border-slate-800 overflow-hidden shadow-inner">
+        <div id="three-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+        <div class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-slate-900/80 border border-slate-700 text-[10px] font-bold text-slate-300 pointer-events-none">
+          🔄 Girá con el dedo (360°)
+        </div>
+
+        <div class="absolute bottom-2 inset-x-2 flex items-center justify-center gap-1.5">
+          <button id="toggle-faces" type="button" class="btn-bouncy px-2.5 py-1 bg-sky-600/95 text-white rounded-xl text-[11px] font-bold border border-sky-400">🟦 Caras</button>
+          <button id="toggle-edges" type="button" class="btn-bouncy px-2.5 py-1 bg-amber-500/95 text-white rounded-xl text-[11px] font-bold border border-amber-300">🟡 Aristas</button>
+          <button id="toggle-vertices" type="button" class="btn-bouncy px-2.5 py-1 bg-rose-500/95 text-white rounded-xl text-[11px] font-bold border border-rose-300">🔴 Vértices</button>
+        </div>
+      </div>
+
+      <!-- Ficha de datos 3D -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center shrink-0">
+        <div class="bg-sky-50 border border-sky-200 p-1.5 rounded-xl">
+          <span class="text-[9px] uppercase font-bold text-slate-500 block leading-none">Tipo</span>
+          <span id="body-type" class="text-[11px] font-bold text-sky-900">Poliedro Regular</span>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 p-1.5 rounded-xl">
+          <span class="text-[9px] uppercase font-bold text-slate-500 block leading-none">Caras</span>
+          <span id="body-faces" class="text-[11px] font-bold text-indigo-700">6 planas</span>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 p-1.5 rounded-xl">
+          <span class="text-[9px] uppercase font-bold text-slate-500 block leading-none">Aristas</span>
+          <span id="body-edges" class="text-[11px] font-bold text-amber-700">12 rectas</span>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 p-1.5 rounded-xl">
+          <span class="text-[9px] uppercase font-bold text-slate-500 block leading-none">Vértices</span>
+          <span id="body-vertices" class="text-[11px] font-bold text-rose-700">8 esquinas</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 3: DETECTIVE GEOMÉTRICO
+    ========================================================================= -->
+    <section id="view-detective" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-amber-200 flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="flex items-center justify-between bg-amber-50 px-3 py-1.5 rounded-2xl border-2 border-amber-200 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl glow-gold">🕵️‍♂️</span>
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-amber-950">Detective Geométrico</div>
+            <div class="text-[10px] text-amber-700">¡Adiviná la figura secreta!</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Pts</span>
+            <span id="detective-score" class="text-base font-bold text-amber-600 leading-none">0</span>
+          </div>
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Racha</span>
+            <span id="detective-streak" class="text-base font-bold text-indigo-600 leading-none">⭐0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-sky-950 rounded-2xl p-4 text-white shadow-lg flex-1 flex flex-col justify-center text-center gap-2">
+        <span class="inline-block mx-auto px-3 py-0.5 rounded-full bg-sky-400 text-sky-950 text-[10px] font-bold uppercase">Caso #<span id="case-number">1</span></span>
+        <h3 id="detective-clue" class="text-base sm:text-xl font-bold leading-snug"></h3>
+        <p id="detective-extra-hint" class="text-[11px] sm:text-xs text-sky-200 italic"></p>
+      </div>
+
+      <div id="detective-options" class="grid grid-cols-2 gap-2 shrink-0"></div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-500 font-bold shrink-0">
+        <span>Elegí la respuesta correcta</span>
+        <button id="btn-skip-detective" type="button" class="underline hover:text-indigo-700">Siguiente ⏭️</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-4 py-2 rounded-2xl bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border border-slate-700 whitespace-nowrap">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    let audioCtx = null, soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playPluckSound(freq = 320) {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), now = audioCtx.currentTime;
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now); osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+        gain.gain.setValueAtTime(0.24, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.15);
+      } catch (e) {}
+    }
+
+    function playChimeSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        [440, 554.37, 659.25, 880].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), t = audioCtx.currentTime + idx * 0.06;
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.18, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.4);
+        });
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', ok = true) {
+      const toast = document.getElementById('toast-msg'), box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+      box.className = ok
+        ? 'px-4 py-2 rounded-2xl bg-emerald-900 text-emerald-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-emerald-400 whitespace-nowrap'
+        : 'px-4 py-2 rounded-2xl bg-rose-900 text-rose-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-rose-400 whitespace-nowrap';
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 2200);
+    }
+
+    // GEOPLANO TÁCTIL
+    const geoCanvas = document.getElementById('geoboard-canvas'), geoCtx = geoCanvas.getContext('2d');
+    const GRID_SIZE = 5;
+    let pegs = [], activePolygon = [{ r: 1, c: 2 }, { r: 3, c: 1 }, { r: 3, c: 3 }], draggingIndex = -1;
+
+    function resizeGeoboard() {
+      const r = geoCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      geoCanvas.width = Math.round(r.width * dpr);
+      geoCanvas.height = Math.round(r.height * dpr);
+      geoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      calculatePegPositions(r.width, r.height);
+      drawGeoboard();
+    }
+    window.addEventListener('resize', resizeGeoboard);
+
+    function calculatePegPositions(w, h) {
+      pegs = [];
+      const pad = 28, sx = (w - pad * 2) / (GRID_SIZE - 1), sy = (h - pad * 2) / (GRID_SIZE - 1);
+      for (let r = 0; r < GRID_SIZE; r++)
+        for (let c = 0; c < GRID_SIZE; c++)
+          pegs.push({ r, c, x: pad + c * sx, y: pad + r * sy });
+    }
+
+    const getPeg = (r, c) => pegs.find(p => p.r === r && p.c === c) || { x: 0, y: 0 };
+
+    function drawGeoboard() {
+      const r = geoCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      geoCtx.clearRect(0, 0, r.width, r.height);
+
+      geoCtx.strokeStyle = '#f1e2cd'; geoCtx.lineWidth = 1.5;
+      for (let i = 0; i < GRID_SIZE; i++) {
+        const h0 = getPeg(i, 0), h1 = getPeg(i, GRID_SIZE - 1);
+        geoCtx.beginPath(); geoCtx.moveTo(h0.x, h0.y); geoCtx.lineTo(h1.x, h1.y); geoCtx.stroke();
+        const v0 = getPeg(0, i), v1 = getPeg(GRID_SIZE - 1, i);
+        geoCtx.beginPath(); geoCtx.moveTo(v0.x, v0.y); geoCtx.lineTo(v1.x, v1.y); geoCtx.stroke();
+      }
+
+      if (activePolygon.length >= 3) {
+        geoCtx.beginPath();
+        const p0 = getPeg(activePolygon[0].r, activePolygon[0].c);
+        geoCtx.moveTo(p0.x, p0.y);
+        for (let i = 1; i < activePolygon.length; i++) {
+          const pt = getPeg(activePolygon[i].r, activePolygon[i].c);
+          geoCtx.lineTo(pt.x, pt.y);
+        }
+        geoCtx.closePath();
+        geoCtx.fillStyle = 'rgba(79, 70, 229, 0.22)'; geoCtx.fill();
+        geoCtx.strokeStyle = '#4338ca'; geoCtx.lineWidth = 4.5; geoCtx.lineJoin = 'round'; geoCtx.stroke();
+      }
+
+      pegs.forEach(peg => {
+        const isV = activePolygon.some(v => v.r === peg.r && v.c === peg.c);
+        geoCtx.fillStyle = '#d4c0a5'; geoCtx.beginPath(); geoCtx.arc(peg.x, peg.y + 2, 6.5, 0, Math.PI * 2); geoCtx.fill();
+        geoCtx.fillStyle = isV ? '#f43f5e' : '#78716c'; geoCtx.beginPath(); geoCtx.arc(peg.x, peg.y, isV ? 7.5 : 5, 0, Math.PI * 2); geoCtx.fill();
+      });
+
+      let area = 0, perim = 0, n = activePolygon.length;
+      for (let i = 0; i < n; i++) {
+        const p1 = activePolygon[i], p2 = activePolygon[(i + 1) % n];
+        area += (p1.c * p2.r) - (p2.c * p1.r);
+        perim += Math.hypot(p2.c - p1.c, p2.r - p1.r);
+      }
+      document.getElementById('geo-vertices-count').textContent = n;
+      document.getElementById('geo-area').textContent = `${(Math.abs(area) / 2).toFixed(1)} u²`;
+      document.getElementById('geo-perimeter').textContent = `${perim.toFixed(1)} u`;
+      let name = 'Polígono';
+      if (n === 3) name = 'Triángulo';
+      else if (n === 4) {
+        const d01 = Math.hypot(activePolygon[0].c - activePolygon[1].c, activePolygon[0].r - activePolygon[1].r);
+        const d12 = Math.hypot(activePolygon[1].c - activePolygon[2].c, activePolygon[1].r - activePolygon[2].r);
+        name = Math.abs(d01 - d12) < 0.1 ? 'Cuadrado' : 'Rectángulo';
+      } else if (n === 5) name = 'Casita';
+      document.getElementById('geo-shape-name').textContent = name;
+    }
+
+    window.setGeoPreset = (type) => {
+      if (type === 'triangle') activePolygon = [{ r: 1, c: 2 }, { r: 3, c: 1 }, { r: 3, c: 3 }];
+      else if (type === 'square') activePolygon = [{ r: 1, c: 1 }, { r: 1, c: 3 }, { r: 3, c: 3 }, { r: 3, c: 1 }];
+      else if (type === 'rectangle') activePolygon = [{ r: 1, c: 0 }, { r: 1, c: 4 }, { r: 3, c: 4 }, { r: 3, c: 0 }];
+      else if (type === 'trapezoid') activePolygon = [{ r: 1, c: 1 }, { r: 1, c: 3 }, { r: 3, c: 4 }, { r: 3, c: 0 }];
+      else if (type === 'house') activePolygon = [{ r: 0, c: 2 }, { r: 2, c: 4 }, { r: 4, c: 4 }, { r: 4, c: 0 }, { r: 2, c: 0 }];
+      playPluckSound(480); drawGeoboard();
+    };
+    document.getElementById('btn-clear-geo').onclick = () => { activePolygon = [{ r: 1, c: 1 }, { r: 1, c: 3 }, { r: 3, c: 2 }]; playPluckSound(300); drawGeoboard(); };
+
+    const getPt = (e) => {
+      const r = geoCanvas.getBoundingClientRect();
+      return { x: (e.touches ? e.touches[0].clientX : e.clientX) - r.left, y: (e.touches ? e.touches[0].clientY : e.clientY) - r.top };
+    };
+    const closestPeg = (x, y) => {
+      let best = null, dMin = 30;
+      pegs.forEach(p => { const d = Math.hypot(p.x - x, p.y - y); if (d < dMin) { dMin = d; best = p; } });
+      return best;
+    };
+
+    const onDown = (e) => {
+      const pos = getPt(e), p = closestPeg(pos.x, pos.y);
+      if (!p) return;
+      const idx = activePolygon.findIndex(v => v.r === p.r && v.c === p.c);
+      if (idx !== -1) { draggingIndex = idx; playPluckSound(380); }
+      else { activePolygon.push({ r: p.r, c: p.c }); draggingIndex = activePolygon.length - 1; playPluckSound(520); drawGeoboard(); }
+    };
+    const onMove = (e) => {
+      if (draggingIndex === -1) return;
+      e.preventDefault();
+      const pos = getPt(e), p = closestPeg(pos.x, pos.y);
+      if (p && !activePolygon.some((v, i) => i !== draggingIndex && v.r === p.r && v.c === p.c)) {
+        activePolygon[draggingIndex] = { r: p.r, c: p.c };
+        playPluckSound(300 + (p.r + p.c) * 40); drawGeoboard();
+      }
+    };
+    geoCanvas.addEventListener('mousedown', onDown); geoCanvas.addEventListener('touchstart', onDown, { passive: false });
+    window.addEventListener('mousemove', onMove); window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', () => draggingIndex = -1); window.addEventListener('touchend', () => draggingIndex = -1);
+
+    // CUERPOS 3D (Three.js)
+    const threeContainer = document.getElementById('three-container');
+    let scene3d, camera3d, renderer3d, controls3d, currentMesh = null, edgesMesh = null;
+    const verticesGroup = new THREE.Group();
+    let showFaces = true, showEdges = true, showVertices = true;
+
+    const BODIES = {
+      cube: { type: 'Poliedro Regular', faces: '6 planas', edges: '12 rectas', vertices: '8 esquinas', geo: () => new THREE.BoxGeometry(2.3, 2.3, 2.3) },
+      prism: { type: 'Poliedro', faces: '6 planas', edges: '12 rectas', vertices: '8 esquinas', geo: () => new THREE.BoxGeometry(1.7, 3.0, 1.7) },
+      pyramid: { type: 'Poliedro', faces: '5 caras', edges: '8 rectas', vertices: '5 esquinas', geo: () => new THREE.ConeGeometry(1.9, 2.9, 4) },
+      cylinder: { type: 'Cuerpo Redondo', faces: '3 caras', edges: '2 curvas', vertices: '0 esquinas', geo: () => new THREE.CylinderGeometry(1.25, 1.25, 2.8, 32) },
+      cone: { type: 'Cuerpo Redondo', faces: '2 caras', edges: '1 curva', vertices: '1 cúspide', geo: () => new THREE.ConeGeometry(1.5, 2.8, 32) },
+      sphere: { type: 'Cuerpo Redondo', faces: '1 curva', edges: '0 aristas', vertices: '0 esquinas', geo: () => new THREE.SphereGeometry(1.55, 32, 32) }
+    };
+
+    function init3D() {
+      scene3d = new THREE.Scene();
+      camera3d = new THREE.PerspectiveCamera(45, (threeContainer.clientWidth || 300) / (threeContainer.clientHeight || 220), 0.1, 100);
+      camera3d.position.set(3.8, 2.8, 4.8);
+      renderer3d = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer3d.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer3d.setSize(threeContainer.clientWidth || 300, threeContainer.clientHeight || 220);
+      threeContainer.appendChild(renderer3d.domElement);
+      controls3d = new THREE.OrbitControls(camera3d, renderer3d.domElement);
+      controls3d.enableDamping = true; controls3d.autoRotate = true; controls3d.autoRotateSpeed = 1.2;
+      scene3d.add(new THREE.AmbientLight(0xffffff, 0.75));
+      const d1 = new THREE.DirectionalLight(0x38bdf8, 1.2); d1.position.set(5, 8, 5); scene3d.add(d1);
+      const d2 = new THREE.DirectionalLight(0xf59e0b, 0.8); d2.position.set(-5, -4, -4); scene3d.add(d2);
+      scene3d.add(verticesGroup);
+      loadBody3D('cube');
+      (function loop() { requestAnimationFrame(loop); controls3d.update(); renderer3d.render(scene3d, camera3d); })();
+    }
+
+    window.loadBody3D = (key) => {
+      const info = BODIES[key];
+      document.querySelectorAll('.body-btn').forEach(b => b.className = 'body-btn py-1.5 px-3 rounded-xl text-[11px] font-bold shrink-0 bg-white border border-slate-300 text-slate-700');
+      document.getElementById(`btn-body-${key}`).className = 'body-btn py-1.5 px-3 rounded-xl text-[11px] font-bold shrink-0 bg-sky-500 text-white shadow';
+      document.getElementById('body-type').textContent = info.type;
+      document.getElementById('body-faces').textContent = info.faces;
+      document.getElementById('body-edges').textContent = info.edges;
+      document.getElementById('body-vertices').textContent = info.vertices;
+
+      if (currentMesh) scene3d.remove(currentMesh);
+      if (edgesMesh) scene3d.remove(edgesMesh);
+      while (verticesGroup.children.length) verticesGroup.remove(verticesGroup.children[0]);
+
+      const geo = info.geo();
+      currentMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.25, transparent: true, opacity: showFaces ? 0.82 : 0.08, side: THREE.DoubleSide }));
+      scene3d.add(currentMesh);
+      edgesMesh = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: showEdges ? 1 : 0 }));
+      scene3d.add(edgesMesh);
+
+      if (key !== 'sphere') {
+        const attr = geo.attributes.position, uniq = [];
+        for (let i = 0; i < attr.count; i++) {
+          const v = new THREE.Vector3().fromBufferAttribute(attr, i);
+          if (!uniq.some(u => u.distanceTo(v) < 0.05)) uniq.push(v);
+        }
+        const sg = new THREE.SphereGeometry(0.11, 14, 14), sm = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x881337 });
+        uniq.forEach(pt => { const m = new THREE.Mesh(sg, sm); m.position.copy(pt); m.visible = showVertices; verticesGroup.add(m); });
+      }
+      playPluckSound(400);
+    };
+
+    document.getElementById('toggle-faces').onclick = (e) => { showFaces = !showFaces; if (currentMesh) currentMesh.material.opacity = showFaces ? 0.82 : 0.08; e.currentTarget.classList.toggle('opacity-50', !showFaces); };
+    document.getElementById('toggle-edges').onclick = (e) => { showEdges = !showEdges; if (edgesMesh) edgesMesh.material.opacity = showEdges ? 1 : 0; e.currentTarget.classList.toggle('opacity-50', !showEdges); };
+    document.getElementById('toggle-vertices').onclick = (e) => { showVertices = !showVertices; verticesGroup.children.forEach(v => v.visible = showVertices); e.currentTarget.classList.toggle('opacity-50', !showVertices); };
+
+    function resize3D() {
+      if (!renderer3d || !camera3d) return;
+      const w = threeContainer.clientWidth, h = threeContainer.clientHeight;
+      if (!w || !h) return;
+      camera3d.aspect = w / h; camera3d.updateProjectionMatrix(); renderer3d.setSize(w, h);
+    }
+    window.addEventListener('resize', resize3D);
+
+    // DETECTIVE
+    const CASES = [
+      { clue: '"Tengo 6 caras cuadradas iguales, 12 aristas y 8 vértices."', extra: 'Me usan en juegos de mesa (dados).', answer: 'Cubo', options: ['Cubo', 'Pirámide', 'Cilindro', 'Esfera'] },
+      { clue: '"No tengo esquinas ni aristas. Ruedo en todas direcciones."', extra: 'Como una pelota de fútbol.', answer: 'Esfera', options: ['Cono', 'Cilindro', 'Esfera', 'Prisma'] },
+      { clue: '"Tengo 2 bases circulares y 1 cara curva."', extra: 'Como una lata.', answer: 'Cilindro', options: ['Cilindro', 'Cono', 'Cubo', 'Pirámide'] },
+      { clue: '"Tengo 1 base circular y termino en una punta."', extra: 'Como un cucurucho de helado.', answer: 'Cono', options: ['Cono', 'Pirámide', 'Cilindro', 'Triángulo'] },
+      { clue: '"Tengo 1 base cuadrada y 4 caras triangulares."', extra: 'Famosas en Egipto.', answer: 'Pirámide', options: ['Prisma', 'Pirámide', 'Cubo', 'Cono'] }
+    ];
+    let score = 0, streak = 0, cIdx = 0;
+
+    function loadCase() {
+      const c = CASES[cIdx % CASES.length];
+      document.getElementById('case-number').textContent = (cIdx % CASES.length) + 1;
+      document.getElementById('detective-clue').textContent = c.clue;
+      document.getElementById('detective-extra-hint').textContent = `Pista: ${c.extra}`;
+      const box = document.getElementById('detective-options'); box.innerHTML = '';
+      [...c.options].sort(() => Math.random() - 0.5).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-bouncy py-2.5 px-3 rounded-2xl bg-indigo-50 border-2 border-indigo-200 hover:border-indigo-500 text-indigo-950 font-bold text-sm sm:text-base';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (opt === c.answer) {
+            score += 10; streak++;
+            document.getElementById('detective-score').textContent = score;
+            document.getElementById('detective-streak').textContent = `⭐${streak}`;
+            playChimeSound(); triggerConfetti(); showToast(`¡Era ${c.answer}! +10 pts`, '🎉', true);
+            setTimeout(() => { cIdx++; loadCase(); }, 1100);
+          } else {
+            streak = 0; document.getElementById('detective-streak').textContent = '⭐0';
+            playPluckSound(140); showToast('¡Probá otra vez!', '💡', false);
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+    document.getElementById('btn-skip-detective').onclick = () => { cIdx++; loadCase(); };
+
+    // PESTAÑAS
+    const tabs = [
+      { btn: document.getElementById('tab-geoboard'), view: document.getElementById('view-geoboard'), act: 'bg-indigo-600 text-white shadow' },
+      { btn: document.getElementById('tab-3d'), view: document.getElementById('view-3d'), act: 'bg-sky-600 text-white shadow' },
+      { btn: document.getElementById('tab-detective'), view: document.getElementById('view-detective'), act: 'bg-amber-500 text-white shadow' }
+    ];
+    tabs.forEach((t, i) => {
+      t.btn.onclick = () => {
+        tabs.forEach((o, j) => {
+          o.view.classList.toggle('hidden', j !== i);
+          o.btn.className = j === i
+            ? `py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all flex items-center justify-center gap-1 ${o.act}`
+            : 'py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-indigo-100 flex items-center justify-center gap-1';
+        });
+        if (i === 0) setTimeout(resizeGeoboard, 30);
+        if (i === 1) setTimeout(resize3D, 30);
+      };
+    });
+
+    document.getElementById('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔');
+    };
+
+    const confCanvas = document.getElementById('confetti-canvas'), confCtx = confCanvas.getContext('2d');
+    let particles = [];
+    const resizeConf = () => { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; };
+    window.addEventListener('resize', resizeConf); resizeConf();
+
+    function triggerConfetti() {
+      const colors = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899'];
+      for (let i = 0; i < 48; i++) {
+        particles.push({
+          x: confCanvas.width / 2, y: confCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 4, color: colors[i % colors.length],
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, opacity: 1
+        });
+      }
+    }
+
+    function animateConf() {
+      if (particles.length > 0) {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { particles.splice(i, 1); continue; }
+          confCtx.save(); confCtx.globalAlpha = p.opacity; confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180); confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); confCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateConf);
+    }
+    animateConf();
+
+    window.onload = () => {
+      resizeGeoboard();
+      init3D();
+      loadCase();
+    };
+  </script>
+</body>
+</html>
+```

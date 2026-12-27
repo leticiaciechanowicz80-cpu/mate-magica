@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>La Máquina del Tiempo • Reloj y Tiempo Transcurrido</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      background-color: #bae6fd;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 28%),
+        radial-gradient(circle at 86% 14%, rgba(253, 230, 138, 0.7) 0%, rgba(253, 230, 138, 0) 28%),
+        radial-gradient(rgba(255, 255, 255, 0.45) 2px, transparent 2px),
+        linear-gradient(180deg, #7dd3fc 0%, #c7d2fe 52%, #fde68a 100%);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
+      min-height: 100dvh;
+      margin: 0;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .font-kids { font-family: 'Fredoka', cursive, sans-serif; }
+
+    /* Botones táctiles con volumen 3D */
+    .btn-toy {
+      transition: transform 0.13s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-toy:hover { filter: brightness(1.04); transform: translateY(-2px); }
+    .btn-toy:active { transform: translateY(3px) scale(0.96); }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-slow { animation: floatSlow 3.2s ease-in-out infinite; }
+
+    .clock-hand {
+      transform-origin: 160px 160px;
+      transition: transform 0.06s ease-out;
+      cursor: grab;
+    }
+    .clock-hand:active { cursor: grabbing; }
+
+    /* Sliders infantiles */
+    input[type="range"].kids-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].kids-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 4px solid currentColor;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="flex flex-col p-2 sm:p-3 h-[100dvh] overflow-hidden">
+
+  <!-- ENCABEZADO SUPERIOR -->
+  <header class="w-full max-w-4xl mx-auto bg-white/95 backdrop-blur-md px-3 py-1.5 sm:py-2 rounded-[1.5rem] shadow-md border-4 border-white border-b-sky-300 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="float-slow w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 border-2 border-white shadow flex items-center justify-center text-xl sm:text-2xl shrink-0">
+        ⏰
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-kids text-base sm:text-xl font-bold text-indigo-950 leading-tight truncate">
+          La Máquina del Tiempo
+        </h1>
+        <p class="hidden sm:block text-[11px] font-extrabold text-sky-700 truncate">
+          Reloj analógico, digital y tiempo transcurrido
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-sound" type="button" class="btn-toy w-9 h-9 rounded-xl bg-amber-100 border-2 border-amber-300 border-b-4 border-b-amber-400 text-base flex items-center justify-center shadow-sm" title="Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center gap-1 px-3 py-1 bg-indigo-100 border-2 border-indigo-300 text-indigo-900 rounded-2xl text-xs font-black">
+        <span>⭐</span> 1° a 6° Grado
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="w-full max-w-4xl mx-auto my-2 flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS DE NAVEGACIÓN -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/90 backdrop-blur-sm rounded-[1.3rem] border-2 border-white shadow-md shrink-0">
+      <button id="tab-clock" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-xs sm:text-sm font-bold transition-all bg-sky-500 text-white border-b-4 border-sky-700 shadow flex items-center justify-center gap-1">
+        <span>🕒</span> <span>Reloj</span>
+      </button>
+      <button id="tab-timeline" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>⏳</span> <span>Duración</span>
+      </button>
+      <button id="tab-game" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>🚀</span> <span>Misión</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         VISTA 1: RELOJ TÁCTIL
+    ========================================================================= -->
+    <section id="view-clock" class="bg-white/95 rounded-[1.6rem] p-2.5 sm:p-4 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-y-auto">
+
+      <!-- Lectura en vivo: Digital + Día/Noche + Frase escolar -->
+      <div class="bg-gradient-to-r from-sky-50 via-indigo-50 to-amber-50 p-2 sm:p-3 rounded-2xl border-2 border-sky-200 flex flex-col gap-1.5 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="bg-slate-900 text-sky-400 font-mono font-black text-2xl sm:text-3xl px-3 py-1 rounded-xl border-2 border-slate-700 shadow-inner flex items-center gap-0.5 shrink-0">
+            <span id="digital-hours" class="text-rose-400">03</span>
+            <span class="animate-pulse text-white">:</span>
+            <span id="digital-minutes" class="text-sky-400">45</span>
+            <span id="digital-ampm" class="text-[10px] text-amber-300 font-sans font-black ml-1 bg-slate-800 px-1.5 py-0.5 rounded border border-slate-600">PM</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-toggle-format" type="button" class="btn-toy py-1 px-2.5 bg-white border-2 border-sky-300 border-b-2 text-sky-900 rounded-xl text-[11px] font-black leading-tight">
+              <span id="label-format" class="text-indigo-600">12h</span>
+            </button>
+            <div id="day-night-badge" class="text-[11px] font-black text-center px-2.5 py-1 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 leading-tight whitespace-nowrap">
+              ☀️ Día
+            </div>
+          </div>
+        </div>
+
+        <div id="clock-words" class="font-kids text-xs sm:text-sm font-bold text-indigo-950 bg-white px-2.5 py-1 rounded-xl border-2 border-indigo-200 shadow-inner text-center leading-tight">
+          Son las cuatro menos cuarto
+        </div>
+      </div>
+
+      <!-- Reloj SVG + Controles -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 items-center">
+
+        <!-- Reloj Analógico Interactivo -->
+        <div class="flex flex-col items-center justify-center p-2 bg-gradient-to-b from-sky-100/80 to-indigo-100/60 rounded-[1.5rem] border-2 border-sky-200 shadow-inner shrink-0">
+          <div class="relative w-44 h-44 sm:w-64 sm:h-64 touch-none shrink-0">
+            <svg id="clock-svg" viewBox="0 0 320 320" class="w-full h-full drop-shadow-xl select-none">
+              <!-- Bisel colorido -->
+              <circle cx="160" cy="160" r="152" fill="#0284c7" stroke="#facc15" stroke-width="5"/>
+              <circle cx="160" cy="160" r="142" fill="#ffffff" stroke="#e0f2fe" stroke-width="3"/>
+
+              <!-- Sector circular dinámico de minutos transcurridos -->
+              <path id="minute-slice" d="" fill="#38bdf8" opacity="0.22"></path>
+
+              <!-- Marcas y números -->
+              <g id="clock-ticks"></g>
+              <g id="clock-numbers"></g>
+
+              <!-- Aguja Horaria (Roja) -->
+              <g id="hand-hour" class="clock-hand">
+                <line x1="160" y1="160" x2="160" y2="82" stroke="#f43f5e" stroke-width="10" stroke-linecap="round"/>
+                <polygon points="152,88 160,68 168,88" fill="#f43f5e"/>
+              </g>
+
+              <!-- Aguja Minutera (Azul) -->
+              <g id="hand-minute" class="clock-hand">
+                <line x1="160" y1="160" x2="160" y2="46" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/>
+                <polygon points="154,52 160,34 166,52" fill="#0284c7"/>
+              </g>
+
+              <!-- Centro metálico -->
+              <circle cx="160" cy="160" r="10" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>
+              <circle cx="160" cy="160" r="4" fill="#facc15"/>
+            </svg>
+          </div>
+
+          <div class="mt-1 text-center text-[10px] sm:text-xs font-extrabold text-sky-900 bg-white/80 px-2.5 py-0.5 rounded-full border border-sky-200">
+            👆 Arrastrá <span class="text-sky-600">AZUL (min)</span> o <span class="text-rose-500">ROJA (h)</span>
+          </div>
+        </div>
+
+        <!-- Botones didácticos -->
+        <div class="space-y-2">
+          <div class="bg-slate-50 p-2 sm:p-3 rounded-[1.3rem] border-2 border-slate-200 space-y-1.5">
+            <div class="grid grid-cols-2 gap-1.5 text-[11px] sm:text-xs font-kids font-bold">
+              <button type="button" onclick="setClockMinutes(0)" class="btn-toy py-1.5 px-2.5 bg-white border-2 border-sky-200 border-b-4 border-b-sky-300 text-slate-800 rounded-xl flex items-center justify-between">
+                <span>🔔 En punto</span> <span class="text-sky-600 font-mono">:00</span>
+              </button>
+              <button type="button" onclick="setClockMinutes(15)" class="btn-toy py-1.5 px-2.5 bg-white border-2 border-sky-200 border-b-4 border-b-sky-300 text-slate-800 rounded-xl flex items-center justify-between">
+                <span>🥧 Y cuarto</span> <span class="text-sky-600 font-mono">:15</span>
+              </button>
+              <button type="button" onclick="setClockMinutes(30)" class="btn-toy py-1.5 px-2.5 bg-white border-2 border-sky-200 border-b-4 border-b-sky-300 text-slate-800 rounded-xl flex items-center justify-between">
+                <span>🌓 Y media</span> <span class="text-sky-600 font-mono">:30</span>
+              </button>
+              <button type="button" onclick="setClockMinutes(45)" class="btn-toy py-1.5 px-2.5 bg-white border-2 border-sky-200 border-b-4 border-b-sky-300 text-slate-800 rounded-xl flex items-center justify-between">
+                <span>⏳ Menos cuarto</span> <span class="text-sky-600 font-mono">:45</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-sky-50 p-2 sm:p-3 rounded-[1.3rem] border-2 border-sky-200">
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" onclick="stepClock(-15)" class="btn-toy py-1.5 bg-white border-2 border-sky-300 border-b-4 border-b-sky-400 text-sky-900 font-kids font-bold text-xs rounded-xl">-15m</button>
+              <button type="button" onclick="stepClock(-5)" class="btn-toy py-1.5 bg-white border-2 border-sky-300 border-b-4 border-b-sky-400 text-sky-900 font-kids font-bold text-xs rounded-xl">-5m</button>
+              <button type="button" onclick="stepClock(5)" class="btn-toy py-1.5 bg-sky-500 border-b-4 border-sky-700 text-white font-kids font-bold text-xs rounded-xl">+5m</button>
+              <button type="button" onclick="stepClock(15)" class="btn-toy py-1.5 bg-sky-500 border-b-4 border-sky-700 text-white font-kids font-bold text-xs rounded-xl">+15m</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button id="btn-real-time" type="button" class="btn-toy py-1.5 px-3 bg-indigo-600 border-b-4 border-indigo-800 text-white font-kids text-xs font-bold rounded-xl flex items-center gap-1 shadow">
+              <span>⚡</span> Hora Real
+            </button>
+            <span class="text-[10px] font-extrabold text-slate-500">1 vuelta azul = 1 hora</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         VISTA 2: TIEMPO TRANSCURRIDO
+    ========================================================================= -->
+    <section id="view-timeline" class="hidden bg-white/95 rounded-[1.6rem] p-3 sm:p-5 shadow-xl border-4 border-white flex-1 min-h-0 overflow-y-auto space-y-3">
+
+      <div class="bg-gradient-to-r from-indigo-50 to-sky-50 p-3.5 rounded-2xl border-2 border-indigo-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 border-2 border-white text-white text-2xl flex items-center justify-center shadow-md shrink-0">
+            ⏳
+          </div>
+          <div>
+            <h2 class="font-kids text-base font-bold text-indigo-950">Tiempo Transcurrido</h2>
+            <p class="text-xs font-bold text-indigo-700">Calculá cuánto duró una actividad.</p>
+          </div>
+        </div>
+
+        <div class="bg-white px-5 py-1.5 rounded-2xl border-2 border-indigo-300 text-center shadow-inner shrink-0">
+          <span class="text-[10px] uppercase font-black text-slate-400 block">Duración total</span>
+          <span id="elapsed-total-text" class="font-kids text-xl sm:text-2xl font-bold text-indigo-700">1 h y 30 min</span>
+        </div>
+      </div>
+
+      <!-- Selectores -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-emerald-50 p-4 rounded-[1.5rem] border-2 border-emerald-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-emerald-900 uppercase">🟢 Hora de Inicio</span>
+            <span id="label-start-time" class="font-kids text-xl font-bold text-white bg-emerald-500 px-3 py-0.5 rounded-xl shadow">08:00</span>
+          </div>
+          <input id="slider-start-time" type="range" min="420" max="1080" step="15" value="480" class="kids-slider w-full bg-emerald-200 text-emerald-600">
+        </div>
+
+        <div class="bg-rose-50 p-4 rounded-[1.5rem] border-2 border-rose-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-rose-900 uppercase">🔴 Hora de Fin</span>
+            <span id="label-end-time" class="font-kids text-xl font-bold text-white bg-rose-500 px-3 py-0.5 rounded-xl shadow">09:30</span>
+          </div>
+          <input id="slider-end-time" type="range" min="420" max="1080" step="15" value="570" class="kids-slider w-full bg-rose-200 text-rose-600">
+        </div>
+      </div>
+
+      <!-- Cinta visual -->
+      <div class="space-y-2">
+        <span class="text-xs font-black uppercase text-slate-500">Línea de tiempo (07:00 a 18:00):</span>
+        <div class="relative w-full h-16 bg-slate-100 rounded-2xl border-2 border-slate-300 overflow-hidden shadow-inner flex items-center">
+          <div id="timeline-span-bar" class="absolute h-full bg-gradient-to-r from-emerald-400 via-indigo-500 to-rose-400 border-x-4 border-white transition-all duration-200 flex items-center justify-center shadow">
+            <span id="timeline-span-label" class="font-kids text-xs sm:text-sm font-bold text-white px-2.5 py-0.5 bg-slate-900/55 rounded-lg backdrop-blur-sm">1h 30m</span>
+          </div>
+          <div class="absolute inset-0 flex justify-between items-end px-3 pb-1 text-[10px] font-black text-slate-500 pointer-events-none">
+            <span>07</span><span>09</span><span>11</span><span>13</span><span>15</span><span>17</span><span>18</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Atajos -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200 text-xs">
+        <span class="font-black text-slate-400 uppercase">Ejemplos rápidos:</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="setTimelinePreset(480, 570)" class="btn-toy py-1.5 px-3 bg-sky-100 border border-sky-300 text-sky-900 font-bold rounded-xl">📚 Clase (1h 30m)</button>
+          <button type="button" onclick="setTimelinePreset(570, 600)" class="btn-toy py-1.5 px-3 bg-amber-100 border border-amber-300 text-amber-900 font-bold rounded-xl">⚽ Recreo (30m)</button>
+          <button type="button" onclick="setTimelinePreset(600, 720)" class="btn-toy py-1.5 px-3 bg-purple-100 border border-purple-300 text-purple-900 font-bold rounded-xl">🎨 Taller (2h)</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 3: MISIÓN TEMPORAL (Quiz)
+    ========================================================================= -->
+    <section id="view-game" class="hidden bg-white/95 rounded-[1.6rem] p-3 sm:p-5 shadow-xl border-4 border-white flex-1 min-h-0 overflow-y-auto space-y-3">
+
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-amber-100 to-orange-100 p-3 rounded-2xl border-2 border-amber-300">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-white border-2 border-amber-300 flex items-center justify-center text-3xl shadow-sm">🚀</div>
+          <div>
+            <div class="font-kids text-sm font-bold text-amber-950">El Viajero del Tiempo</div>
+            <div class="text-[11px] font-bold text-amber-800">¡Resolvé el reto para sumar puntos!</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="bg-white px-3.5 py-1 rounded-2xl border-2 border-amber-200 text-center shadow-sm">
+            <span class="text-[9px] uppercase font-black text-slate-400 block">Puntos</span>
+            <span id="game-score" class="font-kids text-xl font-bold text-amber-600">0</span>
+          </div>
+          <div class="bg-white px-3.5 py-1 rounded-2xl border-2 border-indigo-200 text-center shadow-sm">
+            <span class="text-[9px] uppercase font-black text-slate-400 block">Racha</span>
+            <span id="game-streak" class="font-kids text-xl font-bold text-indigo-600">⭐ 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-indigo-900 via-sky-900 to-slate-900 rounded-[1.8rem] p-5 text-white shadow-lg border-4 border-sky-400 space-y-2.5 text-center relative overflow-hidden">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-white/15 text-amber-300 text-[11px] font-black uppercase tracking-wider">
+          Reto #<span id="game-challenge-num">1</span>
+        </span>
+        <h3 id="game-prompt" class="font-kids text-lg sm:text-xl font-bold leading-snug"></h3>
+        <p id="game-hint" class="text-xs text-sky-200 font-bold bg-black/25 inline-block px-3.5 py-1 rounded-full"></p>
+      </div>
+
+      <div id="game-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"></div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 font-bold pt-1">
+        <span>Elegí la respuesta correcta</span>
+        <button id="btn-skip-game" type="button" class="underline hover:text-indigo-700 font-black">Siguiente reto ⏭️</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-5 py-3 rounded-2xl bg-slate-900 text-white font-kids font-bold text-sm shadow-2xl flex items-center gap-2 border-2 border-slate-700">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    /* =========================================================================
+       1. SONIDOS (Web Audio API)
+    ========================================================================= */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTickSound(isMinute = false) {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isMinute ? 680 : 420, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.04);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      } catch (e) {}
+    }
+
+    function playChimeSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const t = audioCtx.currentTime + idx * 0.06;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.38);
+        });
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', isSuccess = true) {
+      const toast = document.getElementById('toast-msg');
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+
+      box.className = isSuccess
+        ? 'px-5 py-3 rounded-2xl bg-emerald-700 text-white font-kids font-bold text-sm shadow-2xl flex items-center gap-2 border-2 border-emerald-300'
+        : 'px-5 py-3 rounded-2xl bg-rose-600 text-white font-kids font-bold text-sm shadow-2xl flex items-center gap-2 border-2 border-rose-200';
+
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+      }, 2200);
+    }
+
+    /* =========================================================================
+       2. RELOJ ANALÓGICO Y DIGITAL
+    ========================================================================= */
+    let currentHours = 15;
+    let currentMinutes = 45;
+    let is24HourFormat = false;
+
+    const clockSvg = document.getElementById('clock-svg');
+    const handHour = document.getElementById('hand-hour');
+    const handMinute = document.getElementById('hand-minute');
+    const minuteSlice = document.getElementById('minute-slice');
+
+    function createClockFace() {
+      const ticks = document.getElementById('clock-ticks');
+      const nums = document.getElementById('clock-numbers');
+      ticks.innerHTML = '';
+      nums.innerHTML = '';
+      const cx = 160, cy = 160, r = 138;
+
+      for (let i = 0; i < 60; i++) {
+        const angle = (i * 6) * (Math.PI / 180);
+        const isMajor = (i % 5 === 0);
+        const len = isMajor ? 12 : 5;
+        const x1 = cx + r * Math.sin(angle);
+        const y1 = cy - r * Math.cos(angle);
+        const x2 = cx + (r - len) * Math.sin(angle);
+        const y2 = cy - (r - len) * Math.cos(angle);
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+        line.setAttribute('stroke', isMajor ? '#0284c7' : '#cbd5e1');
+        line.setAttribute('stroke-width', isMajor ? '3.5' : '1.5');
+        line.setAttribute('stroke-linecap', 'round');
+        ticks.appendChild(line);
+
+        if (isMajor) {
+          const tx = cx + (r - 22) * Math.sin(angle);
+          const ty = cy - (r - 22) * Math.cos(angle) + 3.5;
+          const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          lbl.setAttribute('x', tx); lbl.setAttribute('y', ty);
+          lbl.setAttribute('font-size', '9');
+          lbl.setAttribute('font-weight', '800');
+          lbl.setAttribute('fill', '#64748b');
+          lbl.setAttribute('text-anchor', 'middle');
+          lbl.textContent = i === 0 ? '00' : (i < 10 ? '0' + i : i);
+          ticks.appendChild(lbl);
+        }
+      }
+
+      for (let h = 1; h <= 12; h++) {
+        const angle = (h * 30) * (Math.PI / 180);
+        const nx = cx + (r - 40) * Math.sin(angle);
+        const ny = cy - (r - 40) * Math.cos(angle) + 7.5;
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', nx); text.setAttribute('y', ny);
+        text.setAttribute('font-family', 'Fredoka, sans-serif');
+        text.setAttribute('font-size', '22');
+        text.setAttribute('font-weight', '700');
+        text.setAttribute('fill', '#0f172a');
+        text.setAttribute('text-anchor', 'middle');
+        text.textContent = h;
+        nums.appendChild(text);
+      }
+    }
+
+    function updateMinuteSlice(minutes) {
+      if (minutes <= 0) {
+        minuteSlice.setAttribute('d', '');
+        return;
+      }
+      const cx = 160, cy = 160, r = 122;
+      const angle = (minutes * 6) * (Math.PI / 180);
+      const x = cx + r * Math.sin(angle);
+      const y = cy - r * Math.cos(angle);
+      const largeArc = minutes > 30 ? 1 : 0;
+      minuteSlice.setAttribute('d', `M ${cx} ${cy} L ${cx} ${cy - r} A ${r} ${r} 0 ${largeArc} 1 ${x} ${y} Z`);
+    }
+
+    function getTimeInWords(h, m) {
+      const names = ['doce', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'];
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      const nh12 = (h + 1) % 12 === 0 ? 12 : (h + 1) % 12;
+      const s = h12 === 1 ? 'Es la' : 'Son las';
+      const ns = nh12 === 1 ? 'la' : 'las';
+
+      if (m === 0) return `${s} ${names[h12]} en punto`;
+      if (m === 15) return `${s} ${names[h12]} y cuarto`;
+      if (m === 30) return `${s} ${names[h12]} y media`;
+      if (m === 45) return `${nh12 === 1 ? 'Es la' : 'Son las'} ${names[nh12]} menos cuarto`;
+      if (m < 30) return `${s} ${names[h12]} y ${m}`;
+      return `Faltan ${60 - m} para ${ns} ${names[nh12]}`;
+    }
+
+    function renderClock() {
+      const minuteAngle = currentMinutes * 6;
+      const hourAngle = ((currentHours % 12) * 30) + (currentMinutes * 0.5);
+      handMinute.style.transform = `rotate(${minuteAngle}deg)`;
+      handHour.style.transform = `rotate(${hourAngle}deg)`;
+      updateMinuteSlice(currentMinutes);
+
+      let dispH = currentHours;
+      let ampm = currentHours >= 12 ? 'PM' : 'AM';
+      if (!is24HourFormat) {
+        dispH = currentHours % 12;
+        if (dispH === 0) dispH = 12;
+      }
+
+      document.getElementById('digital-hours').textContent = dispH < 10 ? '0' + dispH : dispH;
+      document.getElementById('digital-minutes').textContent = currentMinutes < 10 ? '0' + currentMinutes : currentMinutes;
+      document.getElementById('digital-ampm').textContent = is24HourFormat ? '24H' : ampm;
+      document.getElementById('label-format').textContent = is24HourFormat ? '24h' : '12h';
+      document.getElementById('clock-words').textContent = getTimeInWords(currentHours, currentMinutes);
+
+      const isDay = currentHours >= 6 && currentHours < 19;
+      const dnBadge = document.getElementById('day-night-badge');
+      dnBadge.textContent = isDay ? '☀️ Día' : '🌙 Noche';
+      dnBadge.className = isDay
+        ? 'text-[11px] font-black text-center px-2.5 py-0.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900'
+        : 'text-[11px] font-black text-center px-2.5 py-0.5 rounded-xl bg-indigo-900 border border-indigo-400 text-indigo-100';
+    }
+
+    let isDraggingHand = null;
+    function getAngleFromEvent(e) {
+      const rect = clockSvg.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      let angle = Math.atan2(cy - (rect.top + rect.height / 2), cx - (rect.left + rect.width / 2)) * (180 / Math.PI) + 90;
+      if (angle < 0) angle += 360;
+      return angle;
+    }
+
+    function onPointerMove(e) {
+      if (!isDraggingHand) return;
+      e.preventDefault();
+      const angle = getAngleFromEvent(e);
+      if (isDraggingHand === 'minute') {
+        const rawM = Math.round(angle / 6) % 60;
+        if (rawM !== currentMinutes) {
+          if (currentMinutes > 50 && rawM < 10) currentHours = (currentHours + 1) % 24;
+          else if (currentMinutes < 10 && rawM > 50) currentHours = (currentHours - 1 + 24) % 24;
+          currentMinutes = rawM;
+          playTickSound(true);
+          renderClock();
+        }
+      } else if (isDraggingHand === 'hour') {
+        const hStep = Math.floor(angle / 30);
+        const resolved = hStep === 0 ? 12 : hStep;
+        if (currentHours % 12 !== resolved % 12) {
+          const isPM = currentHours >= 12;
+          currentHours = isPM ? (resolved % 12) + 12 : resolved % 12;
+          playTickSound(false);
+          renderClock();
+        }
+      }
+    }
+
+    handMinute.addEventListener('mousedown', () => { isDraggingHand = 'minute'; playTickSound(true); });
+    handHour.addEventListener('mousedown', () => { isDraggingHand = 'hour'; playTickSound(false); });
+    handMinute.addEventListener('touchstart', () => { isDraggingHand = 'minute'; playTickSound(true); }, { passive: false });
+    handHour.addEventListener('touchstart', () => { isDraggingHand = 'hour'; playTickSound(false); }, { passive: false });
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', () => isDraggingHand = null);
+    window.addEventListener('touchmove', onPointerMove, { passive: false });
+    window.addEventListener('touchend', () => isDraggingHand = null);
+
+    window.setClockMinutes = (m) => { currentMinutes = m; playTickSound(true); renderClock(); };
+    window.stepClock = (delta) => {
+      let total = (currentHours * 60 + currentMinutes + delta) % 1440;
+      if (total < 0) total += 1440;
+      currentHours = Math.floor(total / 60);
+      currentMinutes = total % 60;
+      playTickSound(true);
+      renderClock();
+    };
+
+    document.getElementById('btn-toggle-format').onclick = () => { is24HourFormat = !is24HourFormat; playTickSound(false); renderClock(); };
+    document.getElementById('btn-real-time').onclick = () => {
+      const now = new Date();
+      currentHours = now.getHours();
+      currentMinutes = now.getMinutes();
+      playChimeSound();
+      renderClock();
+      showToast('¡Sincronizado con la hora actual!', '⚡', true);
+    };
+
+    /* =========================================================================
+       3. LÍNEA DE TIEMPO
+    ========================================================================= */
+    let startMin = 480, endMin = 570;
+    const fmt = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+
+    function renderTimeline() {
+      if (startMin > endMin) {
+        endMin = startMin;
+        document.getElementById('slider-end-time').value = endMin;
+      }
+      document.getElementById('label-start-time').textContent = fmt(startMin);
+      document.getElementById('label-end-time').textContent = fmt(endMin);
+
+      const diff = endMin - startMin;
+      const dh = Math.floor(diff / 60), dm = diff % 60;
+      const txt = dh > 0 && dm > 0 ? `${dh} h y ${dm} min` : dh > 0 ? `${dh} h` : `${dm} min`;
+      document.getElementById('elapsed-total-text').textContent = txt;
+      document.getElementById('timeline-span-label').textContent = txt;
+
+      const totalRange = 1080 - 420;
+      const bar = document.getElementById('timeline-span-bar');
+      bar.style.left = `${((startMin - 420) / totalRange) * 100}%`;
+      bar.style.width = `${Math.max(6, (diff / totalRange) * 100)}%`;
+    }
+
+    document.getElementById('slider-start-time').addEventListener('input', (e) => { startMin = +e.target.value; playTickSound(false); renderTimeline(); });
+    document.getElementById('slider-end-time').addEventListener('input', (e) => { endMin = +e.target.value; playTickSound(true); renderTimeline(); });
+    window.setTimelinePreset = (s, e) => {
+      startMin = s; endMin = e;
+      document.getElementById('slider-start-time').value = s;
+      document.getElementById('slider-end-time').value = e;
+      playChimeSound();
+      renderTimeline();
+    };
+
+    /* =========================================================================
+       4. MISIÓN TEMPORAL (Quiz)
+    ========================================================================= */
+    let gameScore = 0, gameStreak = 0, quizIdx = 0;
+    const CHALLENGES = [
+      { prompt: 'El recreo empieza a las "Diez y media". ¿Cuál es su hora digital?', hint: '"Y media" son 30 minutos.', answer: '10:30', options: ['10:30', '10:15', '11:30', '10:00'] },
+      { prompt: 'Educación física empezó a las 09:00 y duró 45 min. ¿A qué hora terminó?', hint: 'Sumá 45 minutos a las 09:00.', answer: '09:45', options: ['09:45', '09:30', '10:00', '10:15'] },
+      { prompt: 'La aguja azul apunta al 3 y la roja al 4. ¿Qué hora es?', hint: 'El 3 en los minutos vale 15.', answer: '04:15', options: ['04:15', '03:20', '04:30', '03:04'] },
+      { prompt: 'La peli empezó a las 14:00 y terminó a las 16:30. ¿Cuánto duró?', hint: 'De 14 a 16 hay 2 horas.', answer: '2 h y 30 min', options: ['2 h y 30 min', '1 h y 45 min', '3 horas', '2 horas'] },
+      { prompt: 'Son las 07:45. ¿Cuántos minutos faltan para las 08:00?', hint: '60 − 45 = ?', answer: '15 minutos', options: ['15 minutos', '20 minutos', '10 minutos', '30 minutos'] }
+    ];
+
+    function loadChallenge() {
+      const c = CHALLENGES[quizIdx % CHALLENGES.length];
+      document.getElementById('game-challenge-num').textContent = (quizIdx % CHALLENGES.length) + 1;
+      document.getElementById('game-prompt').textContent = c.prompt;
+      document.getElementById('game-hint').textContent = `Pista: ${c.hint}`;
+      const box = document.getElementById('game-options-container');
+      box.innerHTML = '';
+
+      [...c.options].sort(() => Math.random() - 0.5).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-toy py-3.5 px-4 rounded-2xl bg-white border-2 border-indigo-200 border-b-[5px] border-b-indigo-400 text-indigo-950 font-kids font-bold text-base shadow flex items-center justify-between';
+        btn.innerHTML = `<span>${opt}</span> <span>⏰</span>`;
+        btn.onclick = () => {
+          if (opt === c.answer) {
+            gameScore += 15; gameStreak++;
+            document.getElementById('game-score').textContent = gameScore;
+            document.getElementById('game-streak').textContent = `⭐ ${gameStreak}`;
+            btn.className = 'btn-toy py-3.5 px-4 rounded-2xl bg-emerald-500 border-2 border-emerald-600 border-b-[5px] border-b-emerald-800 text-white font-kids font-bold text-base shadow flex items-center justify-between';
+            playChimeSound();
+            triggerConfetti();
+            showToast('¡Exacto! +15 puntos', '🎉', true);
+            setTimeout(() => { quizIdx++; loadChallenge(); }, 1100);
+          } else {
+            gameStreak = 0;
+            document.getElementById('game-streak').textContent = '⭐ 0';
+            btn.className = 'btn-toy py-3.5 px-4 rounded-2xl bg-rose-500 border-2 border-rose-600 border-b-[5px] border-b-rose-800 text-white font-kids font-bold text-base shadow flex items-center justify-between';
+            playTickSound(false);
+            showToast('Revisá la pista y probá otra vez.', '💡', false);
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    document.getElementById('btn-skip-game').onclick = () => { quizIdx++; loadChallenge(); };
+
+    /* =========================================================================
+       5. PESTAÑAS, SONIDO Y CONFETI
+    ========================================================================= */
+    const tabClock = document.getElementById('tab-clock');
+    const tabTimeline = document.getElementById('tab-timeline');
+    const tabGame = document.getElementById('tab-game');
+    const viewClock = document.getElementById('view-clock');
+    const viewTimeline = document.getElementById('view-timeline');
+    const viewGame = document.getElementById('view-game');
+
+    function switchTab(mode) {
+      [tabClock, tabTimeline, tabGame].forEach(b => {
+        b.className = 'btn-toy py-2.5 px-2 rounded-2xl font-kids text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1.5';
+      });
+      viewClock.classList.add('hidden');
+      viewTimeline.classList.add('hidden');
+      viewGame.classList.add('hidden');
+
+      if (mode === 'clock') {
+        tabClock.className = 'btn-toy py-2.5 px-2 rounded-2xl font-kids text-xs sm:text-sm font-bold transition-all bg-sky-500 text-white border-b-4 border-sky-700 shadow flex items-center justify-center gap-1.5';
+        viewClock.classList.remove('hidden');
+      } else if (mode === 'timeline') {
+        tabTimeline.className = 'btn-toy py-2.5 px-2 rounded-2xl font-kids text-xs sm:text-sm font-bold transition-all bg-indigo-500 text-white border-b-4 border-indigo-700 shadow flex items-center justify-center gap-1.5';
+        viewTimeline.classList.remove('hidden');
+        renderTimeline();
+      } else {
+        tabGame.className = 'btn-toy py-2.5 px-2 rounded-2xl font-kids text-xs sm:text-sm font-bold transition-all bg-amber-500 text-white border-b-4 border-amber-700 shadow flex items-center justify-center gap-1.5';
+        viewGame.classList.remove('hidden');
+      }
+    }
+
+    tabClock.onclick = () => switchTab('clock');
+    tabTimeline.onclick = () => switchTab('timeline');
+    tabGame.onclick = () => switchTab('game');
+
+    document.getElementById('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔', true);
+    };
+
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+    window.addEventListener('resize', resize);
+    resize();
+
+    function triggerConfetti() {
+      const colors = ['#0284c7', '#6366f1', '#facc15', '#22c55e', '#fb7185'];
+      for (let i = 0; i < 45; i++) {
+        particles.push({
+          x: canvas.width / 2, y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 5, color: colors[i % colors.length],
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, opacity: 1
+        });
+      }
+    }
+
+    function animate() {
+      if (particles.length > 0) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { particles.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = p.opacity;
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = () => {
+      createClockFace();
+      renderClock();
+      renderTimeline();
+      loadChallenge();
+      animate();
+    };
+  </script>
+</body>
+</html>

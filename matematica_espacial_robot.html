@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Matemática Espacial y Robot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Fredoka', sans-serif;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100dvh;
+            overflow: hidden;
+        }
+        body {
+            touch-action: manipulation;
+        }
+        .slot-btn {
+            transition: all 0.15s ease;
+        }
+        .slot-btn:active {
+            transform: scale(0.94);
+        }
+        @keyframes pulseActive {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5); }
+            50% { box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.2); }
+        }
+        .active-slot {
+            animation: pulseActive 1.2s infinite;
+            border-color: #2563eb !important;
+            background-color: #eff6ff !important;
+        }
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .wrong-shake {
+            animation: shakeWrong 0.26s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-indigo-50 h-[100dvh] flex flex-col items-center justify-center p-1.5 sm:p-3 overflow-hidden">
+
+    <!-- Tarjeta Principal (ocupa exactamente 100dvh sin scroll) -->
+    <div id="main-card" class="bg-white border-4 border-amber-400 rounded-3xl shadow-xl max-w-lg w-full h-full p-2.5 sm:p-3.5 flex flex-col gap-1.5 overflow-hidden relative transition-colors duration-300">
+
+        <!-- Encabezado Compacto -->
+        <div class="w-full flex items-center justify-between gap-2 shrink-0">
+            <div class="min-w-0">
+                <h1 id="lvl-title" class="text-base sm:text-lg font-bold text-slate-800 leading-tight truncate">🤖 Sumas con Robotín</h1>
+                <p id="lvl-sub" class="text-[10px] text-slate-500 font-medium truncate">Tocá un casillero y escribí el resultado</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <span id="progress-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap">
+                    0 / 8
+                </span>
+                <button onclick="resetLevel()" type="button" class="text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 active:scale-95 px-2 py-0.5 rounded-full shadow-sm transition" title="Reiniciar">
+                    🔄
+                </button>
+            </div>
+        </div>
+
+        <!-- Selector de las 4 Actividades -->
+        <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-2xl w-full shrink-0">
+            <button onclick="loadLevel('robot')" type="button" data-lvl="robot" class="lvl-btn py-1 px-0.5 rounded-xl text-[10px] font-bold bg-white shadow text-amber-700 ring-2 ring-amber-400 transition flex flex-col items-center leading-tight">
+                <span class="text-sm">🤖</span> Robot
+            </button>
+            <button onclick="loadLevel('bonds')" type="button" data-lvl="bonds" class="lvl-btn py-1 px-0.5 rounded-xl text-[10px] font-bold text-slate-600 hover:bg-white/70 transition flex flex-col items-center leading-tight">
+                <span class="text-sm">🪐</span> Planetas
+            </button>
+            <button onclick="loadLevel('astronauts')" type="button" data-lvl="astronauts" class="lvl-btn py-1 px-0.5 rounded-xl text-[10px] font-bold text-slate-600 hover:bg-white/70 transition flex flex-col items-center leading-tight">
+                <span class="text-sm">🧑‍🚀</span> Cohetes +
+            </button>
+            <button onclick="loadLevel('houses')" type="button" data-lvl="houses" class="lvl-btn py-1 px-0.5 rounded-xl text-[10px] font-bold text-slate-600 hover:bg-white/70 transition flex flex-col items-center leading-tight">
+                <span class="text-sm">🚀</span> Amigos
+            </button>
+        </div>
+
+        <!-- Área de Juego Dinámica (flex-1 se adapta sin scroll) -->
+        <div id="game-board" class="w-full flex-1 min-h-0 flex flex-col justify-center overflow-hidden"></div>
+
+        <!-- Teclado Numérico Táctil Compacto -->
+        <div id="keypad-container" class="w-full bg-slate-100 border-2 border-slate-200 rounded-2xl p-1.5 shrink-0">
+            <div class="flex items-center justify-between px-1 mb-1">
+                <span id="active-prompt" class="text-[11px] font-bold text-blue-700 truncate">Tocá un casillero vacío</span>
+                <span id="typed-preview" class="text-[11px] font-bold text-slate-500 shrink-0 ml-1"></span>
+            </div>
+            <div class="grid grid-cols-6 gap-1">
+                <button onclick="pressDigit(1)" type="button" class="py-2 bg-white hover:bg-blue-50 active:scale-95 rounded-xl font-bold text-base text-slate-800 shadow-sm border border-slate-200">1</button>
+                <button onclick="pressDigit(2)" type="button" class="py-2 bg-white hover:bg-blue-50 active:scale-95 rounded-xl font-bold text-base text-slate-800 shadow-sm border border-slate-200">2</button>
+                <button onclick="pressDigit(3)" type="button" class="py-2 bg-white hover:bg-blue-50 active:scale-95 rounded-xl font-bold text-base text-slate-800 shadow-sm border border-slate-200">3</button>
+                <button onclick="pressDigit(4)" type="button" class="py-2 bg-white hover:bg-blue-50 active:scale-95 rounded-xl font-bold text-base text-slate-800 shadow-sm border border-slate-200">4</button>
+                <button onclick="pressDigit(5)" type="button" class="py-2 bg-white hover:bg-blue-50 active:scale-95 rounded-xl font-bold text-base text-slate-800 shadow-sm border border-slate-200">5</button>
+                <button onclick="clearInput()" type="button" class="py-2 bg-rose-100 hover:bg-rose-200 active:scale-95 rounded-xl font-bold text-sm text-rose-700 shadow-sm border border-rose-200">⌫</button>
+
+                <button onclick="pressDigit(6)" type="button" class="py-2 bg-white hover:bg-blue-50 active:scale-95 rounded-xl font-bold text-base text-slate-800 shadow-sm border border-slate-200">6</button>
+                <button onclick="pressDigit(7)" type="button" class="py-2 bg-white hover:bg-blue-50 active:scale-95 rounded-xl font-bold text-base text-slate-800 shadow-sm border border-slate-200">7</button>
+                <button onclick="pressDigit(8)" type="button" class="py-2 bg-white hover:bg-blue-50 active:scale-95 rounded-xl font-bold text-base text-slate-800 shadow-sm border border-slate-200">8</button>
+                <button onclick="pressDigit(9)" type="button" class="py-2 bg-white hover:bg-blue-50 active:scale-95 rounded-xl font-bold text-base text-slate-800 shadow-sm border border-slate-200">9</button>
+                <button onclick="pressDigit(0)" type="button" class="py-2 bg-white hover:bg-blue-50 active:scale-95 rounded-xl font-bold text-base text-slate-800 shadow-sm border border-slate-200">0</button>
+                <button onclick="submitInput()" type="button" class="py-2 bg-emerald-500 hover:bg-emerald-600 active:scale-95 rounded-xl font-bold text-sm text-white shadow-sm">OK ✓</button>
+            </div>
+        </div>
+
+        <!-- Banner de Victoria (Overlay para no causar scroll) -->
+        <div id="win-banner" class="hidden absolute inset-x-3 bottom-3 z-30 bg-gradient-to-r from-emerald-500 to-teal-600 text-white p-3 rounded-2xl shadow-2xl flex items-center justify-between border-2 border-emerald-200">
+            <div>
+                <h2 class="text-sm sm:text-base font-bold leading-tight">🎉 ¡Todas resueltas!</h2>
+                <p class="text-[11px] text-emerald-50">¡Sos un genio espacial!</p>
+            </div>
+            <button onclick="nextLevel()" type="button" class="bg-white text-emerald-700 font-bold text-xs px-3.5 py-2 rounded-xl shadow hover:bg-emerald-50 active:scale-95 transition shrink-0">
+                Siguiente ➡️
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const levelOrder = ['robot', 'bonds', 'astronauts', 'houses'];
+        let currentLvl = 'robot';
+        let slots = [];
+        let activeSlotIdx = 0;
+        let currentBuffer = '';
+        let audioReady = false;
+
+        async function initAudio() {
+            if (!audioReady && typeof Tone !== 'undefined') {
+                await Tone.start();
+                audioReady = true;
+            }
+        }
+
+        function playKeyClick() {
+            if (!audioReady) return;
+            const synth = new Tone.Synth({
+                oscillator: { type: 'sine' },
+                envelope: { attack: 0.005, decay: 0.05, sustain: 0, release: 0.05 }
+            }).toDestination();
+            synth.triggerAttackRelease('C5', '32n');
+        }
+
+        function playCorrectChime() {
+            if (!audioReady) return;
+            const synth = new Tone.Synth({
+                oscillator: { type: 'sine' },
+                envelope: { attack: 0.01, decay: 0.12, sustain: 0, release: 0.1 }
+            }).toDestination();
+            synth.triggerAttackRelease('E5', '16n');
+            setTimeout(() => synth.triggerAttackRelease('B5', '16n'), 60);
+        }
+
+        function playWrongBuzz() {
+            if (!audioReady) return;
+            const synth = new Tone.Synth({
+                oscillator: { type: 'triangle' },
+                envelope: { attack: 0.01, decay: 0.16, sustain: 0, release: 0.1 }
+            }).toDestination();
+            synth.triggerAttackRelease('G3', '16n');
+        }
+
+        function playWinFanfare() {
+            if (!audioReady) return;
+            const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+            const now = Tone.now();
+            synth.triggerAttackRelease('C5', '8n', now);
+            synth.triggerAttackRelease('E5', '8n', now + 0.1);
+            synth.triggerAttackRelease('G5', '8n', now + 0.2);
+            synth.triggerAttackRelease('C6', '4n', now + 0.3);
+        }
+
+        function loadLevel(lvlName) {
+            currentLvl = lvlName;
+            slots = [];
+            activeSlotIdx = 0;
+            currentBuffer = '';
+            document.getElementById('win-banner').classList.add('hidden');
+
+            document.querySelectorAll('.lvl-btn').forEach(btn => {
+                if (btn.getAttribute('data-lvl') === lvlName) {
+                    btn.className = 'lvl-btn py-1 px-0.5 rounded-xl text-[10px] font-bold bg-white shadow text-amber-700 ring-2 ring-amber-400 transition flex flex-col items-center leading-tight';
+                } else {
+                    btn.className = 'lvl-btn py-1 px-0.5 rounded-xl text-[10px] font-bold text-slate-600 hover:bg-white/70 transition flex flex-col items-center leading-tight';
+                }
+            });
+
+            if (lvlName === 'robot') buildRobotSums();
+            else if (lvlName === 'bonds') buildPlanetBonds();
+            else if (lvlName === 'astronauts') buildAstronautRockets();
+            else if (lvlName === 'houses') buildRocketHouses();
+
+            updateProgress();
+            selectSlot(0);
+        }
+
+        // 1. SUMAS CON ROBOTÍN Y COLOREO
+        let robotBrushColor = '#f59e0b';
+        function paintRobotPart(el) {
+            initAudio();
+            el.setAttribute('fill', robotBrushColor);
+            playKeyClick();
+        }
+        function setBrush(color, btn) {
+            robotBrushColor = color;
+            document.querySelectorAll('.brush-dot').forEach(b => b.classList.remove('ring-2', 'ring-slate-800', 'scale-110'));
+            btn.classList.add('ring-2', 'ring-slate-800', 'scale-110');
+        }
+
+        function buildRobotSums() {
+            document.getElementById('lvl-title').textContent = '🤖 Sumas con Robotín';
+            document.getElementById('lvl-sub').textContent = 'Resolvé las cuentas y coloreá el robot';
+            document.getElementById('main-card').className = 'bg-white border-4 border-amber-400 rounded-3xl shadow-xl max-w-lg w-full h-full p-2.5 sm:p-3.5 flex flex-col gap-1.5 overflow-hidden relative transition-colors duration-300';
+
+            const equations = [
+                { a: 4, b: 2, ans: 6 },
+                { a: 8, b: 1, ans: 9 },
+                { a: 5, b: 5, ans: 10 },
+                { a: 3, b: 2, ans: 5 },
+                { a: 6, b: 3, ans: 9 },
+                { a: 7, b: 2, ans: 9 },
+                { a: 9, b: 5, ans: 14 },
+                { a: 8, b: 4, ans: 12 }
+            ];
+
+            const board = document.getElementById('game-board');
+            board.innerHTML = `
+                <div class="bg-[#fdfbf2] border-2 border-amber-200 rounded-2xl p-2 h-full grid grid-cols-12 gap-1.5 items-center overflow-hidden">
+                    <div id="robot-eq-list" class="col-span-6 h-full flex flex-col justify-between gap-1"></div>
+                    <div class="col-span-6 h-full flex flex-col items-center justify-center min-h-0">
+                        <div class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-full border border-slate-200 shadow-sm mb-1 shrink-0">
+                            <span class="text-[9px] font-bold text-slate-500">🎨</span>
+                            <button onclick="setBrush('#f59e0b', this)" type="button" class="brush-dot w-3.5 h-3.5 rounded-full bg-amber-500 ring-2 ring-slate-800 scale-110"></button>
+                            <button onclick="setBrush('#38bdf8', this)" type="button" class="brush-dot w-3.5 h-3.5 rounded-full bg-sky-400"></button>
+                            <button onclick="setBrush('#f43f5e', this)" type="button" class="brush-dot w-3.5 h-3.5 rounded-full bg-rose-500"></button>
+                            <button onclick="setBrush('#22c55e', this)" type="button" class="brush-dot w-3.5 h-3.5 rounded-full bg-green-500"></button>
+                            <button onclick="setBrush('#a855f7', this)" type="button" class="brush-dot w-3.5 h-3.5 rounded-full bg-purple-500"></button>
+                        </div>
+
+                        <svg viewBox="0 0 210 275" class="w-full flex-1 min-h-0 max-h-[250px] overflow-visible">
+                            <g transform="translate(105, 148)" stroke="#292524" stroke-width="2.2" stroke-linejoin="round">
+                                <line x1="-10" y1="-84" x2="-16" y2="-98" stroke-width="2.5"/>
+                                <circle onclick="paintRobotPart(this)" cx="-16" cy="-100" r="4.5" fill="#f472b6" class="cursor-pointer"/>
+                                <line x1="10" y1="-84" x2="16" y2="-98" stroke-width="2.5"/>
+                                <circle onclick="paintRobotPart(this)" cx="16" cy="-100" r="4.5" fill="#facc15" class="cursor-pointer"/>
+                                <rect onclick="paintRobotPart(this)" x="-44" y="-68" width="8" height="18" rx="3" fill="#22c55e" class="cursor-pointer"/>
+                                <rect onclick="paintRobotPart(this)" x="36" y="-68" width="8" height="18" rx="3" fill="#22c55e" class="cursor-pointer"/>
+                                <rect onclick="paintRobotPart(this)" x="-36" y="-84" width="72" height="48" rx="12" fill="#e7e5e4" class="cursor-pointer"/>
+                                <circle cx="-16" cy="-64" r="5" fill="#1e293b"/><circle cx="-17.5" cy="-65.5" r="1.5" fill="#fff"/>
+                                <circle cx="16" cy="-64" r="5" fill="#1e293b"/><circle cx="14.5" cy="-65.5" r="1.5" fill="#fff"/>
+                                <polygon points="0,-60 -4,-53 4,-53" fill="#f97316"/>
+                                <path d="M -14 -48 Q 0 -40 14 -48" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                                <rect onclick="paintRobotPart(this)" x="-56" y="-26" width="16" height="52" rx="6" fill="#d6d3d1" class="cursor-pointer"/>
+                                <path d="M -52 26 C -58 34, -54 42, -48 40 M -44 26 C -38 34, -42 42, -48 40" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+                                <rect onclick="paintRobotPart(this)" x="40" y="-26" width="16" height="52" rx="6" fill="#d6d3d1" class="cursor-pointer"/>
+                                <path d="M 44 26 C 38 34, 42 42, 48 40 M 52 26 C 58 34, 54 42, 48 40" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+                                <rect onclick="paintRobotPart(this)" x="-40" y="-30" width="80" height="74" rx="10" fill="#e7e5e4" class="cursor-pointer"/>
+                                <rect x="-28" y="-22" width="56" height="22" rx="4" fill="#064e3b"/>
+                                <polyline points="-24,-11 -16,-11 -12,-18 -6,-4 0,-19 6,-5 12,-14 24,-11" fill="none" stroke="#34d399" stroke-width="2"/>
+                                <rect x="-26" y="4" width="52" height="20" rx="3" fill="#fef3c7"/>
+                                <circle onclick="paintRobotPart(this)" cx="-16" cy="33" r="5" fill="#ef4444" class="cursor-pointer"/>
+                                <rect onclick="paintRobotPart(this)" x="-6" y="28" width="16" height="10" rx="2" fill="#38bdf8" class="cursor-pointer"/>
+                                <circle onclick="paintRobotPart(this)" cx="20" cy="33" r="4" fill="#22c55e" class="cursor-pointer"/>
+                                <rect onclick="paintRobotPart(this)" x="-26" y="44" width="16" height="44" rx="4" fill="#d6d3d1" class="cursor-pointer"/>
+                                <rect onclick="paintRobotPart(this)" x="10" y="44" width="16" height="44" rx="4" fill="#d6d3d1" class="cursor-pointer"/>
+                                <path onclick="paintRobotPart(this)" d="M -32 88 C -32 80, -6 80, -6 88 L -6 94 L -32 94 Z" fill="#a8a29e" class="cursor-pointer"/>
+                                <path onclick="paintRobotPart(this)" d="M 6 88 C 6 80, 32 80, 32 88 L 32 94 L 6 94 Z" fill="#a8a29e" class="cursor-pointer"/>
+                            </g>
+                            <g transform="translate(46, 108)" stroke="#292524" stroke-width="1.8">
+                                <circle cx="0" cy="-12" r="10" fill="#b45309"/>
+                                <ellipse cx="0" cy="-10" rx="6" ry="5" fill="#fde68a" stroke="none"/>
+                                <circle cx="-3" cy="-13" r="1.5" fill="#000"/><circle cx="3" cy="-13" r="1.5" fill="#000"/>
+                                <ellipse cx="0" cy="4" rx="8" ry="10" fill="#b45309"/>
+                            </g>
+                            <g transform="translate(166, 108)" stroke="#292524" stroke-width="1.8">
+                                <ellipse cx="0" cy="0" rx="11" ry="13" fill="#d97706"/>
+                                <circle cx="-4" cy="-3" r="3.5" fill="#fff"/><circle cx="-4" cy="-3" r="1.5" fill="#000"/>
+                                <circle cx="4" cy="-3" r="3.5" fill="#fff"/><circle cx="4" cy="-3" r="1.5" fill="#000"/>
+                                <polygon points="-2,1 2,1 0,5" fill="#facc15"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            `;
+
+            const listEl = document.getElementById('robot-eq-list');
+            equations.forEach((eq, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-white px-2 py-0.5 rounded-xl border border-amber-200/80 shadow-sm flex-1 min-h-0';
+                row.innerHTML = `
+                    <span class="text-sm sm:text-base font-bold text-slate-800">${eq.a} + ${eq.b} =</span>
+                    <button id="slot-${idx}" onclick="selectSlot(${idx})" type="button" class="slot-btn w-10 h-7 rounded-lg border-2 border-dashed border-slate-400 bg-slate-50 font-bold text-sm text-slate-800 flex items-center justify-center">
+                        ?
+                    </button>
+                `;
+                listEl.appendChild(row);
+                slots.push({ id: idx, answer: eq.ans, prompt: `¿Cuánto es ${eq.a} + ${eq.b}?`, solved: false });
+            });
+        }
+
+        // 2. COHETES DE DESCOMPOSICIÓN (PLANETAS)
+        function buildPlanetBonds() {
+            document.getElementById('lvl-title').textContent = '🪐 Planetas de Números';
+            document.getElementById('lvl-sub').textContent = 'Completá el planeta que falta para formar el total';
+            document.getElementById('main-card').className = 'bg-white border-4 border-indigo-500 rounded-3xl shadow-xl max-w-lg w-full h-full p-2.5 sm:p-3.5 flex flex-col gap-1.5 overflow-hidden relative transition-colors duration-300';
+
+            const cards = [
+                { total: 6, left: 5, right: null, ans: 1, rocketColor: '#ef4444', border: 'border-red-400', pColor: 'bg-sky-200 text-sky-900' },
+                { total: 6, left: 4, right: null, ans: 2, rocketColor: '#3b82f6', border: 'border-blue-400', pColor: 'bg-amber-200 text-amber-900' },
+                { total: 6, left: 2, right: null, ans: 4, rocketColor: '#16a34a', border: 'border-green-500', pColor: 'bg-purple-200 text-purple-900' },
+                { total: 5, left: 1, right: null, ans: 4, rocketColor: '#facc15', border: 'border-yellow-400', pColor: 'bg-pink-200 text-pink-900' },
+                { total: 6, left: null, right: 1, ans: 5, rocketColor: '#a855f7', border: 'border-purple-400', pColor: 'bg-sky-200 text-sky-900' },
+                { total: 6, left: null, right: 3, ans: 3, rocketColor: '#22d3ee', border: 'border-cyan-400', pColor: 'bg-lime-200 text-lime-900' },
+                { total: 5, left: null, right: 2, ans: 3, rocketColor: '#f472b6', border: 'border-pink-400', pColor: 'bg-purple-200 text-purple-900' },
+                { total: 5, left: 3, right: null, ans: 2, rocketColor: '#f97316', border: 'border-orange-400', pColor: 'bg-sky-200 text-sky-900' },
+                { total: 5, left: null, right: 4, ans: 1, rocketColor: '#84cc16', border: 'border-lime-500', pColor: 'bg-amber-200 text-amber-900' }
+            ];
+
+            const board = document.getElementById('game-board');
+            board.innerHTML = `<div id="bonds-grid" class="bg-indigo-950 p-1.5 rounded-2xl grid grid-cols-3 grid-rows-3 gap-1.5 h-full"></div>`;
+            const grid = document.getElementById('bonds-grid');
+
+            cards.forEach(c => {
+                const slotIdx = slots.length;
+                const leftHTML = c.left !== null
+                    ? `<div class="w-8 h-8 rounded-full ${c.pColor} border-2 border-slate-700 font-bold text-sm flex items-center justify-center shadow-inner">${c.left}</div>`
+                    : `<button id="slot-${slotIdx}" onclick="selectSlot(${slotIdx})" type="button" class="slot-btn w-8 h-8 rounded-full bg-slate-100 border-2 border-dashed border-slate-500 font-bold text-sm text-slate-800 flex items-center justify-center">?</button>`;
+                const rightHTML = c.right !== null
+                    ? `<div class="w-8 h-8 rounded-full ${c.pColor} border-2 border-slate-700 font-bold text-sm flex items-center justify-center shadow-inner">${c.right}</div>`
+                    : `<button id="slot-${slotIdx}" onclick="selectSlot(${slotIdx})" type="button" class="slot-btn w-8 h-8 rounded-full bg-slate-100 border-2 border-dashed border-slate-500 font-bold text-sm text-slate-800 flex items-center justify-center">?</button>`;
+
+                const cardEl = document.createElement('div');
+                cardEl.className = `bg-white border-2 ${c.border} rounded-xl p-1 flex flex-col items-center justify-around shadow min-h-0`;
+                cardEl.innerHTML = `
+                    <svg viewBox="0 0 80 68" class="w-12 h-11 shrink-0">
+                        <polygon points="40,56 32,67 48,67" fill="#f97316"/>
+                        <path d="M 22 36 L 10 52 L 24 48 Z" fill="${c.rocketColor}" stroke="#1e293b" stroke-width="2"/>
+                        <path d="M 58 36 L 70 52 L 56 48 Z" fill="${c.rocketColor}" stroke="#1e293b" stroke-width="2"/>
+                        <path d="M 40 4 C 54 14, 58 34, 54 52 L 26 52 C 22 34, 26 14, 40 4 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+                        <path d="M 30 14 Q 40 4 50 14 Z" fill="${c.rocketColor}"/>
+                        <circle cx="40" cy="31" r="12" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+                        <text x="40" y="37" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="700">${c.total}</text>
+                    </svg>
+                    <div class="flex items-center justify-around w-full px-0.5">${leftHTML}${rightHTML}</div>
+                `;
+                grid.appendChild(cardEl);
+                const known = c.left !== null ? c.left : c.right;
+                slots.push({ id: slotIdx, answer: c.ans, prompt: `Cohete ${c.total}: ${known} + ¿? = ${c.total}`, solved: false });
+            });
+        }
+
+        // 3. COHETES ASTRONAUTAS SUMADORES
+        function buildAstronautRockets() {
+            document.getElementById('lvl-title').textContent = '🧑‍🚀 Cohetes Astronautas';
+            document.getElementById('lvl-sub').textContent = 'Sumá el número del cohete con cada planeta';
+            document.getElementById('main-card').className = 'bg-white border-4 border-sky-400 rounded-3xl shadow-xl max-w-lg w-full h-full p-2.5 sm:p-3.5 flex flex-col gap-1.5 overflow-hidden relative transition-colors duration-300';
+
+            const rockets = [
+                { base: 10, color: '#ef4444', border: 'border-red-300', isGirl: false, planets: [{ n: 6, bg: 'bg-sky-300' }, { n: 3, bg: 'bg-lime-300' }, { n: 9, bg: 'bg-pink-300' }] },
+                { base: 6, color: '#2563eb', border: 'border-blue-300', isGirl: true, planets: [{ n: 5, bg: 'bg-orange-300' }, { n: 4, bg: 'bg-emerald-300' }, { n: 7, bg: 'bg-pink-300' }] },
+                { base: 8, color: '#ec4899', border: 'border-pink-300', isGirl: true, planets: [{ n: 3, bg: 'bg-sky-300' }, { n: 7, bg: 'bg-amber-300' }, { n: 2, bg: 'bg-purple-300' }] },
+                { base: 5, color: '#eab308', border: 'border-yellow-300', isGirl: false, planets: [{ n: 4, bg: 'bg-lime-300' }, { n: 6, bg: 'bg-sky-300' }, { n: 1, bg: 'bg-pink-300' }] }
+            ];
+
+            const board = document.getElementById('game-board');
+            board.innerHTML = `<div id="astro-grid" class="bg-sky-50/80 p-1.5 rounded-2xl grid grid-cols-2 grid-rows-2 gap-1.5 h-full"></div>`;
+            const grid = document.getElementById('astro-grid');
+
+            rockets.forEach(r => {
+                const card = document.createElement('div');
+                card.className = `bg-white border-2 ${r.border} rounded-2xl p-1.5 flex items-center justify-between shadow-sm min-h-0`;
+                const leftCol = `
+                    <div class="flex flex-col items-center shrink-0">
+                        <svg viewBox="0 0 74 115" class="w-12 h-20">
+                            <polygon points="37,96 27,112 47,112" fill="#facc15" stroke="#ea580c" stroke-width="1.5"/>
+                            <path d="M 18 66 L 5 88 L 20 82 Z" fill="${r.color}" stroke="#1e293b" stroke-width="2"/>
+                            <path d="M 56 66 L 69 88 L 54 82 Z" fill="${r.color}" stroke="#1e293b" stroke-width="2"/>
+                            <path d="M 37 6 C 54 22, 58 56, 54 88 L 20 88 C 16 56, 20 22, 37 6 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+                            <path d="M 24 22 Q 37 6 50 22 Z" fill="${r.color}"/>
+                            <circle cx="37" cy="40" r="15" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/>
+                            <circle cx="37" cy="41" r="10" fill="#fed7aa"/>
+                            ${r.isGirl ? `<polygon points="44,30 50,27 48,34" fill="#f472b6"/>` : ''}
+                            <circle cx="33" cy="40" r="1.8" fill="#000"/><circle cx="41" cy="40" r="1.8" fill="#000"/>
+                            <path d="M 34 45 Q 37 48 40 45" fill="none" stroke="#000" stroke-width="1.5"/>
+                            <text x="37" y="76" text-anchor="middle" fill="#1e293b" font-size="18" font-weight="700">${r.base}+</text>
+                        </svg>
+                    </div>
+                `;
+                const rowsDiv = document.createElement('div');
+                rowsDiv.className = 'flex flex-col gap-1.5 flex-1 ml-1';
+                r.planets.forEach(p => {
+                    const slotIdx = slots.length;
+                    const pRow = document.createElement('div');
+                    pRow.className = 'flex items-center justify-end gap-1';
+                    pRow.innerHTML = `
+                        <span class="w-6 h-6 rounded-full ${p.bg} border border-slate-700 font-bold text-xs text-slate-900 flex items-center justify-center shadow-sm">${p.n}</span>
+                        <span class="font-bold text-slate-600 text-xs">=</span>
+                        <button id="slot-${slotIdx}" onclick="selectSlot(${slotIdx})" type="button" class="slot-btn w-9 h-7 rounded-lg border-2 ${r.border} bg-slate-50 font-bold text-xs text-slate-800 flex items-center justify-center">?</button>
+                    `;
+                    rowsDiv.appendChild(pRow);
+                    slots.push({ id: slotIdx, answer: r.base + p.n, prompt: `Cohete ${r.base}+ : ¿Cuánto es ${r.base} + ${p.n}?`, solved: false });
+                });
+                card.innerHTML = leftCol;
+                card.appendChild(rowsDiv);
+                grid.appendChild(card);
+            });
+        }
+
+        // 4. COHETES CASITAS DE NÚMEROS
+        function buildRocketHouses() {
+            document.getElementById('lvl-title').textContent = '🚀 Amigos de los Números';
+            document.getElementById('lvl-sub').textContent = 'Completá las parejas que suman el número de arriba';
+            document.getElementById('main-card').className = 'bg-white border-4 border-purple-400 rounded-3xl shadow-xl max-w-lg w-full h-full p-2.5 sm:p-3.5 flex flex-col gap-1.5 overflow-hidden relative transition-colors duration-300';
+
+            const houses = [
+                { target: 5, color: '#ef4444', bg: 'bg-rose-50', border: 'border-red-300', pairs: [{ l: 1, r: null, ans: 4 }, { l: null, r: 3, ans: 2 }, { l: 3, r: null, ans: 2 }, { l: null, r: 1, ans: 4 }] },
+                { target: 6, color: '#9333ea', bg: 'bg-purple-50', border: 'border-purple-300', pairs: [{ l: 1, r: null, ans: 5 }, { l: 2, r: null, ans: 4 }, { l: null, r: 3, ans: 3 }, { l: 4, r: null, ans: 2 }, { l: null, r: 1, ans: 5 }] },
+                { target: 7, color: '#16a34a', bg: 'bg-emerald-50', border: 'border-emerald-300', pairs: [{ l: 1, r: null, ans: 6 }, { l: null, r: 5, ans: 2 }, { l: 3, r: null, ans: 4 }, { l: null, r: 3, ans: 4 }, { l: 5, r: null, ans: 2 }, { l: null, r: 1, ans: 6 }] }
+            ];
+
+            const board = document.getElementById('game-board');
+            board.innerHTML = `<div id="houses-grid" class="grid grid-cols-3 gap-1.5 h-full items-stretch"></div>`;
+            const grid = document.getElementById('houses-grid');
+
+            houses.forEach(h => {
+                const col = document.createElement('div');
+                col.className = `${h.bg} border-2 ${h.border} rounded-2xl p-1.5 flex flex-col items-center justify-between shadow-sm min-h-0`;
+                const header = `
+                    <div class="flex flex-col items-center w-full shrink-0">
+                        <div style="background-color:${h.color}" class="w-10 h-5 rounded-t-full border-2 border-slate-800"></div>
+                        <div class="w-10 h-9 rounded-full bg-white border-2 border-slate-800 -mt-1.5 flex items-center justify-center font-extrabold text-lg text-slate-900 shadow-sm">${h.target}</div>
+                    </div>
+                `;
+                const tableDiv = document.createElement('div');
+                tableDiv.className = 'w-full bg-white border-2 border-slate-700 rounded-xl overflow-hidden divide-y divide-slate-400 my-1 flex-1 flex flex-col justify-around';
+                h.pairs.forEach(p => {
+                    const slotIdx = slots.length;
+                    const row = document.createElement('div');
+                    row.className = 'grid grid-cols-2 divide-x divide-slate-400 text-center font-bold text-sm flex-1 items-center';
+                    const cellL = p.l !== null ? `<div class="py-0.5 text-slate-800">${p.l}</div>` : `<button id="slot-${slotIdx}" onclick="selectSlot(${slotIdx})" type="button" class="slot-btn w-full h-full py-0.5 bg-slate-100 text-blue-700">?</button>`;
+                    const cellR = p.r !== null ? `<div class="py-0.5 text-slate-800">${p.r}</div>` : `<button id="slot-${slotIdx}" onclick="selectSlot(${slotIdx})" type="button" class="slot-btn w-full h-full py-0.5 bg-slate-100 text-blue-700">?</button>`;
+                    row.innerHTML = cellL + cellR;
+                    tableDiv.appendChild(row);
+                    const known = p.l !== null ? p.l : p.r;
+                    slots.push({ id: slotIdx, answer: p.ans, prompt: `Amigos del ${h.target}: ${known} + ¿? = ${h.target}`, solved: false });
+                });
+                const footer = `<div style="background-color:${h.color}" class="w-12 h-2.5 rounded-b-lg border-x-2 border-b-2 border-slate-800 shrink-0"></div>`;
+                col.innerHTML = header;
+                col.appendChild(tableDiv);
+                col.innerHTML += footer;
+                grid.appendChild(col);
+            });
+        }
+
+        // CONTROL DE CASILLEROS Y TECLADO
+        function selectSlot(idx) {
+            if (!slots.length) return;
+            if (slots[idx] && slots[idx].solved) {
+                const nextFree = slots.findIndex(s => !s.solved);
+                if (nextFree === -1) return;
+                idx = nextFree;
+            }
+            activeSlotIdx = idx;
+            currentBuffer = '';
+            document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('active-slot'));
+            const activeEl = document.getElementById(`slot-${idx}`);
+            if (activeEl) {
+                activeEl.classList.add('active-slot');
+                if (!slots[idx].solved) activeEl.textContent = '?';
+            }
+            document.getElementById('active-prompt').textContent = slots[idx].prompt;
+            document.getElementById('typed-preview').textContent = '';
+        }
+
+        function pressDigit(digit) {
+            initAudio();
+            if (slots.every(s => s.solved) || currentBuffer.length >= 2) return;
+            playKeyClick();
+            currentBuffer += String(digit);
+            const activeEl = document.getElementById(`slot-${activeSlotIdx}`);
+            if (activeEl) activeEl.textContent = currentBuffer;
+            document.getElementById('typed-preview').textContent = `= ${currentBuffer}`;
+            if (currentBuffer.length === String(slots[activeSlotIdx].answer).length) {
+                setTimeout(() => submitInput(), 160);
+            }
+        }
+
+        function clearInput() {
+            initAudio();
+            currentBuffer = '';
+            const activeEl = document.getElementById(`slot-${activeSlotIdx}`);
+            if (activeEl && !slots[activeSlotIdx].solved) activeEl.textContent = '?';
+            document.getElementById('typed-preview').textContent = '';
+        }
+
+        function submitInput() {
+            initAudio();
+            if (!currentBuffer || slots[activeSlotIdx].solved) return;
+            const typedVal = parseInt(currentBuffer, 10);
+            const targetSlot = slots[activeSlotIdx];
+            const el = document.getElementById(`slot-${activeSlotIdx}`);
+
+            if (typedVal === targetSlot.answer) {
+                targetSlot.solved = true;
+                playCorrectChime();
+                el.classList.remove('active-slot', 'border-dashed', 'bg-slate-50', 'bg-slate-100');
+                el.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+                el.textContent = targetSlot.answer;
+                updateProgress();
+
+                const nextFree = slots.findIndex(s => !s.solved);
+                if (nextFree !== -1) selectSlot(nextFree);
+                else {
+                    playWinFanfare();
+                    document.getElementById('active-prompt').textContent = '🏆 ¡Completaste todo!';
+                    document.getElementById('typed-preview').textContent = '';
+                    setTimeout(() => document.getElementById('win-banner').classList.remove('hidden'), 250);
+                }
+            } else {
+                playWrongBuzz();
+                el.classList.remove('wrong-shake');
+                void el.offsetWidth;
+                el.classList.add('wrong-shake', 'bg-red-100', 'text-red-700');
+                document.getElementById('active-prompt').textContent = `¡Casi! Probá otra vez: ${targetSlot.prompt}`;
+                setTimeout(() => {
+                    el.classList.remove('bg-red-100', 'text-red-700');
+                    currentBuffer = '';
+                    el.textContent = '?';
+                    document.getElementById('typed-preview').textContent = '';
+                }, 600);
+            }
+        }
+
+        function updateProgress() {
+            document.getElementById('progress-badge').textContent = `${slots.filter(s => s.solved).length} / ${slots.length}`;
+        }
+        function resetLevel() { loadLevel(currentLvl); }
+        function nextLevel() { loadLevel(levelOrder[(levelOrder.indexOf(currentLvl) + 1) % levelOrder.length]); }
+
+        window.onload = () => loadLevel('robot');
+    </script>
+</body>
+</html>

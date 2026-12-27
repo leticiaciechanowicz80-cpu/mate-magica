@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>La Granja de Feli • Marcos de 10</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      font-family: 'Fredoka', cursive, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    body {
+      background: linear-gradient(135deg, #fef9c3 0%, #ecfccb 50%, #dcfce7 100%);
+      color: #1e293b;
+    }
+
+    .btn-bouncy {
+      transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+    }
+    .btn-bouncy:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      75% { transform: scale(1.12); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .animate-wiggle { animation: wiggle 2.2s infinite ease-in-out; }
+
+    .cell-frame {
+      aspect-ratio: 1 / 1;
+      border-radius: 0.9rem;
+      transition: transform 0.12s ease;
+      cursor: pointer;
+    }
+    .cell-frame:active { transform: scale(0.92); }
+  </style>
+</head>
+<body class="h-[100dvh] flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+
+  <!-- ENCABEZADO COMPACTO -->
+  <header class="w-full max-w-4xl mx-auto flex items-center justify-between bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-sm border-2 border-lime-300 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-lime-500 text-white flex items-center justify-center text-xl shadow-inner animate-wiggle shrink-0">
+        🐥
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-lg font-bold text-lime-950 leading-tight truncate">La Granja de Feli</h1>
+        <p class="hidden sm:block text-[11px] text-lime-800 font-semibold truncate">¡Conteo, marco de 10 y amigos del 10!</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-sound" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-lime-100 hover:bg-lime-200 text-lime-900 border border-lime-300 text-sm flex items-center justify-center active:scale-95" title="Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center px-2.5 py-1 bg-amber-100 border border-amber-300 text-amber-900 rounded-xl text-[11px] font-bold">
+        ⭐ 1° Grado
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL SIN SCROLL -->
+  <main class="w-full max-w-4xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/85 backdrop-blur-sm rounded-2xl border-2 border-slate-200 shadow-sm shrink-0">
+      <button id="tab-frame" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all bg-lime-500 text-white shadow flex items-center justify-center gap-1">
+        <span>🍎</span> <span class="truncate">Marco</span>
+      </button>
+      <button id="tab-friends" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-lime-100 flex items-center justify-center gap-1">
+        <span>🤝</span> <span class="truncate">Amigos</span>
+      </button>
+      <button id="tab-quiz" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-lime-100 flex items-center justify-center gap-1">
+        <span>🌟</span> <span class="truncate">Misión</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         VISTA 1: EL MARCO DE 10
+    ========================================================================= -->
+    <section id="view-frame" class="bg-white/95 rounded-3xl p-2 sm:p-3.5 shadow-xl border-4 border-lime-200 flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <!-- Ficha de Conteo -->
+      <div class="bg-gradient-to-r from-lime-50 via-amber-50 to-emerald-50 px-3 py-1.5 rounded-2xl border-2 border-lime-300 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="frame-fruit-badge" class="w-10 h-10 rounded-xl bg-amber-300 flex items-center justify-center text-2xl shadow-inner shrink-0">🍎</div>
+          <div>
+            <span class="text-[9px] uppercase font-bold text-lime-800 block leading-none">Hay</span>
+            <div class="flex items-baseline gap-1.5">
+              <span id="frame-count-big" class="text-2xl sm:text-3xl font-bold text-lime-900 leading-none">6</span>
+              <span id="frame-count-words" class="text-xs font-bold text-amber-800 bg-white px-2 py-0.5 rounded-lg border border-amber-300 leading-none">Seis</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 bg-white px-3 py-1 rounded-xl border-2 border-lime-200 shrink-0">
+          <div class="text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Faltan</span>
+            <span id="frame-missing-big" class="text-xl font-bold text-rose-500 leading-tight">4</span>
+          </div>
+          <div class="w-0.5 h-6 bg-slate-200"></div>
+          <span id="frame-formula-display" class="text-xs sm:text-sm font-bold text-lime-950 font-mono">6 + 4 = 10</span>
+        </div>
+      </div>
+
+      <!-- Marco de 10 (flex-1 centrado) -->
+      <div class="flex-1 min-h-[140px] flex flex-col justify-center gap-1.5">
+        <div class="flex items-center justify-between text-[10px] sm:text-xs font-bold text-slate-500 uppercase">
+          <span>Tocá las casillas:</span>
+          <button id="btn-clear-frame" type="button" class="text-rose-600 hover:underline">Vaciar 🧹</button>
+        </div>
+
+        <div class="bg-amber-100/80 p-2.5 sm:p-4 rounded-3xl border-4 border-amber-300 shadow-inner">
+          <div id="ten-frame-grid" class="grid grid-cols-5 gap-2 sm:gap-3 max-w-md mx-auto"></div>
+        </div>
+      </div>
+
+      <!-- Botones directos del 0 al 10 -->
+      <div class="grid grid-cols-6 sm:grid-cols-11 gap-1 shrink-0">
+        <button type="button" onclick="setFrameAmount(0)" class="btn-bouncy py-1.5 bg-slate-100 text-slate-700 font-bold text-xs rounded-lg border border-slate-300">0</button>
+        <button type="button" onclick="setFrameAmount(1)" class="btn-bouncy py-1.5 bg-white text-lime-900 font-bold text-xs rounded-lg border-2 border-lime-300">1</button>
+        <button type="button" onclick="setFrameAmount(2)" class="btn-bouncy py-1.5 bg-white text-lime-900 font-bold text-xs rounded-lg border-2 border-lime-300">2</button>
+        <button type="button" onclick="setFrameAmount(3)" class="btn-bouncy py-1.5 bg-white text-lime-900 font-bold text-xs rounded-lg border-2 border-lime-300">3</button>
+        <button type="button" onclick="setFrameAmount(4)" class="btn-bouncy py-1.5 bg-white text-lime-900 font-bold text-xs rounded-lg border-2 border-lime-300">4</button>
+        <button type="button" onclick="setFrameAmount(5)" class="btn-bouncy py-1.5 bg-amber-100 text-amber-900 font-bold text-xs rounded-lg border-2 border-amber-400">5</button>
+        <button type="button" onclick="setFrameAmount(6)" class="btn-bouncy py-1.5 bg-white text-lime-900 font-bold text-xs rounded-lg border-2 border-lime-300">6</button>
+        <button type="button" onclick="setFrameAmount(7)" class="btn-bouncy py-1.5 bg-white text-lime-900 font-bold text-xs rounded-lg border-2 border-lime-300">7</button>
+        <button type="button" onclick="setFrameAmount(8)" class="btn-bouncy py-1.5 bg-white text-lime-900 font-bold text-xs rounded-lg border-2 border-lime-300">8</button>
+        <button type="button" onclick="setFrameAmount(9)" class="btn-bouncy py-1.5 bg-white text-lime-900 font-bold text-xs rounded-lg border-2 border-lime-300">9</button>
+        <button type="button" onclick="setFrameAmount(10)" class="btn-bouncy py-1.5 bg-lime-500 text-white font-bold text-xs rounded-lg col-span-2 sm:col-span-1">10</button>
+      </div>
+
+      <!-- Selector de fruta -->
+      <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200 shrink-0">
+        <span class="font-bold text-slate-500">Ficha:</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="changeFrameIcon('🍎')" class="py-1 px-2.5 rounded-xl bg-rose-100 border border-rose-300 text-base">🍎</button>
+          <button type="button" onclick="changeFrameIcon('🐥')" class="py-1 px-2.5 rounded-xl bg-yellow-100 border border-yellow-300 text-base">🐥</button>
+          <button type="button" onclick="changeFrameIcon('⭐')" class="py-1 px-2.5 rounded-xl bg-amber-100 border border-amber-300 text-base">⭐</button>
+          <button type="button" onclick="changeFrameIcon('🥕')" class="py-1 px-2.5 rounded-xl bg-orange-100 border border-orange-300 text-base">🥕</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 2: LOS AMIGOS DEL 10
+    ========================================================================= -->
+    <section id="view-friends" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-amber-200 flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="bg-gradient-to-r from-amber-50 via-orange-50 to-yellow-50 px-3 py-2 rounded-2xl border-2 border-amber-300 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center text-2xl shadow-inner shrink-0">🤝</div>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-bold text-amber-950 truncate">Amigos del 10</h3>
+            <p class="hidden sm:block text-[11px] text-amber-700 truncate">Dos números que siempre forman 10.</p>
+          </div>
+        </div>
+        <div class="bg-white px-3 py-1 rounded-xl border-2 border-amber-300 font-mono text-lg sm:text-2xl font-bold text-amber-950 shrink-0" id="friends-equation">
+          3 + 7 = 10
+        </div>
+      </div>
+
+      <!-- Barra de 10 fichas -->
+      <div class="bg-slate-50 p-3 rounded-2xl border-2 border-slate-200 flex-1 flex flex-col justify-center gap-3">
+        <div class="flex justify-between items-center text-xs font-bold">
+          <span class="text-rose-600">🔴 Amigo 1: <strong id="friend-a-label">3</strong></span>
+          <span class="text-sky-600">🔵 Amigo 2: <strong id="friend-b-label">7</strong></span>
+        </div>
+
+        <div id="friends-blocks-row" class="grid grid-cols-10 gap-1 sm:gap-1.5 h-14 sm:h-16 bg-white p-2 rounded-2xl border-2 border-slate-300 shadow-inner"></div>
+
+        <div class="text-center text-xs font-bold text-slate-500">
+          Hay 10 fichas: <span class="text-rose-600" id="friend-a-count">3 rojas</span> y <span class="text-sky-600" id="friend-b-count">7 azules</span>.
+        </div>
+      </div>
+
+      <!-- Parejas -->
+      <div class="space-y-1 shrink-0">
+        <span class="text-[10px] font-bold text-slate-500 uppercase block">Elegí una pareja:</span>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+          <button type="button" onclick="setFriendsPair(0)" class="btn-friends btn-bouncy py-2 rounded-xl bg-white border-2 border-slate-200 font-bold text-xs">0 + 10</button>
+          <button type="button" onclick="setFriendsPair(1)" class="btn-friends btn-bouncy py-2 rounded-xl bg-white border-2 border-slate-200 font-bold text-xs">1 + 9</button>
+          <button type="button" onclick="setFriendsPair(2)" class="btn-friends btn-bouncy py-2 rounded-xl bg-white border-2 border-slate-200 font-bold text-xs">2 + 8</button>
+          <button type="button" onclick="setFriendsPair(3)" class="btn-friends btn-bouncy py-2 rounded-xl bg-amber-400 border-2 border-amber-500 text-amber-950 font-bold text-xs shadow">3 + 7</button>
+          <button type="button" onclick="setFriendsPair(4)" class="btn-friends btn-bouncy py-2 rounded-xl bg-white border-2 border-slate-200 font-bold text-xs">4 + 6</button>
+          <button type="button" onclick="setFriendsPair(5)" class="btn-friends btn-bouncy py-2 rounded-xl bg-white border-2 border-slate-200 font-bold text-xs">5 + 5</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 3: MISIÓN 1° GRADO
+    ========================================================================= -->
+    <section id="view-quiz" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-lime-200 flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="flex items-center justify-between bg-lime-50 px-3 py-1.5 rounded-2xl border-2 border-lime-200 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🌟</span>
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-lime-950">Misión Estrellitas</div>
+            <div class="text-[10px] text-lime-700">Contar y sumar hasta 10</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-lime-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Pts</span>
+            <span id="quiz-score" class="text-base font-bold text-lime-600 leading-none">0</span>
+          </div>
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-lime-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Racha</span>
+            <span id="quiz-streak" class="text-base font-bold text-amber-500 leading-none">⭐0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-lime-900 via-emerald-950 to-slate-900 rounded-2xl p-4 text-white shadow-lg flex-1 flex flex-col justify-center text-center gap-1.5">
+        <span class="inline-block mx-auto px-3 py-0.5 rounded-full bg-lime-400 text-lime-950 text-[10px] font-bold uppercase">Desafío #<span id="quiz-num">1</span></span>
+        <h3 id="quiz-prompt" class="text-base sm:text-xl font-bold leading-snug"></h3>
+        <p id="quiz-hint" class="text-[11px] text-lime-200 italic"></p>
+      </div>
+
+      <div id="quiz-visual-helper" class="flex items-center justify-center py-2 bg-slate-50 rounded-2xl border border-slate-200 text-xl sm:text-2xl shrink-0"></div>
+
+      <div id="quiz-options-container" class="grid grid-cols-2 gap-2 shrink-0"></div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-500 font-bold shrink-0">
+        <span>Tocá la respuesta correcta</span>
+        <button id="btn-skip-quiz" type="button" class="underline hover:text-lime-700">Siguiente ⏭️</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-4 py-2 rounded-2xl bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border border-slate-700 whitespace-nowrap">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    let audioCtx = null, soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playPopSound(freq = 480) {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), now = audioCtx.currentTime;
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now); osc.frequency.exponentialRampToValueAtTime(freq * 0.5, now + 0.08);
+        gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.085);
+      } catch (e) {}
+    }
+
+    function playVictoryChime() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), t = audioCtx.currentTime + idx * 0.06;
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.18, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.38);
+        });
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', ok = true) {
+      const toast = document.getElementById('toast-msg'), box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+      box.className = ok
+        ? 'px-4 py-2 rounded-2xl bg-emerald-900 text-emerald-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-emerald-400 whitespace-nowrap'
+        : 'px-4 py-2 rounded-2xl bg-rose-900 text-rose-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-rose-400 whitespace-nowrap';
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 2200);
+    }
+
+    const NUMBER_WORDS_ES = ['Cero', 'Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez'];
+
+    // MARCO DE 10
+    let frameItems = [true, true, true, true, true, true, false, false, false, false];
+    let currentIcon = '🍎';
+
+    function renderTenFrame() {
+      const grid = document.getElementById('ten-frame-grid');
+      grid.innerHTML = '';
+      const active = frameItems.filter(Boolean).length;
+      const missing = 10 - active;
+
+      document.getElementById('frame-count-big').textContent = active;
+      document.getElementById('frame-count-words').textContent = NUMBER_WORDS_ES[active];
+      document.getElementById('frame-missing-big').textContent = missing;
+      document.getElementById('frame-formula-display').textContent = `${active} + ${missing} = 10`;
+      document.getElementById('frame-fruit-badge').textContent = currentIcon;
+
+      for (let i = 0; i < 10; i++) {
+        const isFilled = frameItems[i];
+        const cell = document.createElement('div');
+        cell.className = `cell-frame flex items-center justify-center text-2xl sm:text-4xl border-2 shadow-sm ${
+          isFilled ? 'bg-amber-50 border-amber-400 shadow-md' : 'bg-white/80 border-dashed border-amber-300'
+        }`;
+        cell.innerHTML = isFilled
+          ? `<span class="animate-pop">${currentIcon}</span>`
+          : `<span class="text-xs font-bold text-amber-300">${i + 1}</span>`;
+        cell.onclick = () => {
+          frameItems[i] = !frameItems[i];
+          playPopSound(300 + (i + 1) * 30);
+          renderTenFrame();
+        };
+        grid.appendChild(cell);
+      }
+    }
+
+    window.setFrameAmount = (amount) => {
+      frameItems = Array.from({ length: 10 }, (_, i) => i < amount);
+      playPopSound(420);
+      renderTenFrame();
+    };
+    window.changeFrameIcon = (icon) => { currentIcon = icon; playPopSound(500); renderTenFrame(); };
+    document.getElementById('btn-clear-frame').onclick = () => {
+      frameItems = Array(10).fill(false); playPopSound(250); renderTenFrame(); showToast('Marco vaciado', '🧹');
+    };
+
+    // AMIGOS DEL 10
+    let friendA = 3;
+    function renderFriends() {
+      const friendB = 10 - friendA;
+      document.getElementById('friends-equation').textContent = `${friendA} + ${friendB} = 10`;
+      document.getElementById('friend-a-label').textContent = friendA;
+      document.getElementById('friend-b-label').textContent = friendB;
+      document.getElementById('friend-a-count').textContent = `${friendA} rojas`;
+      document.getElementById('friend-b-count').textContent = `${friendB} azules`;
+
+      const row = document.getElementById('friends-blocks-row');
+      row.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const b = document.createElement('div');
+        const isA = i < friendA;
+        b.className = `rounded-lg flex items-center justify-center text-xs shadow-sm animate-pop ${
+          isA ? 'bg-rose-500 border-2 border-rose-600' : 'bg-sky-500 border-2 border-sky-600'
+        }`;
+        b.textContent = isA ? '🔴' : '🔵';
+        row.appendChild(b);
+      }
+
+      document.querySelectorAll('#view-friends .btn-friends').forEach((btn, idx) => {
+        btn.className = (idx === friendA || 10 - idx === friendA)
+          ? 'btn-friends btn-bouncy py-2 rounded-xl bg-amber-400 border-2 border-amber-500 text-amber-950 font-bold text-xs shadow'
+          : 'btn-friends btn-bouncy py-2 rounded-xl bg-white border-2 border-slate-200 font-bold text-xs';
+      });
+    }
+    window.setFriendsPair = (val) => { friendA = val; playPopSound(360 + val * 25); renderFriends(); };
+
+    // MISIÓN 1° GRADO
+    const CHALLENGES = [
+      { prompt: 'Tenés 7 manzanas en el marco. ¿Cuántas faltan para 10?', hint: 'Amigo del 7 (7 + ? = 10)', helper: '🍎🍎🍎🍎🍎🍎🍎 ❓❓❓', answer: 'Faltan 3', options: ['Faltan 3', 'Faltan 2', 'Faltan 5', 'Faltan 4'] },
+      { prompt: '¿Cuál es el amigo del 5 para llegar a 10?', hint: '5 dedos + 5 dedos = 10', helper: '✋ + ✋ = 10', answer: 'El 5', options: ['El 5', 'El 4', 'El 6', 'El 10'] },
+      { prompt: 'Había 4 patitos y llegaron 3 más. ¿Cuántos hay?', hint: 'Sumá 4 + 3', helper: '🦆🦆🦆🦆 + 🦆🦆🦆', answer: '7 patitos', options: ['7 patitos', '6 patitos', '8 patitos', '5 patitos'] },
+      { prompt: 'Tenías 8 zanahorias y se comieron 2. ¿Cuántas quedan?', hint: 'Restá 8 − 2', helper: '🥕🥕🥕🥕🥕🥕 ❌❌', answer: 'Quedan 6', options: ['Quedan 6', 'Quedan 7', 'Quedan 5', 'Quedan 4'] },
+      { prompt: '¿Cuánto es el doble de 4? (4 + 4)', hint: 'Contá 4 y sumá 4 más', helper: '⭐⭐⭐⭐ + ⭐⭐⭐⭐', answer: 'Es el 8', options: ['Es el 8', 'Es el 6', 'Es el 10', 'Es el 7'] }
+    ];
+    let quizScore = 0, quizStreak = 0, quizIdx = 0;
+
+    function loadQuizChallenge() {
+      const c = CHALLENGES[quizIdx % CHALLENGES.length];
+      document.getElementById('quiz-num').textContent = (quizIdx % CHALLENGES.length) + 1;
+      document.getElementById('quiz-prompt').textContent = c.prompt;
+      document.getElementById('quiz-hint').textContent = `Pista: ${c.hint}`;
+      document.getElementById('quiz-visual-helper').textContent = c.helper;
+
+      const box = document.getElementById('quiz-options-container');
+      box.innerHTML = '';
+      [...c.options].sort(() => Math.random() - 0.5).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-bouncy py-2.5 px-3 rounded-2xl bg-lime-50 border-2 border-lime-300 hover:border-lime-500 text-lime-950 font-bold text-sm sm:text-base';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (opt === c.answer) {
+            quizScore += 10; quizStreak++;
+            document.getElementById('quiz-score').textContent = quizScore;
+            document.getElementById('quiz-streak').textContent = `⭐${quizStreak}`;
+            playVictoryChime(); triggerConfetti(); showToast('¡Brillante! +10 pts', '🎉', true);
+            setTimeout(() => { quizIdx++; loadQuizChallenge(); }, 1100);
+          } else {
+            quizStreak = 0; document.getElementById('quiz-streak').textContent = '⭐0';
+            playPopSound(180); showToast('Mirá los dibujitos y probá otra vez.', '💡', false);
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+    document.getElementById('btn-skip-quiz').onclick = () => { quizIdx++; loadQuizChallenge(); };
+
+    // PESTAÑAS
+    const tabs = [
+      { btn: document.getElementById('tab-frame'), view: document.getElementById('view-frame'), act: 'bg-lime-500 text-white shadow' },
+      { btn: document.getElementById('tab-friends'), view: document.getElementById('view-friends'), act: 'bg-amber-500 text-white shadow' },
+      { btn: document.getElementById('tab-quiz'), view: document.getElementById('view-quiz'), act: 'bg-lime-600 text-white shadow' }
+    ];
+    tabs.forEach((t, i) => {
+      t.btn.onclick = () => {
+        tabs.forEach((o, j) => {
+          o.view.classList.toggle('hidden', j !== i);
+          o.btn.className = j === i
+            ? `py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all flex items-center justify-center gap-1 ${o.act}`
+            : 'py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-lime-100 flex items-center justify-center gap-1';
+        });
+        if (i === 1) renderFriends();
+      };
+    });
+
+    document.getElementById('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔');
+    };
+
+    const confCanvas = document.getElementById('confetti-canvas'), confCtx = confCanvas.getContext('2d');
+    let particles = [];
+    const resizeConf = () => { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; };
+    window.addEventListener('resize', resizeConf); resizeConf();
+
+    function triggerConfetti() {
+      const colors = ['#84cc16', '#eab308', '#06b6d4', '#f43f5e', '#a855f7'];
+      for (let i = 0; i < 48; i++) {
+        particles.push({
+          x: confCanvas.width / 2, y: confCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 4, color: colors[i % colors.length],
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, opacity: 1
+        });
+      }
+    }
+
+    function animateConf() {
+      if (particles.length > 0) {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { particles.splice(i, 1); continue; }
+          confCtx.save(); confCtx.globalAlpha = p.opacity; confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180); confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); confCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateConf);
+    }
+    animateConf();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTenFrame();
+      renderFriends();
+      loadQuizChallenge();
+    });
+  </script>
+</body>
+</html>

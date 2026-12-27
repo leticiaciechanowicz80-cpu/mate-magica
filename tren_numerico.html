@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Completa el Tren Numérico SVG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .num-draggable {
+            cursor: grab;
+        }
+        .num-draggable:active {
+            cursor: grabbing;
+        }
+        .num-placed {
+            cursor: default;
+        }
+        @keyframes chugChug {
+            0%, 100% { transform: translateX(0px) translateY(0px); }
+            25% { transform: translateX(4px) translateY(-2px); }
+            50% { transform: translateX(0px) translateY(0px); }
+            75% { transform: translateX(-4px) translateY(-2px); }
+        }
+        .train-celebrate {
+            animation: chugChug 0.45s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-sky-100 min-h-screen flex flex-col items-center justify-center p-2 sm:p-4">
+
+    <!-- Tarjeta Principal -->
+    <div class="bg-[#e0f2fe] border-4 border-sky-400 rounded-3xl shadow-xl max-w-md w-full p-3 sm:p-4 flex flex-col items-center relative overflow-hidden">
+        
+        <!-- Selector de Nivel y Progreso -->
+        <div class="w-full flex items-center justify-between gap-1.5 mb-2 z-10">
+            <div class="flex items-center gap-1 bg-white/80 backdrop-blur p-1 rounded-2xl shadow-sm">
+                <button onclick="loadLevel(1)" id="lvl-1" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-sky-500 text-white shadow transition">
+                    1 al 10 (A)
+                </button>
+                <button onclick="loadLevel(2)" id="lvl-2" class="px-2.5 py-1 rounded-xl text-xs font-bold text-slate-600 hover:bg-white transition">
+                    1 al 10 (B)
+                </button>
+                <button onclick="loadLevel(3)" id="lvl-3" class="px-2.5 py-1 rounded-xl text-xs font-bold text-slate-600 hover:bg-white transition">
+                    11 al 20
+                </button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <span id="progress-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-400 text-amber-950 shadow-sm whitespace-nowrap">
+                    0 / 5
+                </span>
+                <button onclick="resetLevel()" class="text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 active:scale-95 px-2.5 py-1.5 rounded-full shadow-sm transition" title="Reiniciar">
+                    🔄
+                </button>
+            </div>
+        </div>
+
+        <!-- Lienzo SVG Interactivo (Paisaje + Tren de 2 filas + Bandeja de Números) -->
+        <div class="w-full aspect-[420/560] max-h-[78vh] flex items-center justify-center relative">
+            <svg id="game-svg" viewBox="0 0 420 560" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <filter id="dropShadow" x="-25%" y="-25%" width="150%" height="150%">
+                        <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.22"/>
+                    </filter>
+                    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#f0f9ff"/>
+                        <stop offset="100%" stop-color="#bae6fd"/>
+                    </linearGradient>
+                    <linearGradient id="grassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#a3e635"/>
+                        <stop offset="100%" stop-color="#65a30d"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- ================= FONDO: CIELO, SOL, NUBES Y PRADERA ================= -->
+                <g id="scenery-layer">
+                    <!-- Cielo -->
+                    <rect x="0" y="0" width="420" height="445" rx="22" fill="url(#skyGrad)"/>
+
+                    <!-- Sol sonriente arriba a la izquierda -->
+                    <g transform="translate(38, 44)">
+                        <!-- Rayitos -->
+                        <g stroke="#facc15" stroke-width="4" stroke-linecap="round">
+                            <line x1="0" y1="-26" x2="0" y2="-33"/>
+                            <line x1="0" y1="26" x2="0" y2="33"/>
+                            <line x1="-26" y1="0" x2="-33" y2="0"/>
+                            <line x1="26" y1="0" x2="33" y2="0"/>
+                            <line x1="-18" y1="-18" x2="-24" y2="-24"/>
+                            <line x1="18" y1="-18" x2="24" y2="-24"/>
+                            <line x1="-18" y1="18" x2="-24" y2="24"/>
+                            <line x1="18" y1="18" x2="24" y2="24"/>
+                        </g>
+                        <circle cx="0" cy="0" r="20" fill="#fde047" stroke="#eab308" stroke-width="2"/>
+                        <circle cx="-6" cy="-3" r="2.2" fill="#451a03"/>
+                        <circle cx="6" cy="-3" r="2.2" fill="#451a03"/>
+                        <ellipse cx="-10" cy="2" rx="3" ry="1.8" fill="#fb7185" opacity="0.7"/>
+                        <ellipse cx="10" cy="2" rx="3" ry="1.8" fill="#fb7185" opacity="0.7"/>
+                        <path d="M -4 3 Q 0 8 4 3" fill="none" stroke="#451a03" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Nubes suaves -->
+                    <path d="M 15 112 C 15 102, 28 98, 36 104 C 42 94, 60 94, 66 104 C 76 100, 86 108, 82 118 L 18 118 Z"
+                          fill="#ffffff" stroke="#7dd3fc" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M 355 58 C 355 46, 370 42, 378 48 C 386 36, 405 38, 410 50 C 418 48, 422 58, 416 66 L 356 66 Z"
+                          fill="#ffffff" stroke="#7dd3fc" stroke-width="2" stroke-linejoin="round"/>
+
+                    <!-- Cartel Título "Completa el tren numérico" -->
+                    <rect x="82" y="10" width="256" height="66" rx="18" fill="#bae6fd" stroke="#ffffff" stroke-width="3"/>
+                    <rect x="87" y="15" width="246" height="56" rx="14" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="5 4"/>
+                    <text x="210" y="38" text-anchor="middle" fill="#1e293b" font-size="21" font-weight="700">Completa el</text>
+                    <text x="210" y="61" text-anchor="middle" fill="#1e293b" font-size="21" font-weight="700">tren numérico</text>
+
+                    <!-- Subtítulo -->
+                    <rect x="74" y="83" width="272" height="22" rx="11" fill="#ffffff" opacity="0.85"/>
+                    <text id="sub-instruction" x="210" y="98" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="600">
+                        Arrastra los números que faltan del 1 al 10.
+                    </text>
+
+                    <!-- Mariposa volando con estela punteada -->
+                    <path d="M 310 135 Q 332 124 344 134 Q 354 144 342 146 Q 332 146 340 132 Q 352 118 375 116"
+                          fill="none" stroke="#334155" stroke-width="1.8" stroke-dasharray="3 3"/>
+                    <g transform="translate(388, 108) rotate(-18)">
+                        <ellipse cx="-7" cy="-5" rx="7" ry="6" fill="#a855f7" stroke="#581c87" stroke-width="1.5"/>
+                        <ellipse cx="7" cy="-5" rx="7" ry="6" fill="#a855f7" stroke="#581c87" stroke-width="1.5"/>
+                        <ellipse cx="-6" cy="5" rx="5.5" ry="5" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
+                        <ellipse cx="6" cy="5" rx="5.5" ry="5" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
+                        <rect x="-2" y="-9" width="4" height="18" rx="2" fill="#3b0764"/>
+                    </g>
+
+                    <!-- Colinas y Pradera Verde -->
+                    <path d="M 0 220 Q 110 202 220 218 Q 330 232 420 212 L 420 445 L 0 445 Z" fill="url(#grassGrad)"/>
+                    <!-- Arbustos atrás -->
+                    <path d="M 320 214 C 325 196, 345 194, 355 204 C 365 194, 385 198, 388 214 Z" fill="#65a30d"/>
+                    <path d="M 18 272 C 24 254, 48 252, 58 262 C 68 252, 88 256, 92 272 Z" fill="#65a30d"/>
+
+                    <!-- Florecitas blancas en el pasto -->
+                    <g>
+                        <circle cx="115" cy="252" r="4" fill="#ffffff"/><circle cx="115" cy="252" r="1.8" fill="#facc15"/>
+                        <circle cx="378" cy="256" r="4" fill="#ffffff"/><circle cx="378" cy="256" r="1.8" fill="#facc15"/>
+                        <circle cx="155" cy="405" r="5" fill="#ffffff"/><circle cx="155" cy="405" r="2.2" fill="#facc15"/>
+                        <circle cx="245" cy="412" r="5" fill="#ffffff"/><circle cx="245" cy="412" r="2.2" fill="#facc15"/>
+                    </g>
+
+                    <!-- Arbustos delanteros abajo -->
+                    <path d="M 0 402 C 18 386, 42 390, 52 406 C 65 390, 95 392, 108 412 C 122 404, 138 414, 142 435 L 0 435 Z" fill="#4d7c0f"/>
+                    <path d="M 275 435 C 282 414, 305 408, 320 418 C 335 402, 365 402, 380 416 C 395 406, 412 412, 420 422 L 420 435 Z" fill="#4d7c0f"/>
+
+                    <!-- Cartel de madera "¡Tú puedes! ♡" -->
+                    <g transform="translate(358, 398)">
+                        <rect x="-5" y="18" width="10" height="24" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+                        <rect x="-46" y="-14" width="92" height="36" rx="6" fill="#d97706" stroke="#451a03" stroke-width="2.5"/>
+                        <rect x="-42" y="-10" width="84" height="28" rx="4" fill="#fcd34d"/>
+                        <text x="0" y="4" text-anchor="middle" fill="#451a03" font-size="12" font-weight="700">¡Tú puedes!</text>
+                        <text x="26" y="15" text-anchor="middle" fill="#dc2626" font-size="10">♥</text>
+                    </g>
+                </g>
+
+                <!-- ================= VÍAS DEL TREN (2 NIVELES) ================= -->
+                <g id="tracks-layer">
+                    <!-- Vía Superior -->
+                    <g transform="translate(0, 232)">
+                        <rect x="4" y="2" width="412" height="5" rx="2" fill="#78350f"/>
+                        <g fill="#451a03">
+                            <rect x="16" y="5" width="14" height="5" rx="1"/><rect x="48" y="5" width="14" height="5" rx="1"/>
+                            <rect x="80" y="5" width="14" height="5" rx="1"/><rect x="112" y="5" width="14" height="5" rx="1"/>
+                            <rect x="144" y="5" width="14" height="5" rx="1"/><rect x="176" y="5" width="14" height="5" rx="1"/>
+                            <rect x="208" y="5" width="14" height="5" rx="1"/><rect x="240" y="5" width="14" height="5" rx="1"/>
+                            <rect x="272" y="5" width="14" height="5" rx="1"/><rect x="304" y="5" width="14" height="5" rx="1"/>
+                            <rect x="336" y="5" width="14" height="5" rx="1"/><rect x="368" y="5" width="14" height="5" rx="1"/>
+                            <rect x="396" y="5" width="14" height="5" rx="1"/>
+                        </g>
+                    </g>
+
+                    <!-- Vía Inferior -->
+                    <g transform="translate(0, 366)">
+                        <rect x="4" y="2" width="412" height="5" rx="2" fill="#78350f"/>
+                        <g fill="#451a03">
+                            <rect x="16" y="5" width="14" height="5" rx="1"/><rect x="48" y="5" width="14" height="5" rx="1"/>
+                            <rect x="80" y="5" width="14" height="5" rx="1"/><rect x="112" y="5" width="14" height="5" rx="1"/>
+                            <rect x="144" y="5" width="14" height="5" rx="1"/><rect x="176" y="5" width="14" height="5" rx="1"/>
+                            <rect x="208" y="5" width="14" height="5" rx="1"/><rect x="240" y="5" width="14" height="5" rx="1"/>
+                            <rect x="272" y="5" width="14" height="5" rx="1"/><rect x="304" y="5" width="14" height="5" rx="1"/>
+                            <rect x="336" y="5" width="14" height="5" rx="1"/><rect x="368" y="5" width="14" height="5" rx="1"/>
+                            <rect x="396" y="5" width="14" height="5" rx="1"/>
+                        </g>
+                    </g>
+                </g>
+
+                <!-- ================= TREN (LOCOMOTORA + 10 VAGONES DE COLORES) ================= -->
+                <g id="train-group"></g>
+
+                <!-- ================= LÍNEA DE CORTE Y BANDEJA DE NÚMEROS ================= -->
+                <g id="tray-area">
+                    <rect x="0" y="446" width="420" height="114" rx="20" fill="#ffffff" stroke="#bae6fd" stroke-width="2"/>
+                    <line x1="36" y1="454" x2="408" y2="454" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4" />
+                    <g transform="translate(8, 443) scale(0.72)">
+                        <circle cx="10" cy="10" r="6" fill="none" stroke="#ef4444" stroke-width="3" />
+                        <circle cx="10" cy="24" r="6" fill="none" stroke="#ef4444" stroke-width="3" />
+                        <line x1="15" y1="12" x2="34" y2="23" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+                        <line x1="15" y1="22" x2="34" y2="11" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+                    </g>
+                </g>
+
+                <!-- Capa de fichas numéricas arrastrables -->
+                <g id="pieces-layer"></g>
+            </svg>
+        </div>
+
+        <!-- Banner de Victoria -->
+        <div id="win-banner" class="hidden absolute inset-x-3 bottom-3 bg-white/95 backdrop-blur border-2 border-emerald-400 p-3.5 rounded-2xl shadow-2xl flex items-center justify-between z-20">
+            <div>
+                <h2 class="text-base font-bold text-emerald-700">🚂 ¡Chú-chú! ¡Tren completo!</h2>
+                <p class="text-xs text-slate-600">¡Ordenaste todos los números genial!</p>
+            </div>
+            <button onclick="nextLevel()" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition">
+                Siguiente ➡️
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const svg = document.getElementById('game-svg');
+        const trainGroup = document.getElementById('train-group');
+        const piecesLayer = document.getElementById('pieces-layer');
+
+        // Colores de los 10 vagones tal como en la ilustración
+        const carColors = [
+            { body: '#facc15', roof: '#eab308', stroke: '#854d0e' }, // 1. Amarillo
+            { body: '#84cc16', roof: '#65a30d', stroke: '#365314' }, // 2. Verde lima
+            { body: '#f472b6', roof: '#ec4899', stroke: '#831843' }, // 3. Rosa
+            { body: '#a855f7', roof: '#9333ea', stroke: '#4c1d95' }, // 4. Violeta
+            { body: '#fb923c', roof: '#f97316', stroke: '#7c2d12' }, // 5. Naranja
+            { body: '#38bdf8', roof: '#0284c7', stroke: '#0c4a6e' }, // 6. Celeste
+            { body: '#ef4444', roof: '#dc2626', stroke: '#7f1d1d' }, // 7. Rojo
+            { body: '#c084fc', roof: '#a855f7', stroke: '#581c87' }, // 8. Lila
+            { body: '#2dd4bf', roof: '#14b8a6', stroke: '#134e4a' }, // 9. Turquesa
+            { body: '#f472b6', roof: '#db2777', stroke: '#831843' }  // 10. Rosa fuerte
+        ];
+
+        // Configuración de los 3 niveles
+        const levelsConfig = {
+            1: {
+                sub: 'Arrastra los números que faltan del 1 al 10.',
+                nums: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                missing: [2, 4, 6, 8, 10] // Igual al de la foto
+            },
+            2: {
+                sub: 'Ahora faltan los otros números del 1 al 10.',
+                nums: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                missing: [1, 3, 5, 7, 9]
+            },
+            3: {
+                sub: '¡Desafío! Completa los números del 11 al 20.',
+                nums: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+                missing: [12, 14, 16, 18, 20]
+            }
+        };
+
+        let currentLvl = 1;
+        let targets = [];
+        let placedCount = 0;
+        let selectedPiece = null;
+        let offset = { x: 0, y: 0 };
+        let audioReady = false;
+
+        async function initAudio() {
+            if (!audioReady && typeof Tone !== 'undefined') {
+                await Tone.start();
+                audioReady = true;
+            }
+        }
+
+        function playPopSound() {
+            if (!audioReady) return;
+            const synth = new Tone.Synth({
+                oscillator: { type: 'sine' },
+                envelope: { attack: 0.01, decay: 0.12, sustain: 0, release: 0.1 }
+            }).toDestination();
+            synth.triggerAttackRelease('E5', '16n');
+            setTimeout(() => synth.triggerAttackRelease('A5', '16n'), 60);
+        }
+
+        // Silbato de tren al completar el nivel
+        function playTrainWhistle() {
+            if (!audioReady) return;
+            const synth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: 'triangle' },
+                envelope: { attack: 0.05, decay: 0.2, sustain: 0.4, release: 0.3 }
+            }).toDestination();
+            const now = Tone.now();
+            synth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+            synth.triggerAttackRelease(['C5', 'E5', 'G5'], '4n', now + 0.22);
+        }
+
+        // Dibujar la locomotora azul sonriente (Fila superior izquierda)
+        function drawLocomotive() {
+            return `
+                <g transform="translate(8, 148)">
+                    <!-- Humito blanco -->
+                    <ellipse cx="28" cy="-14" rx="16" ry="7" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+                    <!-- Chimenea roja -->
+                    <rect x="21" y="4" width="14" height="18" fill="#ef4444" stroke="#1e293b" stroke-width="2.5"/>
+                    <rect x="18" y="0" width="20" height="6" rx="2" fill="#f87171" stroke="#1e293b" stroke-width="2.5"/>
+                    <!-- Cabina azul -->
+                    <rect x="44" y="2" width="44" height="68" rx="4" fill="#3b82f6" stroke="#1e293b" stroke-width="2.5"/>
+                    <!-- Techo rojo de la cabina -->
+                    <rect x="40" y="-4" width="52" height="9" rx="4" fill="#ef4444" stroke="#1e293b" stroke-width="2.5"/>
+                    <!-- Ventana de la cabina -->
+                    <rect x="52" y="10" width="28" height="24" rx="4" fill="#e0f2fe" stroke="#1e293b" stroke-width="2"/>
+                    <!-- Caldera delantera -->
+                    <rect x="10" y="22" width="36" height="48" rx="4" fill="#2563eb" stroke="#1e293b" stroke-width="2.5"/>
+                    <!-- Trompa amarilla sonriente -->
+                    <path d="M 10 26 C -4 26, -4 66, 10 66 Z" fill="#facc15" stroke="#1e293b" stroke-width="2.5"/>
+                    <circle cx="4" cy="40" r="2.2" fill="#1e293b"/>
+                    <circle cx="4" cy="48" r="2.5" fill="#fb7185"/>
+                    <path d="M 2 53 Q 6 57 8 52" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+                    <!-- Chasis rojo inferior -->
+                    <rect x="8" y="66" width="84" height="8" rx="3" fill="#ef4444" stroke="#1e293b" stroke-width="2"/>
+                    <!-- Ruedas y biela roja -->
+                    <circle cx="24" cy="74" r="10" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+                    <circle cx="24" cy="74" r="4" fill="#94a3b8"/>
+                    <circle cx="68" cy="72" r="13" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+                    <circle cx="68" cy="72" r="5" fill="#94a3b8"/>
+                    <rect x="22" y="71" width="48" height="5" rx="2.5" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>
+                </g>
+            `;
+        }
+
+        // Dibujar un vagón individual
+        function drawTrainCar(x, y, width, colorObj, numberVal, isMissing) {
+            const centerX = x + width / 2;
+            const centerY = y + 36;
+
+            let centerContent = '';
+            if (isMissing) {
+                // Ventanita blanca con borde punteado para soltar el número
+                centerContent = `
+                    <rect x="${x + 9}" y="${y + 13}" width="${width - 18}" height="44" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/>
+                `;
+            } else {
+                // Ventanita blanca con el número fijo ya escrito
+                centerContent = `
+                    <rect x="${x + 9}" y="${y + 13}" width="${width - 18}" height="44" rx="8" fill="#ffffff" stroke="${colorObj.stroke}" stroke-width="2"/>
+                    <text x="${centerX}" y="${centerY + 9}" text-anchor="middle" fill="#1e293b" font-size="25" font-weight="700">${numberVal}</text>
+                `;
+            }
+
+            return `
+                <g>
+                    <!-- Enganche -->
+                    <rect x="${x - 6}" y="${y + 56}" width="8" height="5" fill="#1e293b"/>
+                    <!-- Cuerpo del vagón -->
+                    <rect x="${x}" y="${y + 4}" width="${width}" height="62" rx="6" fill="${colorObj.body}" stroke="#1e293b" stroke-width="2.5"/>
+                    <!-- Techo del vagón -->
+                    <rect x="${x - 3}" y="${y}" width="${width + 6}" height="8" rx="4" fill="${colorObj.roof}" stroke="#1e293b" stroke-width="2.5"/>
+                    ${centerContent}
+                    <!-- Ruedas y barra conectora -->
+                    <circle cx="${x + 15}" cy="${y + 72}" r="9" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+                    <circle cx="${x + 15}" cy="${y + 72}" r="3.5" fill="#94a3b8"/>
+                    <circle cx="${x + width - 15}" cy="${y + 72}" r="9" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+                    <circle cx="${x + width - 15}" cy="${y + 72}" r="3.5" fill="#94a3b8"/>
+                    <rect x="${x + 13}" y="${y + 69}" width="${width - 26}" height="5" rx="2.5" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>
+                </g>
+            `;
+        }
+
+        function loadLevel(lvlNum) {
+            currentLvl = lvlNum;
+            const cfg = levelsConfig[lvlNum];
+            targets = [];
+            placedCount = 0;
+
+            document.getElementById('sub-instruction').textContent = cfg.sub;
+            document.getElementById('progress-badge').textContent = `0 / ${cfg.missing.length}`;
+            document.getElementById('win-banner').classList.add('hidden');
+            trainGroup.classList.remove('train-celebrate');
+
+            // Actualizar botones de nivel
+            [1, 2, 3].forEach(n => {
+                const btn = document.getElementById(`lvl-${n}`);
+                if (n === lvlNum) {
+                    btn.className = 'px-2.5 py-1 rounded-xl text-xs font-bold bg-sky-500 text-white shadow transition';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-xl text-xs font-bold text-slate-600 hover:bg-white transition';
+                }
+            });
+
+            // 1. Construir la Locomotora + 5 vagones arriba + 5 vagones abajo
+            let trainHTML = drawLocomotive();
+
+            // Fila 1 (Vagones 0 al 4, a la derecha de la locomotora)
+            for (let i = 0; i < 5; i++) {
+                const num = cfg.nums[i];
+                const isMissing = cfg.missing.includes(num);
+                const vx = 104 + i * 62;
+                const vy = 152;
+                const vw = 56;
+
+                trainHTML += drawTrainCar(vx, vy, vw, carColors[i], num, isMissing);
+
+                if (isMissing) {
+                    targets.push({
+                        value: num,
+                        x: vx + vw / 2,
+                        y: vy + 35,
+                        w: vw - 18,
+                        h: 44,
+                        occupied: false
+                    });
+                }
+            }
+
+            // Fila 2 (Vagones 5 al 9, abajo a lo ancho)
+            for (let i = 5; i < 10; i++) {
+                const num = cfg.nums[i];
+                const isMissing = cfg.missing.includes(num);
+                const colIdx = i - 5;
+                const vx = 14 + colIdx * 80;
+                const vy = 286;
+                const vw = 72;
+
+                trainHTML += drawTrainCar(vx, vy, vw, carColors[i], num, isMissing);
+
+                if (isMissing) {
+                    targets.push({
+                        value: num,
+                        x: vx + vw / 2,
+                        y: vy + 35,
+                        w: vw - 18,
+                        h: 44,
+                        occupied: false
+                    });
+                }
+            }
+
+            trainGroup.innerHTML = trainHTML;
+
+            // 2. Crear las 5 tarjetitas numéricas desordenadas en la bandeja inferior
+            piecesLayer.innerHTML = '';
+            const shuffledMissing = [...cfg.missing].sort(() => Math.random() - 0.5);
+
+            shuffledMissing.forEach((numVal, idx) => {
+                const hx = 52 + idx * 79;
+                const hy = 504;
+
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'num-draggable');
+                g.setAttribute('data-value', numVal);
+                g.setAttribute('data-home-x', hx);
+                g.setAttribute('data-home-y', hy);
+                g.setAttribute('transform', `translate(${hx}, ${hy})`);
+                g.setAttribute('filter', 'url(#dropShadow)');
+
+                g.innerHTML = `
+                    <rect x="-26" y="-23" width="52" height="46" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="4 3"/>
+                    <text x="0" y="9" text-anchor="middle" fill="#1e293b" font-size="25" font-weight="700">${numVal}</text>
+                `;
+
+                g.addEventListener('mousedown', startDrag);
+                g.addEventListener('touchstart', startDrag, { passive: false });
+                piecesLayer.appendChild(g);
+            });
+        }
+
+        // ==================== MOTOR DE ARRASTRE Y ENCAJE ====================
+        function getSVGPoint(evt) {
+            const pt = svg.createSVGPoint();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            pt.x = clientX;
+            pt.y = clientY;
+            return pt.matrixTransform(svg.getScreenCTM().inverse());
+        }
+
+        function startDrag(evt) {
+            if (evt.currentTarget.classList.contains('num-placed')) return;
+            evt.preventDefault();
+            initAudio();
+
+            selectedPiece = evt.currentTarget;
+            piecesLayer.appendChild(selectedPiece);
+
+            const coord = getSVGPoint(evt);
+            const transform = selectedPiece.transform.baseVal.getItem(0);
+            offset.x = coord.x - transform.matrix.e;
+            offset.y = coord.y - transform.matrix.f;
+
+            selectedPiece.setAttribute('transform', `translate(${transform.matrix.e}, ${transform.matrix.f}) scale(1.14)`);
+        }
+
+        function drag(evt) {
+            if (!selectedPiece) return;
+            evt.preventDefault();
+            const coord = getSVGPoint(evt);
+            selectedPiece.setAttribute('transform', `translate(${coord.x - offset.x}, ${coord.y - offset.y}) scale(1.14)`);
+        }
+
+        function endDrag() {
+            if (!selectedPiece) return;
+
+            const transform = selectedPiece.transform.baseVal.getItem(0);
+            const currentX = transform.matrix.e;
+            const currentY = transform.matrix.f;
+            const val = parseInt(selectedPiece.getAttribute('data-value'), 10);
+
+            const target = targets.find(t => t.value === val && !t.occupied);
+            let matched = false;
+
+            if (target) {
+                const dist = Math.hypot(currentX - target.x, currentY - target.y);
+                if (dist < 46) {
+                    matched = true;
+                }
+            }
+
+            if (matched) {
+                target.occupied = true;
+                const pieceToSettle = selectedPiece;
+
+                // Ajustar tamaño de la ficha al ancho de la ventanita del vagón (fila 1 es un poco más angosta que fila 2)
+                const fitScaleX = (target.w / 52).toFixed(2);
+                const fitScaleY = (target.h / 46).toFixed(2);
+
+                // Quitar borde punteado al encajar y poner borde sólido limpio
+                const rect = pieceToSettle.querySelector('rect');
+                rect.removeAttribute('stroke-dasharray');
+                rect.setAttribute('stroke', '#1e293b');
+                rect.setAttribute('stroke-width', '2');
+
+                // Encaje directo sin saltos
+                pieceToSettle.setAttribute('transform', `translate(${target.x}, ${target.y}) scale(${fitScaleX * 1.12}, ${fitScaleY * 1.12})`);
+                setTimeout(() => {
+                    pieceToSettle.setAttribute('transform', `translate(${target.x}, ${target.y}) scale(${fitScaleX}, ${fitScaleY})`);
+                }, 130);
+
+                pieceToSettle.classList.remove('num-draggable');
+                pieceToSettle.classList.add('num-placed');
+                pieceToSettle.removeAttribute('filter');
+
+                playPopSound();
+                placedCount++;
+                document.getElementById('progress-badge').textContent = `${placedCount} / ${targets.length}`;
+
+                if (placedCount === targets.length) {
+                    playTrainWhistle();
+                    trainGroup.classList.add('train-celebrate');
+                    setTimeout(() => {
+                        document.getElementById('win-banner').classList.remove('hidden');
+                    }, 350);
+                }
+            } else {
+                const homeX = selectedPiece.getAttribute('data-home-x');
+                const homeY = selectedPiece.getAttribute('data-home-y');
+                selectedPiece.setAttribute('transform', `translate(${homeX}, ${homeY}) scale(1)`);
+            }
+
+            selectedPiece = null;
+        }
+
+        function resetLevel() {
+            loadLevel(currentLvl);
+        }
+
+        function nextLevel() {
+            const next = currentLvl === 3 ? 1 : currentLvl + 1;
+            loadLevel(next);
+        }
+
+        window.addEventListener('mousemove', drag);
+        window.addEventListener('touchmove', drag, { passive: false });
+        window.addEventListener('mouseup', endDrag);
+        window.addEventListener('touchend', endDrag);
+
+        window.onload = () => loadLevel(1);
+    </script>
+</body>
+</html>

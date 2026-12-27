@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>¡Vamos a Contar hasta 4!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Nunito', system-ui, sans-serif;
+    }
+
+    .font-kids { font-family: 'Fredoka', cursive, sans-serif; }
+
+    body {
+      background: linear-gradient(135deg, #fce7f3 0%, #fff7ed 50%, #e0f2fe 100%);
+      color: #514653;
+    }
+
+    .btn-toy {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-toy:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .btn-toy:active { transform: translateY(3px) scale(0.95); }
+
+    @keyframes popIn {
+      0% { transform: scale(0.45); opacity: 0; }
+      75% { transform: scale(1.12); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .animate-shake { animation: shakeWrong 0.26s ease-in-out; }
+  </style>
+</head>
+<body class="h-[100dvh] flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+
+  <!-- ENCABEZADO COMPACTO -->
+  <header class="w-full max-w-2xl mx-auto bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-sm border-4 border-white border-b-pink-200 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-pink-400 to-rose-500 border-2 border-white shadow flex items-center justify-center text-xl shrink-0">
+        🦋
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-kids text-base sm:text-xl font-bold text-pink-600 leading-tight truncate">
+          ¡A Contar hasta 4!
+        </h1>
+        <p class="hidden sm:block text-[11px] font-bold text-slate-500 truncate">
+          Contá los dibujos y elegí el número
+        </p>
+      </div>
+    </div>
+
+    <div class="px-2.5 py-1 rounded-xl bg-pink-100 border-2 border-pink-200 font-kids text-xs font-bold text-pink-700 shrink-0">
+      ⭐ <span id="lblScore">0</span>/5
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL SIN SCROLL -->
+  <main class="w-full max-w-2xl mx-auto flex-1 min-h-0 flex flex-col justify-between gap-2 bg-white/95 rounded-3xl p-3 sm:p-4 shadow-xl border-4 border-white overflow-hidden">
+
+    <!-- Progreso y puntitos -->
+    <div class="space-y-1.5 shrink-0">
+      <div class="flex items-center justify-between text-xs font-extrabold text-slate-600">
+        <span id="progressText">Actividad 1 de 5 ⭐</span>
+        <div id="dotsRow" class="flex items-center gap-1.5"></div>
+      </div>
+      <div class="w-full h-3 bg-pink-100 rounded-full overflow-hidden border border-pink-200">
+        <div id="progressFill" class="h-full w-0 bg-gradient-to-r from-pink-400 to-purple-400 transition-all duration-300"></div>
+      </div>
+    </div>
+
+    <!-- Tarjeta activa (flex-1 centrada sin scroll) -->
+    <div id="questionCard" class="flex-1 min-h-[160px] rounded-3xl border-4 border-pink-400 bg-pink-50/40 p-3 flex flex-col items-center justify-around gap-2 transition-colors duration-300">
+      <h2 id="questionLabel" class="font-kids text-lg sm:text-2xl font-bold text-slate-700 text-center">
+        ¿Cuántas mariposas hay?
+      </h2>
+
+      <!-- Dibujos grandes -->
+      <div id="objectsBox" class="flex items-center justify-center flex-wrap gap-3 sm:gap-5 py-2"></div>
+
+      <!-- 4 Botones grandes del 1 al 4 -->
+      <div id="answersBox" class="grid grid-cols-4 gap-2 sm:gap-3 w-full max-w-sm"></div>
+    </div>
+
+    <!-- Feedback -->
+    <div id="feedbackBox" class="bg-emerald-50 border-2 border-emerald-200 text-emerald-800 rounded-2xl px-3 py-2 text-center font-kids text-sm sm:text-base font-bold shrink-0">
+      🌈 ¡Vos podés! ¡A contar!
+    </div>
+
+    <!-- Controles siempre visibles -->
+    <div class="grid grid-cols-3 gap-2 shrink-0">
+      <button type="button" onclick="giveHint()" class="btn-toy py-2.5 rounded-2xl bg-amber-100 border-2 border-amber-300 border-b-4 text-amber-800 font-kids text-xs sm:text-sm font-bold">
+        💡 Pista
+      </button>
+      <button type="button" onclick="repeatQuestion()" class="btn-toy py-2.5 rounded-2xl bg-sky-100 border-2 border-sky-300 border-b-4 text-sky-800 font-kids text-xs sm:text-sm font-bold">
+        🔊 Escuchar
+      </button>
+      <button type="button" onclick="restartGame()" class="btn-toy py-2.5 rounded-2xl bg-pink-100 border-2 border-pink-300 border-b-4 text-pink-700 font-kids text-xs sm:text-sm font-bold">
+        🔄 Reiniciar
+      </button>
+    </div>
+
+  </main>
+
+  <!-- PANTALLA FINAL (Overlay sin scroll) -->
+  <div id="finishOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-pink-300 shadow-2xl p-6 max-w-sm w-full text-center space-y-3 animate-pop">
+      <div class="text-6xl">🏆</div>
+      <h2 class="font-kids text-3xl font-bold text-pink-600">¡Lo hiciste genial!</h2>
+      <p class="text-sm font-extrabold text-slate-600">¡Contaste todos los dibujos!</p>
+      <div class="text-3xl">🌟 🌈 ⭐</div>
+      <button type="button" onclick="restartGame()" class="btn-toy w-full py-3 rounded-2xl bg-pink-500 border-b-4 border-pink-700 text-white font-kids text-lg font-bold shadow">
+        🔄 Jugar otra vez
+      </button>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    const ACTIVITIES = [
+      { emoji: '🦋', count: 3, question: '¿Cuántas mariposas hay?', name: 'mariposas', border: 'border-pink-400', bg: 'bg-pink-50/50' },
+      { emoji: '🐰', count: 2, question: '¿Cuántos conejitos hay?', name: 'conejitos', border: 'border-sky-400', bg: 'bg-sky-50/50' },
+      { emoji: '🥕', count: 4, question: '¿Cuántas zanahorias hay?', name: 'zanahorias', border: 'border-emerald-400', bg: 'bg-emerald-50/50' },
+      { emoji: '🌳', count: 1, question: '¿Cuántos árboles hay?', name: 'árbol', border: 'border-amber-400', bg: 'bg-amber-50/50' },
+      { emoji: '🍄', count: 4, question: '¿Cuántos honguitos hay?', name: 'honguitos', border: 'border-purple-400', bg: 'bg-purple-50/50' }
+    ];
+
+    let completed = [false, false, false, false, false];
+    let current = 0;
+
+    function speak(message) {
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const speech = new SpeechSynthesisUtterance(message);
+          speech.lang = 'es-AR';
+          speech.rate = 0.9;
+          window.speechSynthesis.speak(speech);
+        } catch (e) {}
+      }
+    }
+
+    function playChime() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        [523.25, 659.25, 783.99].forEach((f, i) => {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          const t = ctx.currentTime + i * 0.07;
+          osc.type = 'sine'; osc.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.28);
+        });
+      } catch (e) {}
+    }
+
+    function renderDots() {
+      document.getElementById('dotsRow').innerHTML = ACTIVITIES.map((_, i) => {
+        const done = completed[i];
+        const act = i === current;
+        let cls = 'w-6 h-6 rounded-full font-kids text-[11px] font-bold border-2 flex items-center justify-center transition-all ';
+        if (done) cls += 'bg-emerald-500 border-emerald-600 text-white';
+        else if (act) cls += 'bg-pink-500 border-pink-700 text-white scale-110';
+        else cls += 'bg-white border-slate-300 text-slate-500';
+        return `<button type="button" onclick="goTo(${i})" class="${cls}">${done ? '✓' : i + 1}</button>`;
+      }).join('');
+    }
+
+    function renderCurrent() {
+      const a = ACTIVITIES[current];
+      const card = document.getElementById('questionCard');
+      card.className = `flex-1 min-h-[160px] rounded-3xl border-4 ${a.border} ${a.bg} p-3 flex flex-col items-center justify-around gap-2 transition-colors duration-300`;
+      document.getElementById('questionLabel').textContent = a.question;
+
+      const objBox = document.getElementById('objectsBox');
+      objBox.innerHTML = '';
+      for (let j = 0; j < a.count; j++) {
+        const span = document.createElement('span');
+        span.className = 'text-6xl sm:text-7xl leading-none animate-pop drop-shadow-sm';
+        span.style.animationDelay = `${j * 0.08}s`;
+        span.textContent = a.emoji;
+        objBox.appendChild(span);
+      }
+
+      const ansBox = document.getElementById('answersBox');
+      ansBox.innerHTML = '';
+      for (let num = 1; num <= 4; num++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = num;
+        btn.className = 'btn-toy h-14 sm:h-16 rounded-2xl bg-white border-2 border-slate-300 border-b-4 font-kids text-2xl sm:text-3xl font-bold text-slate-800 shadow-sm';
+        if (completed[current] && num === a.count) {
+          btn.className = 'h-14 sm:h-16 rounded-2xl bg-emerald-500 border-2 border-emerald-600 border-b-4 border-b-emerald-700 font-kids text-2xl sm:text-3xl font-bold text-white shadow';
+          btn.disabled = true;
+        }
+        btn.onclick = () => checkAnswer(num, btn);
+        ansBox.appendChild(btn);
+      }
+
+      updateProgress();
+      renderDots();
+    }
+
+    function checkAnswer(num, btn) {
+      if (completed[current]) return;
+      const a = ACTIVITIES[current];
+      const fb = document.getElementById('feedbackBox');
+
+      if (num === a.count) {
+        completed[current] = true;
+        btn.className = 'h-14 sm:h-16 rounded-2xl bg-emerald-500 border-2 border-emerald-600 border-b-4 border-b-emerald-700 font-kids text-2xl sm:text-3xl font-bold text-white shadow animate-pop';
+        fb.textContent = `🌟 ¡Muy bien! ¡Hay ${a.count}!`;
+        fb.className = 'bg-emerald-100 border-2 border-emerald-400 text-emerald-900 rounded-2xl px-3 py-2 text-center font-kids text-sm sm:text-base font-bold shrink-0';
+        playChime();
+        triggerConfetti();
+        speak(`¡Muy bien! Hay ${a.count} ${a.name}`);
+        updateProgress();
+        renderDots();
+
+        setTimeout(() => {
+          const next = completed.findIndex(d => !d);
+          if (next === -1) {
+            document.getElementById('finishOverlay').classList.remove('hidden');
+            speak('¡Felicitaciones! Terminaste todas las actividades.');
+          } else {
+            current = next;
+            renderCurrent();
+          }
+        }, 1050);
+      } else {
+        btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-600', 'animate-shake');
+        fb.textContent = '😊 ¡Probá otra vez! Contá despacito.';
+        fb.className = 'bg-rose-100 border-2 border-rose-300 text-rose-800 rounded-2xl px-3 py-2 text-center font-kids text-sm sm:text-base font-bold shrink-0';
+        speak('Probá otra vez. Contá despacito.');
+        setTimeout(() => {
+          btn.classList.remove('bg-rose-100', 'border-rose-400', 'text-rose-600', 'animate-shake');
+        }, 450);
+      }
+    }
+
+    function updateProgress() {
+      const done = completed.filter(Boolean).length;
+      document.getElementById('lblScore').textContent = done;
+      document.getElementById('progressFill').style.width = `${(done / ACTIVITIES.length) * 100}%`;
+      document.getElementById('progressText').textContent = done < ACTIVITIES.length
+        ? `Actividad ${current + 1} de ${ACTIVITIES.length} ⭐`
+        : '¡Todas completas! ⭐';
+    }
+
+    function goTo(i) {
+      current = i;
+      renderCurrent();
+    }
+
+    function giveHint() {
+      const fb = document.getElementById('feedbackBox');
+      fb.textContent = '💡 ¡Contá los dibujos uno por uno!';
+      fb.className = 'bg-amber-100 border-2 border-amber-300 text-amber-900 rounded-2xl px-3 py-2 text-center font-kids text-sm sm:text-base font-bold shrink-0';
+      speak('Contá los dibujos uno por uno.');
+    }
+
+    function repeatQuestion() {
+      const a = ACTIVITIES[current];
+      speak(`${a.question} Elegí el número.`);
+    }
+
+    function restartGame() {
+      completed = [false, false, false, false, false];
+      current = 0;
+      document.getElementById('finishOverlay').classList.add('hidden');
+      const fb = document.getElementById('feedbackBox');
+      fb.textContent = '🌈 ¡Vos podés! ¡A contar!';
+      fb.className = 'bg-emerald-50 border-2 border-emerald-200 text-emerald-800 rounded-2xl px-3 py-2 text-center font-kids text-sm sm:text-base font-bold shrink-0';
+      renderCurrent();
+    }
+
+    // Confeti
+    const confCanvas = document.getElementById('confettiCanvas');
+    const confCtx = confCanvas.getContext('2d');
+    let particles = [];
+    const resizeConf = () => { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; };
+    window.addEventListener('resize', resizeConf);
+    resizeConf();
+
+    function triggerConfetti() {
+      const colors = ['#ec4899', '#38bdf8', '#4ade80', '#facc15', '#a855f7'];
+      for (let i = 0; i < 42; i++) {
+        particles.push({
+          x: confCanvas.width / 2, y: confCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 4, color: colors[i % colors.length],
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, opacity: 1
+        });
+      }
+    }
+
+    function animateConf() {
+      if (particles.length > 0) {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { particles.splice(i, 1); continue; }
+          confCtx.save(); confCtx.globalAlpha = p.opacity; confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180); confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); confCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateConf);
+    }
+    animateConf();
+
+    renderCurrent();
+  </script>
+</body>
+</html>
+```

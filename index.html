@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#059669" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="img/icon-192.png" />
+  <title>Matemática Mágica • Juegos Educativos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      margin: 0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: #bae6fd;
+      background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(15, 23, 42, 0.10) 100%),
+        url('img/fondo-matematica.webp'),
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 30%),
+        radial-gradient(circle at 86% 14%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 26%),
+        linear-gradient(180deg, #7dd3fc 0%, #bae6fd 42%, #dcfce7 75%, #bbf7d0 100%);
+      background-size: cover, cover, 100% 100%, 100% 100%, 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: #1e293b;
+    }
+
+    .font-kids { font-family: 'Fredoka', cursive, sans-serif; }
+
+    .toy-btn {
+      transition: transform 0.13s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+    }
+    .toy-btn:hover { transform: translateY(-2px); filter: brightness(1.04); }
+    .toy-btn:active { transform: translateY(3px) scale(0.96); }
+
+    .bubble-badge {
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.12), inset 0 2px 6px rgba(255, 255, 255, 0.55);
+    }
+
+    .shelf-card {
+      background: #ffffff;
+      border-radius: 1.5rem;
+      padding: 6px 6px 10px;
+      box-shadow: 0 5px 0 rgba(148, 163, 184, 0.28), 0 8px 18px rgba(15, 23, 42, 0.10);
+      border: 2px solid #ffffff;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .shelf-card:hover { transform: translateY(-3px) scale(1.03); border-color: #fde047; }
+    .shelf-card:active { transform: translateY(2px) scale(0.97); }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+    .mascot-float { animation: floatSlow 3.4s ease-in-out infinite; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased pb-12">
+
+  <!-- SÍMBOLOS MATEMÁTICOS DECORATIVOS DE FONDO -->
+  <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none" aria-hidden="true">
+    <span class="absolute top-14 left-[6%] text-5xl sm:text-7xl font-kids font-bold text-white/35 -rotate-12">+</span>
+    <span class="absolute top-28 right-[8%] text-5xl sm:text-7xl font-kids font-bold text-amber-200/40 rotate-12">×</span>
+    <span class="absolute top-[46%] left-[5%] text-5xl sm:text-6xl font-kids font-bold text-emerald-300/35 rotate-6">÷</span>
+    <span class="absolute top-[52%] right-[7%] text-5xl sm:text-7xl font-kids font-bold text-pink-200/40 -rotate-6">=</span>
+    <span class="absolute bottom-20 left-[12%] text-5xl sm:text-6xl font-kids font-bold text-sky-300/40 rotate-12">123</span>
+    <span class="absolute bottom-24 right-[14%] text-5xl sm:text-6xl font-kids font-bold text-yellow-200/40 -rotate-12">−</span>
+  </div>
+
+  <!-- =========================================================================
+       VISTA 1: HUB PRINCIPAL (ESTILO NETFLIX KIDS)
+  ========================================================================= -->
+  <div id="hubView" class="max-w-4xl mx-auto px-3 sm:px-5 pt-3 space-y-4">
+
+    <!-- CABECERA COMPACTA -->
+    <header class="bg-white/95 backdrop-blur-md rounded-[2rem] border-2 border-emerald-200 border-b-4 px-3.5 py-2 flex items-center justify-between gap-2.5 shadow-md sticky top-2 z-30">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="mascot-float bubble-badge w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-300 to-teal-500 flex items-center justify-center text-2xl shrink-0">
+          🐊
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-kids text-lg sm:text-xl text-slate-800 leading-tight truncate">
+            Matemática <span class="text-emerald-600">Mágica</span>
+          </h1>
+          <p class="text-[10px] font-extrabold text-slate-500 truncate">
+            <span id="lblTotalGames">9</span> juegos por edad
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="bubble-badge px-3 py-1 rounded-full bg-gradient-to-b from-amber-200 to-amber-400 flex items-center gap-1 text-xs sm:text-sm font-black text-amber-950">
+          <span>⭐</span>
+          <span id="lblStarsTotal">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- TARJETA DESTACADA GIGANTE (TIPO NETFLIX KIDS) -->
+    <section class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-600 via-teal-500 to-sky-500 border-4 border-white shadow-xl p-4 sm:p-6 text-white">
+      <div class="flex items-center justify-between gap-4 relative z-10">
+        <div class="space-y-1.5 min-w-0 flex-1">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-sm">
+            ⭐ Destacado • <span id="heroAge">6–8 años</span>
+          </span>
+          <h2 id="heroTitle" class="font-kids text-2xl sm:text-3xl leading-tight drop-shadow-sm truncate">
+            El Cocodrilo Glotón
+          </h2>
+          <p id="heroSub" class="text-xs sm:text-sm font-bold text-white/90">
+            Mayor, Menor e Igual
+          </p>
+          <div class="pt-1.5 flex items-center gap-2">
+            <button id="btnHeroPlay" type="button" class="toy-btn px-5 py-2.5 rounded-full bg-white text-emerald-700 font-kids text-sm font-bold shadow-lg flex items-center gap-1.5">
+              <span>▶</span> <span>¡Jugar Ahora!</span>
+            </button>
+            <button onclick="nextFeatured()" type="button" class="toy-btn px-3 py-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white font-kids text-xs font-bold border border-white/30">
+              🔀 Otro
+            </button>
+          </div>
+        </div>
+
+        <!-- Miniatura grande del juego destacado -->
+        <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl bg-white/20 border-4 border-white/85 shadow-2xl overflow-hidden shrink-0 flex items-center justify-center">
+          <img id="heroImg" src="img/cocodrilo.webp" alt="Destacado" class="w-full h-full object-cover" onerror="handleHeroError(this)" />
+          <span id="heroEmoji" class="hidden text-6xl">🐊</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTROS POR EDAD -->
+    <nav id="ageBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+      <button type="button" onclick="setAgeFilter('todas')" data-age="todas" class="age-pill toy-btn px-4 py-2 rounded-full border-2 border-white bg-emerald-600 text-white font-kids text-xs sm:text-sm font-bold whitespace-nowrap shadow-md">
+        🌈 Todas
+      </button>
+      <button type="button" onclick="setAgeFilter('4-6')" data-age="4-6" class="age-pill toy-btn px-4 py-2 rounded-full border-2 border-emerald-200 bg-white text-slate-700 font-kids text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm">
+        🐣 4–6 años
+      </button>
+      <button type="button" onclick="setAgeFilter('6-8')" data-age="6-8" class="age-pill toy-btn px-4 py-2 rounded-full border-2 border-emerald-200 bg-white text-slate-700 font-kids text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm">
+        🐊 6–8 años
+      </button>
+      <button type="button" onclick="setAgeFilter('8-10')" data-age="8-10" class="age-pill toy-btn px-4 py-2 rounded-full border-2 border-emerald-200 bg-white text-slate-700 font-kids text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm">
+        🚀 8–10 años
+      </button>
+    </nav>
+
+    <!-- CONTENEDOR DE FILAS HORIZONTALES -->
+    <main id="shelvesContainer" class="space-y-5"></main>
+
+    <footer class="pt-4 pb-2 text-center">
+      <a
+        href="privacidad.html"
+        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-600 text-[11px] font-extrabold border-2 border-white shadow-sm transition"
+      >
+        <span>🔒</span>
+        <span>Política de Privacidad</span>
+      </a>
+    </footer>
+
+  </div>
+
+  <!-- =========================================================================
+       VISTA 2: REPRODUCTOR A PANTALLA COMPLETA
+  ========================================================================= -->
+  <div id="playerView" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
+    <div class="bg-gradient-to-r from-emerald-800 via-teal-800 to-sky-800 border-b-2 border-amber-300 px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+      <button type="button" onclick="closeGamePlayer()" class="toy-btn px-3.5 py-2 rounded-2xl bg-amber-400 border-b-4 border-amber-600 text-slate-950 font-kids font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow">
+        <span>🏠</span> Volver
+      </button>
+      <strong id="playerGameTitle" class="font-kids text-sm sm:text-base text-white truncate flex-1 text-center">Juego</strong>
+      <button type="button" onclick="claimStar()" id="btnClaimStar" class="toy-btn px-3 py-2 rounded-2xl bg-emerald-500 border-b-4 border-emerald-700 text-white font-kids font-bold text-xs shrink-0 shadow">
+        +10 ⭐
+      </button>
+    </div>
+    <iframe id="gameFrame" src="about:blank" class="w-full flex-1 border-0 bg-white"></iframe>
+  </div>
+
+  <script>
+    const GAMES = [
+      { id: "cocodrilo-gloton", title: "El Cocodrilo Glotón", subtitle: "Mayor, Menor e Igual", age: "6-8", ageLabel: "6–8 años", emoji: "🐊", image: "img/cocodrilo.webp", bg: "from-lime-200 to-emerald-400", file: "cocodrilo_gloton.html" },
+      { id: "maquina-del-tiempo", title: "La Máquina del Tiempo", subtitle: "Reloj y Duración", age: "6-8", ageLabel: "6–8 años", emoji: "⏰", image: "img/reloj.webp", bg: "from-sky-200 to-purple-400", file: "maquina_del_tiempo.html" },
+      { id: "el-kiosco-de-feli", title: "El Kiosco de Feli", subtitle: "Dinero, Pagos y Vuelto", age: "6-8", ageLabel: "6–8 años", emoji: "🛒", image: "img/kiosco.webp", bg: "from-amber-200 to-emerald-300", file: "el_kiosco_de_feli.html" },
+      { id: "fabrica-de-numeros", title: "Fábrica de Números", subtitle: "U, D, C y UM", age: "8-10", ageLabel: "8–10 años", emoji: "🧱", image: "img/fabrica-numeros.webp", bg: "from-indigo-200 to-amber-300", file: "fabrica_de_numeros.html" },
+      { id: "la-granja-de-feli", title: "La Granja de Feli", subtitle: "Marco y Amigos del 10", age: "4-6", ageLabel: "4–6 años", emoji: "🐥", image: "img/granja.webp", bg: "from-lime-200 to-amber-200", file: "la_granja_de_feli.html" },
+      { id: "caminos-de-numeros", title: "Caminos de Números", subtitle: "Trazar del 1 al 10", age: "4-6", ageLabel: "4–6 años", emoji: "🐻", image: "img/caminos-numeros.webp", bg: "from-sky-200 to-emerald-200", file: "caminos_de_numeros.html" },
+      { id: "tren-numerico", title: "Completa el Tren Numérico", subtitle: "Ordenar del 1 al 20", age: "4-6", ageLabel: "4–6 años", emoji: "🚂", image: "img/tren-numerico.webp", bg: "from-sky-200 to-lime-300", file: "tren_numerico.html" },
+      { id: "el-tren-de-los-numeros", title: "El Tren de los Números", subtitle: "Series del 1 al 30", age: "4-6", ageLabel: "4–6 años", emoji: "🚂", image: "img/tren-numeros-30.webp", bg: "from-amber-200 to-rose-200", file: "el_tren_de_los_numeros.html" },
+      { id: "vamos-a-contar-4", title: "Vamos a contar hasta 4", subtitle: "Contar mariposas y conejitos", age: "4-6", ageLabel: "4–6 años", emoji: "🦋", image: "img/contar-4.webp", bg: "from-pink-200 to-sky-200", file: "vamos_a_contar_hasta_4.html" },
+      { id: "matematica-espacial-robot", title: "Matemática Espacial y Robot", subtitle: "Sumas, Planetas y Cohetes", age: "4-6", ageLabel: "4–6 años", emoji: "🤖", image: "img/robot-espacial.webp", bg: "from-indigo-200 to-amber-200", file: "matematica_espacial_robot.html" },
+      { id: "frutas-cuadriculas-numericas", title: "Frutas y Cuadrículas", subtitle: "Contar del 1 al 9", age: "4-6", ageLabel: "4–6 años", emoji: "🍇", image: "img/frutas-cuadriculas.webp", bg: "from-rose-200 to-lime-200", file: "frutas_cuadriculas_numericas.html" },
+      { id: "busqueda-del-tesoro", title: "Búsqueda del Tesoro", subtitle: "Plano Cartesiano (X, Y)", age: "8-10", ageLabel: "8–10 años", emoji: "🏴‍☠️", image: "img/tesoro.webp", bg: "from-sky-300 to-amber-300", file: "busqueda_del_tesoro.html" },
+      { id: "laboratorio-de-datos", title: "El Laboratorio de Datos", subtitle: "Gráficos, Moda y Ruleta", age: "8-10", ageLabel: "8–10 años", emoji: "📊", image: "img/laboratorio-datos.webp", bg: "from-cyan-300 to-indigo-400", file: "el_laboratorio_de_datos.html" },
+      { id: "la-maquina-de-patrones", title: "La Máquina de Patrones", subtitle: "Secuencias y Lógica", age: "8-10", ageLabel: "8–10 años", emoji: "⚙️", image: "img/patrones.webp", bg: "from-fuchsia-300 to-violet-500", file: "la_maquina_de_patrones.html" },
+      { id: "el-cazador-de-descuentos", title: "El Cazador de Descuentos", subtitle: "Porcentajes y Ofertas", age: "8-10", ageLabel: "8–10 años", emoji: "🏷️", image: "img/descuentos.webp", bg: "from-emerald-300 to-teal-500", file: "el_cazador_de_descuentos.html" },
+      { id: "balanza-matematica", title: "Balanza Matemática", subtitle: "Equilibrio y Caja Misteriosa", age: "6-8", ageLabel: "6–8 años", emoji: "⚖️", image: "img/balanza.webp", bg: "from-amber-200 to-emerald-400", file: "balanza_matematica.html" },
+      { id: "chef-de-fracciones", title: "Chef de Fracciones", subtitle: "Pizzas, Barras y Monstruo", age: "6-8", ageLabel: "6–8 años", emoji: "🍕", image: "img/fracciones.webp", bg: "from-amber-200 to-rose-300", file: "chef_de_fracciones.html" },
+      { id: "laboratorio-de-geometria", title: "Laboratorio de Geometría", subtitle: "Geoplano 2D y Cuerpos 3D", age: "8-10", ageLabel: "8–10 años", emoji: "📐", image: "img/geometria.webp", bg: "from-indigo-200 to-sky-400", file: "laboratorio_de_geometria.html" },
+      { id: "el-taller-de-medicion", title: "El Taller de Medición", subtitle: "Regla, cm, mm y Escalera", age: "8-10", ageLabel: "8–10 años", emoji: "📏", image: "img/medicion.webp", bg: "from-emerald-200 to-amber-300", file: "el_taller_de_medicion.html" },
+      { id: "fabrica-de-multiplicar", title: "Fábrica de Multiplicar", subtitle: "Matriz, Rana y Misión Arcade", age: "6-8", ageLabel: "6–8 años", emoji: "✖️", image: "img/multiplicar.webp", bg: "from-violet-200 to-emerald-300", file: "fabrica_de_multiplicar.html" },
+      { id: "la-fiesta-de-la-division", title: "La Fiesta de la División", subtitle: "Reparto y Operación Inversa", age: "6-8", ageLabel: "6–8 años", emoji: "🍰", image: "img/division.webp", bg: "from-pink-200 to-amber-200", file: "la_fiesta_de_la_division.html" },
+      { id: "pajaritos-casitas-numericas", title: "Pajaritos a su Casita", subtitle: "Sumas y Nidos Numéricos", age: "6-8", ageLabel: "6–8 años", emoji: "🐦", image: "img/pajaritos-casitas.webp", bg: "from-sky-200 to-amber-200", file: "pajaritos_casitas_numericas.html" },
+      { id: "sumas-magicas", title: "Sumas Mágicas", subtitle: "Próximamente", age: "4-6", ageLabel: "4–6 años", emoji: "🐸", image: "img/sumas.webp", bg: "from-sky-200 to-blue-400", file: "", locked: true },
+      { id: "rana-saltarina", title: "La Rana Saltarina", subtitle: "Contar y Saltar", age: "4-6", ageLabel: "4–6 años", emoji: "🐸", image: "img/rana.webp", bg: "from-emerald-200 to-cyan-400", file: "", locked: true }
+    ];
+
+    const SHELVES = [
+      { title: "🐣 4–6 años",  filter: g => !g.locked && g.age === "4-6" },
+      { title: "🐊 6–8 años",  filter: g => !g.locked && g.age === "6-8" },
+      { title: "🚀 8–10 años", filter: g => !g.locked && g.age === "8-10" },
+      { title: "🔒 Muy pronto", filter: g => g.locked }
+    ];
+
+    let activeAge = "todas";
+    let stars = Number(localStorage.getItem("lagunaMathStars")) || 0;
+    let played = new Set(JSON.parse(localStorage.getItem("lagunaMathPlayed") || "[]"));
+    let currentGameId = null;
+
+    document.getElementById("lblStarsTotal").textContent = stars;
+    document.getElementById("lblTotalGames").textContent = GAMES.length;
+
+    const playableGames = GAMES.filter(g => !g.locked);
+    let featuredIdx = Math.floor(Math.random() * playableGames.length);
+
+    function renderHero() {
+      const g = playableGames[featuredIdx % playableGames.length];
+      document.getElementById("heroTitle").textContent = g.title;
+      document.getElementById("heroSub").textContent = g.subtitle;
+      document.getElementById("heroAge").textContent = g.ageLabel;
+      document.getElementById("btnHeroPlay").onclick = () => openGamePlayer(g.id);
+
+      const img = document.getElementById("heroImg");
+      const emo = document.getElementById("heroEmoji");
+      img.classList.remove("hidden");
+      emo.classList.add("hidden");
+      img.src = g.image;
+      emo.textContent = g.emoji;
+    }
+
+    function handleHeroError(imgEl) {
+      imgEl.classList.add("hidden");
+      document.getElementById("heroEmoji").classList.remove("hidden");
+    }
+
+    function nextFeatured() {
+      featuredIdx = (featuredIdx + 1) % playableGames.length;
+      renderHero();
+    }
+
+    function setAgeFilter(age) {
+      activeAge = age;
+      document.querySelectorAll(".age-pill").forEach(btn => {
+        const isAct = btn.getAttribute("data-age") === age;
+        btn.className = isAct
+          ? "age-pill toy-btn px-4 py-2 rounded-full border-2 border-white bg-emerald-600 text-white font-kids text-xs sm:text-sm font-bold whitespace-nowrap shadow-md"
+          : "age-pill toy-btn px-4 py-2 rounded-full border-2 border-emerald-200 bg-white text-slate-700 font-kids text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm";
+      });
+      renderShelves();
+    }
+
+    function handleThumbError(imgEl, emoji) {
+      const box = document.createElement("div");
+      box.className = "w-full h-full flex items-center justify-center text-5xl";
+      box.textContent = emoji;
+      imgEl.replaceWith(box);
+    }
+
+    function cardTemplate(g, widthClass = "shrink-0 w-36 sm:w-44") {
+      const isDone = played.has(g.id);
+      return `
+        <button
+          type="button"
+          onclick="${g.locked ? `showLockedMsg()` : `openGamePlayer('${g.id}')`}"
+          class="shelf-card ${widthClass} flex flex-col items-center relative text-center"
+        >
+          ${g.locked ? `<span class="absolute top-1.5 right-1.5 z-20 w-7 h-7 rounded-full bg-amber-400 border-2 border-white text-xs flex items-center justify-center shadow">🔒</span>` : ""}
+          ${isDone && !g.locked ? `<span class="absolute -top-1.5 -right-1.5 z-20 px-1.5 py-0.5 rounded-full bg-amber-300 border-2 border-white text-[10px] font-black text-amber-950 shadow">⭐</span>` : ""}
+          <div class="w-full aspect-square rounded-[1.15rem] overflow-hidden bg-gradient-to-br ${g.bg} flex items-center justify-center">
+            <img
+              src="${g.image}"
+              alt="${g.title}"
+              loading="lazy"
+              class="w-full h-full object-cover ${g.locked ? 'opacity-70 grayscale-[35%]' : ''}"
+              onerror="handleThumbError(this, '${g.emoji}')"
+            />
+          </div>
+          <span class="-mt-3 z-10 px-2.5 py-0.5 rounded-full bg-amber-300 border-2 border-white text-[10px] font-black text-slate-900 shadow-sm">
+            ${g.ageLabel}
+          </span>
+          <span class="font-kids text-xs sm:text-sm font-bold text-slate-800 leading-tight mt-1.5 line-clamp-1 w-full">
+            ${g.title}
+          </span>
+          <span class="text-[10px] font-extrabold text-slate-500 leading-tight">
+            ${g.subtitle}
+          </span>
+        </button>
+      `;
+    }
+
+    function renderShelves() {
+      const container = document.getElementById("shelvesContainer");
+
+      if (activeAge !== "todas") {
+        const filtered = GAMES.filter(g => g.age === activeAge);
+        container.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+            ${filtered.map(g => cardTemplate(g, "w-full")).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = SHELVES.map(shelf => {
+        const list = GAMES.filter(shelf.filter);
+        return `
+          <section class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="font-kids text-base sm:text-lg text-slate-900 font-bold drop-shadow-[0_1px_0_rgba(255,255,255,0.85)]">
+                ${shelf.title}
+              </h3>
+              <span class="text-[10px] font-extrabold text-slate-600 bg-white/75 px-2 py-0.5 rounded-full">
+                ${list.length} ${list.length === 1 ? 'juego' : 'juegos'}
+              </span>
+            </div>
+            <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2 pt-1 px-0.5">
+              ${list.map(g => cardTemplate(g)).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function showLockedMsg() {
+      const toast = document.createElement("div");
+      toast.className = "fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-slate-900/95 text-amber-300 font-kids font-bold text-sm border-2 border-amber-400 shadow-xl";
+      toast.textContent = "🔒 ¡Muy pronto disponible!";
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 1800);
+    }
+
+    function openGamePlayer(id) {
+      const g = GAMES.find(x => x.id === id);
+      if (!g || !g.file) return;
+      currentGameId = g.id;
+      document.getElementById("playerGameTitle").textContent = g.title;
+      document.getElementById("gameFrame").src = g.file;
+
+      const btnClaim = document.getElementById("btnClaimStar");
+      if (played.has(g.id)) {
+        btnClaim.textContent = "✅ Jugado";
+        btnClaim.className = "toy-btn px-3 py-2 rounded-2xl bg-slate-700 border-b-4 border-slate-900 text-slate-200 font-kids font-bold text-xs shrink-0";
+      } else {
+        btnClaim.textContent = "+10 ⭐";
+        btnClaim.className = "toy-btn px-3 py-2 rounded-2xl bg-emerald-500 border-b-4 border-emerald-700 text-white font-kids font-bold text-xs shrink-0 shadow";
+      }
+
+      document.getElementById("hubView").classList.add("hidden");
+      document.getElementById("playerView").classList.remove("hidden");
+    }
+
+    function closeGamePlayer() {
+      document.getElementById("gameFrame").src = "about:blank";
+      document.getElementById("playerView").classList.add("hidden");
+      document.getElementById("hubView").classList.remove("hidden");
+      renderShelves();
+    }
+
+    function claimStar() {
+      if (!currentGameId || played.has(currentGameId)) return;
+      played.add(currentGameId);
+      stars += 10;
+      localStorage.setItem("lagunaMathStars", String(stars));
+      localStorage.setItem("lagunaMathPlayed", JSON.stringify([...played]));
+      document.getElementById("lblStarsTotal").textContent = stars;
+      const btnClaim = document.getElementById("btnClaimStar");
+      btnClaim.textContent = "⭐ +10!";
+      btnClaim.className = "toy-btn px-3 py-2 rounded-2xl bg-amber-400 border-b-4 border-amber-600 text-slate-950 font-kids font-bold text-xs shrink-0";
+    }
+
+    renderHero();
+    renderShelves();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

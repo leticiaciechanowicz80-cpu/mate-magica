@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>El Cazador de Descuentos • Porcentajes y Ofertas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Nunito', system-ui, sans-serif;
+    }
+
+    .font-kids { font-family: 'Fredoka', cursive, sans-serif; }
+
+    body {
+      background-color: #a7f3d0;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 28%),
+        radial-gradient(circle at 88% 18%, rgba(254, 240, 138, 0.78) 0%, rgba(254, 240, 138, 0) 30%),
+        radial-gradient(rgba(255, 255, 255, 0.5) 2px, transparent 2px),
+        linear-gradient(180deg, #6ee7b7 0%, #a7f3d0 42%, #bae6fd 78%, #fef3c7 100%);
+      background-size: 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+      color: #0f172a;
+    }
+
+    .btn-toy {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-toy:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .btn-toy:active { transform: translateY(2px) scale(0.96); }
+
+    @keyframes tagBounce {
+      0%, 100% { transform: rotate(-4deg) scale(1); }
+      50% { transform: rotate(4deg) scale(1.05); }
+    }
+    .tag-animated { animation: tagBounce 2.8s ease-in-out infinite; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Cuadrícula 10x10 compacta */
+    .grid-10x10 {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 2.5px;
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+    .cell-100 {
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+      transition: background-color 0.12s ease, transform 0.08s ease;
+      cursor: pointer;
+    }
+    .cell-100:active { transform: scale(0.85); }
+
+    input[type="range"].kids-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].kids-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 4px solid currentColor;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="h-[100dvh] flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+
+  <!-- ENCABEZADO COMPACTO -->
+  <header class="w-full max-w-4xl mx-auto flex items-center justify-between bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-md border-4 border-white border-b-emerald-300 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="tag-animated w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 border-2 border-white shadow flex items-center justify-center text-xl shrink-0">
+        🏷️
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-kids text-sm sm:text-lg font-bold text-emerald-950 leading-tight truncate">Cazador de Descuentos</h1>
+        <p class="hidden sm:block text-[11px] text-emerald-700 font-extrabold truncate">¡Aprendé porcentajes, ofertas y cuánto ahorrás!</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-sound" type="button" class="btn-toy w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-100 border-2 border-amber-300 border-b-4 border-b-amber-400 text-sm flex items-center justify-center" title="Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center px-2.5 py-1 bg-emerald-100 border-2 border-emerald-300 text-emerald-900 rounded-xl text-[11px] font-black">
+        ⭐ 4° a 6°
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL SIN SCROLL -->
+  <main class="w-full max-w-4xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/90 backdrop-blur-sm rounded-2xl border-2 border-white shadow-sm shrink-0">
+      <button id="tab-shop" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-emerald-500 text-white border-b-4 border-emerald-700 shadow flex items-center justify-center gap-1">
+        <span>🛒</span> <span class="truncate">Tienda</span>
+      </button>
+      <button id="tab-grid" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>💯</span> <span class="truncate">Malla 100%</span>
+      </button>
+      <button id="tab-quiz" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>🏆</span> <span class="truncate">Reto</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         VISTA 1: TIENDA DE OFERTAS
+    ========================================================================= -->
+    <section id="view-shop" class="bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <!-- Ficha del artículo y precios -->
+      <div class="bg-gradient-to-r from-emerald-50 via-teal-50 to-amber-50 p-2.5 sm:p-3 rounded-2xl border-2 border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+          <div id="item-icon-display" class="w-12 h-12 rounded-2xl bg-white border-2 border-emerald-300 flex items-center justify-center text-3xl shadow-sm shrink-0">🛹</div>
+          <div class="min-w-0">
+            <span class="text-[9px] uppercase font-black text-emerald-700 block leading-none">En Oferta</span>
+            <h3 id="item-title-display" class="font-kids text-base sm:text-lg font-bold text-emerald-950 truncate leading-tight">Patineta Urbana</h3>
+            <span class="text-xs font-bold text-slate-500">Antes: <span id="original-price-display" class="line-through">$1.000</span></span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 bg-white px-3.5 py-1.5 rounded-2xl border-2 border-emerald-200 shadow-inner w-full sm:w-auto justify-around shrink-0">
+          <div class="text-center">
+            <span class="text-[9px] uppercase font-black text-rose-500 block leading-none">Ahorrás</span>
+            <span id="savings-display" class="font-kids text-lg sm:text-xl font-bold text-rose-500 leading-tight">-$250</span>
+          </div>
+          <div class="w-0.5 h-7 bg-slate-200"></div>
+          <div class="text-center">
+            <span class="text-[9px] uppercase font-black text-emerald-600 block leading-none">Pagás</span>
+            <span id="final-price-display" class="font-kids text-xl sm:text-2xl font-bold text-emerald-600 leading-tight">$750</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra gráfica del 100% -->
+      <div class="bg-slate-50 p-2.5 sm:p-3 rounded-2xl border-2 border-slate-200 space-y-1.5 shrink-0">
+        <div class="flex justify-between items-center text-[11px] sm:text-xs font-black">
+          <span class="text-slate-600">Precio total (100%):</span>
+          <span id="percent-label" class="text-emerald-600">25% OFF</span>
+        </div>
+
+        <div class="w-full h-8 bg-slate-200 rounded-xl overflow-hidden border-2 border-white shadow-inner flex">
+          <div id="bar-pay" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-300 flex items-center justify-center text-[10px] sm:text-xs font-black text-white truncate px-1" style="width: 75%;">
+            Pagás (75%)
+          </div>
+          <div id="bar-discount" class="h-full bg-gradient-to-r from-rose-400 to-pink-500 transition-all duration-300 flex items-center justify-center text-[10px] sm:text-xs font-black text-white truncate px-1" style="width: 25%;">
+            Ahorro (25%)
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-between items-center text-[10px] sm:text-xs font-bold text-slate-600 gap-1">
+          <span id="fraction-equiv">25% = 1/4 parte</span>
+          <span id="formula-detail" class="text-emerald-700 font-black">$1.000 × 25 ÷ 100 = $250</span>
+        </div>
+      </div>
+
+      <!-- Selector de descuento -->
+      <div class="space-y-1 shrink-0">
+        <span class="text-[10px] font-black text-slate-500 uppercase block">Elegí el descuento:</span>
+        <div class="grid grid-cols-5 gap-1.5" id="discount-buttons-container">
+          <button type="button" data-pct="10" class="btn-discount btn-toy py-2 rounded-xl bg-slate-100 border-2 border-slate-200 border-b-4 text-slate-700 font-kids font-bold text-xs sm:text-sm">10%</button>
+          <button type="button" data-pct="20" class="btn-discount btn-toy py-2 rounded-xl bg-slate-100 border-2 border-slate-200 border-b-4 text-slate-700 font-kids font-bold text-xs sm:text-sm">20%</button>
+          <button type="button" data-pct="25" class="btn-discount btn-toy py-2 rounded-xl bg-emerald-500 border-2 border-emerald-600 border-b-4 border-b-emerald-700 text-white font-kids font-bold text-xs sm:text-sm">25%</button>
+          <button type="button" data-pct="50" class="btn-discount btn-toy py-2 rounded-xl bg-slate-100 border-2 border-slate-200 border-b-4 text-slate-700 font-kids font-bold text-xs sm:text-sm">50%</button>
+          <button type="button" data-pct="75" class="btn-discount btn-toy py-2 rounded-xl bg-slate-100 border-2 border-slate-200 border-b-4 text-slate-700 font-kids font-bold text-xs sm:text-sm">75%</button>
+        </div>
+      </div>
+
+      <!-- Vidriera deslizable horizontal (compacta, sin scroll vertical) -->
+      <div class="space-y-1 shrink-0">
+        <span class="text-[10px] font-black text-slate-500 uppercase block">Vidriera (deslizá →):</span>
+        <div id="shop-shelf" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 2: MALLA DEL 100%
+    ========================================================================= -->
+    <section id="view-grid" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="bg-gradient-to-r from-teal-50 to-sky-50 px-3 py-1.5 rounded-2xl border-2 border-teal-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-2xl shrink-0">💯</span>
+          <div class="min-w-0">
+            <h3 class="font-kids text-sm sm:text-base font-bold text-teal-950 truncate">"De cada 100"</h3>
+            <p class="text-[10px] sm:text-xs font-bold text-teal-700 truncate">Tocá los cuadritos o mové la barra.</p>
+          </div>
+        </div>
+        <span id="grid-percent-label" class="font-kids text-2xl font-bold text-teal-600 bg-white px-3 py-0.5 rounded-xl border-2 border-teal-200 shrink-0">35%</span>
+      </div>
+
+      <div class="flex-1 min-h-0 flex flex-col items-center justify-center bg-slate-50 p-2 rounded-2xl border-2 border-slate-200">
+        <div id="grid-hundred" class="grid-10x10"></div>
+        <input id="slider-grid" type="range" min="0" max="100" value="35" class="kids-slider w-full max-w-[240px] bg-teal-200 text-teal-500 mt-2">
+        <span id="grid-slider-val" class="text-[10px] font-black text-teal-700 mt-0.5">35 de 100 cuadritos</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 text-center shrink-0">
+        <div class="bg-teal-50 p-1.5 rounded-xl border border-teal-200">
+          <span class="text-[9px] uppercase font-black text-slate-500 block leading-none">Fracción</span>
+          <span id="grid-frac-val" class="font-kids text-sm sm:text-base font-bold text-teal-700">35/100</span>
+        </div>
+        <div class="bg-sky-50 p-1.5 rounded-xl border border-sky-200">
+          <span class="text-[9px] uppercase font-black text-slate-500 block leading-none">Decimal</span>
+          <span id="grid-dec-val" class="font-kids text-sm sm:text-base font-bold text-sky-700">0.35</span>
+        </div>
+        <div class="bg-emerald-50 p-1.5 rounded-xl border border-emerald-200">
+          <span class="text-[9px] uppercase font-black text-slate-500 block leading-none">Porcentaje</span>
+          <span id="grid-pct-val" class="font-kids text-sm sm:text-base font-bold text-emerald-700">35%</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 3: RETO LIQUIDADOR
+    ========================================================================= -->
+    <section id="view-quiz" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="flex items-center justify-between bg-emerald-100 px-3 py-1.5 rounded-2xl border-2 border-emerald-300 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏷️</span>
+          <div>
+            <div class="font-kids text-xs sm:text-sm font-bold text-emerald-950">Experto en Ahorro</div>
+            <div class="text-[10px] font-bold text-emerald-800">¡Calculá el descuento!</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-emerald-200 text-center">
+            <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Pts</span>
+            <span id="quiz-score" class="font-kids text-base font-bold text-emerald-600 leading-none">0</span>
+          </div>
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center">
+            <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Racha</span>
+            <span id="quiz-streak" class="font-kids text-base font-bold text-amber-500 leading-none">⭐0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-4 text-white shadow-lg border-4 border-white text-center flex-1 flex flex-col justify-center gap-2">
+        <span class="inline-block mx-auto px-3 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[10px] font-black uppercase">Desafío #<span id="quiz-num">1</span></span>
+        <h3 id="quiz-prompt" class="font-kids text-base sm:text-xl font-bold leading-snug"></h3>
+        <p id="quiz-hint" class="text-[11px] font-bold text-emerald-100 bg-black/15 inline-block mx-auto px-3 py-0.5 rounded-full"></p>
+      </div>
+
+      <div id="quiz-options-container" class="grid grid-cols-2 gap-2 shrink-0"></div>
+
+      <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 shrink-0">
+        <span>Elegí la respuesta correcta</span>
+        <button id="btn-skip-quiz" type="button" class="underline hover:text-emerald-700 font-black">Siguiente ⏭️</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-4 py-2 rounded-2xl bg-slate-900 text-white font-kids font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-white whitespace-nowrap">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playCashSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(987.77, now);
+        osc.frequency.setValueAtTime(1318.51, now + 0.08);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.35);
+      } catch (e) {}
+    }
+
+    function playPopClick(freq = 520) {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + 0.07);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.075);
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', ok = true) {
+      const toast = document.getElementById('toast-msg');
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+      box.className = ok
+        ? 'px-4 py-2 rounded-2xl bg-emerald-600 text-white font-kids font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-white whitespace-nowrap'
+        : 'px-4 py-2 rounded-2xl bg-rose-500 text-white font-kids font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-white whitespace-nowrap';
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 2200);
+    }
+
+    const SHOP_ITEMS = [
+      { name: 'Patineta', icon: '🛹', price: 1000 },
+      { name: 'Zapatillas', icon: '👟', price: 800 },
+      { name: 'Auriculares', icon: '🎧', price: 600 },
+      { name: 'Mochila', icon: '🎒', price: 400 },
+      { name: 'Pelota', icon: '⚽', price: 500 },
+      { name: 'Campera', icon: '🧥', price: 1200 },
+      { name: 'Gorra', icon: '🧢', price: 200 },
+      { name: 'Reloj', icon: '⌚', price: 300 }
+    ];
+
+    let currentItem = SHOP_ITEMS[0];
+    let currentDiscount = 25;
+
+    function renderShopShelf() {
+      const shelf = document.getElementById('shop-shelf');
+      shelf.innerHTML = '';
+      SHOP_ITEMS.forEach(it => {
+        const isSel = it.name === currentItem.name;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `btn-toy shrink-0 px-3 py-1.5 rounded-2xl border-2 flex items-center gap-1.5 ${
+          isSel
+            ? 'bg-emerald-100 border-emerald-500 text-emerald-950 shadow-sm'
+            : 'bg-slate-50 border-slate-200 text-slate-700'
+        }`;
+        btn.innerHTML = `<span class="text-xl">${it.icon}</span><div class="text-left leading-tight"><div class="text-[11px] font-black">${it.name}</div><div class="text-[9px] font-bold text-slate-500">$${it.price}</div></div>`;
+        btn.onclick = () => {
+          currentItem = it;
+          playPopClick(480);
+          updateDiscountCalc();
+          renderShopShelf();
+        };
+        shelf.appendChild(btn);
+      });
+    }
+
+    function updateDiscountCalc() {
+      const price = currentItem.price;
+      const savings = Math.round((price * currentDiscount) / 100);
+      const finalPrice = price - savings;
+      const payPct = 100 - currentDiscount;
+
+      document.getElementById('item-icon-display').textContent = currentItem.icon;
+      document.getElementById('item-title-display').textContent = currentItem.name;
+      document.getElementById('original-price-display').textContent = `$${price}`;
+      document.getElementById('savings-display').textContent = `-$${savings}`;
+      document.getElementById('final-price-display').textContent = `$${finalPrice}`;
+      document.getElementById('percent-label').textContent = `${currentDiscount}% OFF`;
+
+      const barPay = document.getElementById('bar-pay');
+      const barDisc = document.getElementById('bar-discount');
+      barPay.style.width = `${payPct}%`;
+      barPay.textContent = payPct >= 25 ? `Pagás (${payPct}%)` : '';
+      barDisc.style.width = `${currentDiscount}%`;
+      barDisc.textContent = currentDiscount >= 20 ? `Ahorro (${currentDiscount}%)` : '';
+
+      const equivs = { 10: '10% = 1/10 parte', 20: '20% = 1/5 parte', 25: '25% = 1/4 parte', 50: '50% = La mitad', 75: '75% = 3/4 partes' };
+      document.getElementById('fraction-equiv').textContent = equivs[currentDiscount] || `${currentDiscount}/100`;
+      document.getElementById('formula-detail').textContent = `$${price} × ${currentDiscount} ÷ 100 = $${savings}`;
+    }
+
+    document.querySelectorAll('#discount-buttons-container .btn-discount').forEach(btn => {
+      btn.onclick = () => {
+        currentDiscount = +btn.getAttribute('data-pct');
+        playCashSound();
+        updateDiscountCalc();
+        document.querySelectorAll('#discount-buttons-container .btn-discount').forEach(b => {
+          const act = +b.getAttribute('data-pct') === currentDiscount;
+          b.className = act
+            ? 'btn-discount btn-toy py-2 rounded-xl bg-emerald-500 border-2 border-emerald-600 border-b-4 border-b-emerald-700 text-white font-kids font-bold text-xs sm:text-sm'
+            : 'btn-discount btn-toy py-2 rounded-xl bg-slate-100 border-2 border-slate-200 border-b-4 text-slate-700 font-kids font-bold text-xs sm:text-sm';
+        });
+      };
+    });
+
+    // MALLA 100%
+    let currentGridPct = 35;
+    function buildGridHundred() {
+      const box = document.getElementById('grid-hundred');
+      box.innerHTML = '';
+      for (let i = 1; i <= 100; i++) {
+        const c = document.createElement('div');
+        c.id = `cell-100-${i}`;
+        c.className = 'cell-100 border border-slate-200';
+        c.onclick = () => {
+          currentGridPct = i;
+          document.getElementById('slider-grid').value = i;
+          playPopClick(240 + i * 4);
+          updateGridCells();
+        };
+        box.appendChild(c);
+      }
+      updateGridCells();
+    }
+
+    function updateGridCells() {
+      document.getElementById('grid-percent-label').textContent = `${currentGridPct}%`;
+      document.getElementById('grid-slider-val').textContent = `${currentGridPct} de 100 cuadritos`;
+      document.getElementById('grid-frac-val').textContent = `${currentGridPct}/100`;
+      document.getElementById('grid-dec-val').textContent = (currentGridPct / 100).toFixed(2);
+      document.getElementById('grid-pct-val').textContent = `${currentGridPct}%`;
+
+      for (let i = 1; i <= 100; i++) {
+        const c = document.getElementById(`cell-100-${i}`);
+        if (!c) continue;
+        c.style.backgroundColor = i <= currentGridPct ? '#14b8a6' : '#ffffff';
+        c.style.borderColor = i <= currentGridPct ? '#0d9488' : '#e2e8f0';
+      }
+    }
+
+    document.getElementById('slider-grid').addEventListener('input', (e) => {
+      currentGridPct = +e.target.value;
+      playPopClick(220 + currentGridPct * 4);
+      updateGridCells();
+    });
+
+    // RETO LIQUIDADOR
+    let quizScore = 0, quizStreak = 0, quizIdx = 0;
+    const CHALLENGES = [
+      { prompt: 'Un buzo cuesta $800 con 50% OFF. ¿Cuánto pagás?', hint: '50% es la mitad (800 ÷ 2).', answer: '$400', options: ['$400', '$600', '$200', '$750'] },
+      { prompt: 'Un libro cuesta $500 con 10% OFF. ¿Cuánto AHORRÁS?', hint: 'Dividí por 10 (500 ÷ 10).', answer: '$50', options: ['$50', '$100', '$25', '$5'] },
+      { prompt: 'Un juego cuesta $1.000 con 25% OFF. ¿Cuánto pagás?', hint: '25% es $250. Restá: 1.000 − 250.', answer: '$750', options: ['$750', '$800', '$500', '$250'] },
+      { prompt: '¿Qué porcentaje es una pizza completa?', hint: 'La unidad entera siempre es el máximo.', answer: '100%', options: ['100%', '50%', '10%', '200%'] },
+      { prompt: 'Un paquete cuesta $200 con 20% OFF. ¿Cuánto pagás?', hint: 'El 20% de 200 es 40.', answer: '$160', options: ['$160', '$180', '$150', '$120'] }
+    ];
+
+    function loadQuiz() {
+      const c = CHALLENGES[quizIdx % CHALLENGES.length];
+      document.getElementById('quiz-num').textContent = (quizIdx % CHALLENGES.length) + 1;
+      document.getElementById('quiz-prompt').textContent = c.prompt;
+      document.getElementById('quiz-hint').textContent = `Pista: ${c.hint}`;
+      const box = document.getElementById('quiz-options-container');
+      box.innerHTML = '';
+      [...c.options].sort(() => Math.random() - 0.5).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-toy py-2.5 px-3 rounded-2xl bg-emerald-50 border-2 border-emerald-300 border-b-4 border-b-emerald-400 text-emerald-950 font-kids font-bold text-sm sm:text-base';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (opt === c.answer) {
+            quizScore += 15; quizStreak++;
+            document.getElementById('quiz-score').textContent = quizScore;
+            document.getElementById('quiz-streak').textContent = `⭐${quizStreak}`;
+            playCashSound(); triggerConfetti();
+            showToast('¡Perfecto! +15 pts', '🎉', true);
+            setTimeout(() => { quizIdx++; loadQuiz(); }, 1100);
+          } else {
+            quizStreak = 0;
+            document.getElementById('quiz-streak').textContent = '⭐0';
+            playPopClick(170);
+            showToast('¡Probá otra vez!', '💡', false);
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+    document.getElementById('btn-skip-quiz').onclick = () => { quizIdx++; loadQuiz(); };
+
+    // PESTAÑAS
+    const tabs = [
+      { btn: document.getElementById('tab-shop'), view: document.getElementById('view-shop'), cls: 'bg-emerald-500 text-white border-emerald-700' },
+      { btn: document.getElementById('tab-grid'), view: document.getElementById('view-grid'), cls: 'bg-teal-500 text-white border-teal-700' },
+      { btn: document.getElementById('tab-quiz'), view: document.getElementById('view-quiz'), cls: 'bg-amber-400 text-amber-950 border-amber-600' }
+    ];
+    tabs.forEach((t, idx) => {
+      t.btn.onclick = () => {
+        tabs.forEach((o, j) => {
+          o.view.classList.toggle('hidden', j !== idx);
+          o.btn.className = j === idx
+            ? `btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold border-b-4 shadow flex items-center justify-center gap-1 ${o.cls}`
+            : 'btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1';
+        });
+      };
+    });
+
+    document.getElementById('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔');
+    };
+
+    const confCanvas = document.getElementById('confetti-canvas');
+    const confCtx = confCanvas.getContext('2d');
+    let particles = [];
+    const resizeConf = () => { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; };
+    window.addEventListener('resize', resizeConf); resizeConf();
+
+    function triggerConfetti() {
+      const colors = ['#10b981', '#14b8a6', '#38bdf8', '#f59e0b', '#ec4899'];
+      for (let i = 0; i < 48; i++) {
+        particles.push({
+          x: confCanvas.width / 2, y: confCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 4, color: colors[i % colors.length],
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, opacity: 1
+        });
+      }
+    }
+
+    function animateConf() {
+      if (particles.length > 0) {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { particles.splice(i, 1); continue; }
+          confCtx.save();
+          confCtx.globalAlpha = p.opacity;
+          confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180);
+          confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          confCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateConf);
+    }
+    animateConf();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderShopShelf();
+      updateDiscountCalc();
+      buildGridHundred();
+      loadQuiz();
+    });
+  </script>
+</body>
+</html>

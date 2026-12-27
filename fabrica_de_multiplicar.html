@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Fábrica de Multiplicar • Laboratorio Visual</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      font-family: 'Fredoka', cursive, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .btn-bouncy {
+      transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+    }
+    .btn-bouncy:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .grid-cell {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .grid-cell:active {
+      transform: scale(0.9);
+    }
+
+    @keyframes hopIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-hop { animation: hopIdle 2.2s infinite ease-in-out; }
+
+    @keyframes goldenPulse {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.45)); }
+      50% { filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.95)); }
+    }
+    .glow-star { animation: goldenPulse 1.8s infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-violet-50 via-amber-50 to-emerald-50 h-[100dvh] text-slate-800 flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+
+  <!-- ENCABEZADO COMPACTO -->
+  <header class="w-full max-w-4xl mx-auto flex items-center justify-between bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-sm border-2 border-violet-200 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center text-xl shadow-inner animate-hop shrink-0">
+        ✖️
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-lg font-bold text-violet-950 leading-tight truncate">Fábrica de Multiplicar</h1>
+        <p class="hidden sm:block text-[11px] text-violet-700 font-semibold truncate">¡Aprende multiplicando bloques y saltos!</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-sound" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-violet-100 hover:bg-violet-200 text-violet-900 border border-violet-300 text-sm flex items-center justify-center active:scale-95" title="Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center px-2.5 py-1 bg-amber-100 border border-amber-300 text-amber-900 rounded-xl text-[11px] font-bold">
+        ⭐ 2° a 6°
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL SIN SCROLL -->
+  <main class="w-full max-w-4xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/85 backdrop-blur-sm rounded-2xl border-2 border-slate-200 shadow-sm shrink-0">
+      <button id="tab-grid" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all bg-violet-600 text-white shadow flex items-center justify-center gap-1">
+        <span>🟦</span> <span class="truncate">Matriz</span>
+      </button>
+      <button id="tab-frog" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-violet-100 flex items-center justify-center gap-1">
+        <span>🐸</span> <span class="truncate">Rana</span>
+      </button>
+      <button id="tab-arcade" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-violet-100 flex items-center justify-center gap-1">
+        <span>🚀</span> <span class="truncate">Arcade</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         VISTA 1: MATRIZ DE BLOQUES
+    ========================================================================= -->
+    <section id="view-grid" class="bg-white/95 rounded-3xl p-2 sm:p-3.5 shadow-xl border-4 border-violet-200 flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+
+      <!-- Fórmula en vivo + Girar -->
+      <div class="bg-gradient-to-r from-violet-50 via-sky-50 to-pink-50 px-3 py-1.5 rounded-2xl border-2 border-violet-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <span id="label-rows" class="text-2xl sm:text-3xl font-bold text-rose-600 leading-none">4</span>
+          <span class="text-lg font-bold text-slate-400">×</span>
+          <span id="label-cols" class="text-2xl sm:text-3xl font-bold text-sky-600 leading-none">6</span>
+          <span class="text-lg font-bold text-slate-400">=</span>
+          <span id="label-total" class="text-2xl sm:text-3xl font-bold text-emerald-600 bg-emerald-100 px-2.5 py-0.5 rounded-xl border border-emerald-300 leading-none">24</span>
+        </div>
+
+        <button id="btn-swap-factors" type="button" class="btn-bouncy px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-[10px] sm:text-xs font-bold rounded-xl shrink-0">
+          🔄 Girar
+        </button>
+      </div>
+
+      <!-- Suma repetida -->
+      <div class="text-center text-[10px] sm:text-xs font-bold text-violet-800 bg-violet-50 px-2.5 py-1 rounded-xl border border-violet-200 truncate shrink-0">
+        Suma: <span id="label-repeated-sum">6 + 6 + 6 + 6 = 24</span>
+      </div>
+
+      <!-- Sliders compactos lado a lado -->
+      <div class="grid grid-cols-2 gap-2 shrink-0">
+        <div class="bg-rose-50 px-2.5 py-1.5 rounded-xl border border-rose-200">
+          <div class="flex justify-between items-center text-[10px] font-bold text-rose-700 mb-0.5">
+            <span>Filas</span>
+            <span id="val-slider-r" class="bg-white px-1.5 rounded border border-rose-200">4</span>
+          </div>
+          <input id="slider-r" type="range" min="1" max="10" value="4" class="w-full accent-rose-500 cursor-pointer">
+        </div>
+        <div class="bg-sky-50 px-2.5 py-1.5 rounded-xl border border-sky-200">
+          <div class="flex justify-between items-center text-[10px] font-bold text-sky-700 mb-0.5">
+            <span>Columnas</span>
+            <span id="val-slider-c" class="bg-white px-1.5 rounded border border-sky-200">6</span>
+          </div>
+          <input id="slider-c" type="range" min="1" max="10" value="6" class="w-full accent-sky-500 cursor-pointer">
+        </div>
+      </div>
+
+      <!-- Matriz visual interactiva (flex-1) -->
+      <div class="flex-1 min-h-[140px] bg-slate-900 rounded-2xl p-2 sm:p-3 flex flex-col items-center justify-center border-4 border-slate-800 shadow-inner overflow-hidden">
+        <div id="grid-container" class="grid gap-1 max-w-full max-h-full"></div>
+      </div>
+
+      <!-- Tablas rápidas -->
+      <div class="grid grid-cols-4 gap-1.5 text-[11px] font-bold shrink-0">
+        <button type="button" onclick="setGridFactors(2, 5)" class="py-1.5 bg-slate-100 hover:bg-violet-100 border border-slate-200 rounded-xl">2 × 5</button>
+        <button type="button" onclick="setGridFactors(3, 7)" class="py-1.5 bg-slate-100 hover:bg-violet-100 border border-slate-200 rounded-xl">3 × 7</button>
+        <button type="button" onclick="setGridFactors(5, 5)" class="py-1.5 bg-slate-100 hover:bg-violet-100 border border-slate-200 rounded-xl">5 × 5</button>
+        <button type="button" onclick="setGridFactors(8, 4)" class="py-1.5 bg-slate-100 hover:bg-violet-100 border border-slate-200 rounded-xl">8 × 4</button>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 2: RANA SALTARINA
+    ========================================================================= -->
+    <section id="view-frog" class="hidden bg-white/95 rounded-3xl p-2 sm:p-3.5 shadow-xl border-4 border-emerald-200 flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="bg-emerald-50 px-3 py-1.5 rounded-2xl border-2 border-emerald-300 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-2xl shrink-0">🐸</span>
+          <div class="min-w-0">
+            <h3 class="text-xs sm:text-sm font-bold text-emerald-950 truncate">Rana Saltarina</h3>
+            <p class="hidden sm:block text-[11px] text-emerald-700 truncate">Saltos iguales en la recta numérica.</p>
+          </div>
+        </div>
+        <button id="btn-jump-frog" type="button" class="btn-bouncy px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shrink-0">
+          🚀 ¡Saltar!
+        </button>
+      </div>
+
+      <!-- Sliders -->
+      <div class="grid grid-cols-2 gap-2 shrink-0">
+        <div class="bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
+          <div class="flex justify-between text-[10px] font-bold text-slate-700 mb-0.5">
+            <span>Paso</span>
+            <span id="val-step" class="text-emerald-700 bg-emerald-100 px-1.5 rounded">4</span>
+          </div>
+          <input id="slider-step" type="range" min="1" max="10" value="4" class="w-full accent-emerald-500 cursor-pointer">
+        </div>
+        <div class="bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
+          <div class="flex justify-between text-[10px] font-bold text-slate-700 mb-0.5">
+            <span>Saltos</span>
+            <span id="val-jumps" class="text-emerald-700 bg-emerald-100 px-1.5 rounded">5</span>
+          </div>
+          <input id="slider-jumps" type="range" min="1" max="10" value="5" class="w-full accent-emerald-500 cursor-pointer">
+        </div>
+      </div>
+
+      <!-- Canvas de la recta numérica (flex-1) -->
+      <div class="relative w-full flex-1 min-h-[160px] bg-gradient-to-b from-sky-50 to-emerald-50 rounded-2xl border-2 border-emerald-200 overflow-hidden shadow-inner flex items-center justify-center">
+        <canvas id="frog-canvas" class="w-full h-full block"></canvas>
+      </div>
+
+      <div class="text-center py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-200 shrink-0">
+        <span id="frog-explanation" class="text-xs sm:text-sm font-bold text-emerald-900">5 saltos de 4 = llegó al 20</span>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 3: MISIÓN ARCADE
+    ========================================================================= -->
+    <section id="view-arcade" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-amber-200 flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="flex items-center justify-between bg-amber-50 px-3 py-1.5 rounded-2xl border-2 border-amber-200 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl glow-star">⭐</span>
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-amber-900">Desafío Relámpago</div>
+            <div class="text-[10px] text-amber-700">¡Resolvé y sumá puntos!</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Pts</span>
+            <span id="arcade-score" class="text-base font-bold text-amber-600 leading-none">0</span>
+          </div>
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Racha</span>
+            <span id="arcade-streak" class="text-base font-bold text-violet-600 leading-none">🔥0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-violet-900 via-indigo-950 to-slate-900 rounded-2xl p-5 text-white text-center shadow-lg flex-1 flex flex-col justify-center gap-2">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-violet-300">¿Cuánto es?</span>
+        <div id="arcade-question" class="text-4xl sm:text-5xl font-bold tracking-tight text-white">6 × 7 = ?</div>
+        <div id="arcade-hint" class="text-xs font-semibold text-violet-200">Tip: 6 veces 7</div>
+      </div>
+
+      <div id="arcade-options" class="grid grid-cols-2 gap-2 shrink-0"></div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-500 font-bold shrink-0">
+        <span>Elegí la respuesta correcta</span>
+        <button id="btn-skip-arcade" type="button" class="underline hover:text-violet-700">Siguiente ⏭️</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-4 py-2 rounded-2xl bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border border-slate-700 whitespace-nowrap">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    let audioCtx = null, soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playPopSound(freq = 400) {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), now = audioCtx.currentTime;
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now); osc.frequency.exponentialRampToValueAtTime(freq * 0.5, now + 0.09);
+        gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.1);
+      } catch (e) {}
+    }
+
+    function playBoingSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), now = audioCtx.currentTime;
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(200, now + 0.28);
+        gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.29);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.3);
+      } catch (e) {}
+    }
+
+    function playChimeSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), t = audioCtx.currentTime + idx * 0.06;
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.18, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.4);
+        });
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', ok = true) {
+      const toast = document.getElementById('toast-msg'), box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+      box.className = ok
+        ? 'px-4 py-2 rounded-2xl bg-emerald-900 text-emerald-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-emerald-400 whitespace-nowrap'
+        : 'px-4 py-2 rounded-2xl bg-rose-900 text-rose-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-rose-400 whitespace-nowrap';
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 2200);
+    }
+
+    // MATRIZ DE BLOQUES
+    let gridRows = 4, gridCols = 6;
+    const sliderR = document.getElementById('slider-r'), sliderC = document.getElementById('slider-c');
+
+    function renderGrid() {
+      document.getElementById('val-slider-r').textContent = gridRows;
+      document.getElementById('val-slider-c').textContent = gridCols;
+      document.getElementById('label-rows').textContent = gridRows;
+      document.getElementById('label-cols').textContent = gridCols;
+      const total = gridRows * gridCols;
+      document.getElementById('label-total').textContent = total;
+      document.getElementById('label-repeated-sum').textContent = `${Array(gridRows).fill(gridCols).join(' + ')} = ${total}`;
+
+      const box = document.getElementById('grid-container');
+      box.innerHTML = '';
+      box.style.gridTemplateColumns = `repeat(${gridCols}, minmax(0, 1fr))`;
+
+      const colors = ['#f43f5e', '#ec4899', '#8b5cf6', '#3b82f6', '#0ea5e9', '#10b981', '#f59e0b'];
+      const cellSize = gridRows >= 8 || gridCols >= 8 ? 'w-5 h-5 sm:w-7 sm:h-7 text-[9px]' : 'w-6 h-6 sm:w-8 sm:h-8 text-[10px]';
+
+      for (let r = 0; r < gridRows; r++) {
+        const col = colors[r % colors.length];
+        for (let c = 0; c < gridCols; c++) {
+          const num = r * gridCols + c + 1;
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = `grid-cell ${cellSize} rounded-md flex items-center justify-center font-bold text-white border border-white/20`;
+          cell.style.backgroundColor = col;
+          cell.textContent = num;
+          cell.onclick = () => { playPopSound(220 + num * 10); showToast(`Bloque ${num} (Fila ${r + 1}, Col ${c + 1})`, '🧱'); };
+          box.appendChild(cell);
+        }
+      }
+    }
+
+    sliderR.addEventListener('input', (e) => { gridRows = +e.target.value; playPopSound(350); renderGrid(); });
+    sliderC.addEventListener('input', (e) => { gridCols = +e.target.value; playPopSound(450); renderGrid(); });
+    window.setGridFactors = (r, c) => { gridRows = r; gridCols = c; sliderR.value = r; sliderC.value = c; playPopSound(500); renderGrid(); };
+    document.getElementById('btn-swap-factors').onclick = () => {
+      [gridRows, gridCols] = [gridCols, gridRows];
+      sliderR.value = gridRows; sliderC.value = gridCols;
+      playChimeSound(); renderGrid();
+      showToast(`¡Igual resultado! ${gridRows}×${gridCols} = ${gridRows * gridCols}`, '🔄', true);
+    };
+
+    // RANA SALTARINA
+    let frogStep = 4, frogJumps = 5, isJumping = false;
+    const frogCanvas = document.getElementById('frog-canvas'), frogCtx = frogCanvas.getContext('2d');
+
+    function resizeFrogCanvas() {
+      const r = frogCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      frogCanvas.width = Math.round(r.width * dpr);
+      frogCanvas.height = Math.round(r.height * dpr);
+      frogCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawFrogLine();
+    }
+    window.addEventListener('resize', resizeFrogCanvas);
+
+    function drawFrogLine(done = null) {
+      const r = frogCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const w = r.width, h = r.height;
+      frogCtx.clearRect(0, 0, w, h);
+
+      const maxVal = Math.max(20, frogStep * frogJumps + 2);
+      const marginX = 28, lineY = h * 0.72, stepPx = (w - marginX * 2) / maxVal;
+
+      frogCtx.strokeStyle = '#64748b'; frogCtx.lineWidth = 3;
+      frogCtx.beginPath(); frogCtx.moveTo(marginX, lineY); frogCtx.lineTo(w - marginX, lineY); frogCtx.stroke();
+
+      frogCtx.font = 'bold 9px Fredoka, sans-serif'; frogCtx.textAlign = 'center';
+      for (let i = 0; i <= maxVal; i++) {
+        const x = marginX + i * stepPx;
+        const isMult = i % frogStep === 0 && i <= frogStep * frogJumps;
+        frogCtx.beginPath(); frogCtx.moveTo(x, lineY - (isMult ? 7 : 3)); frogCtx.lineTo(x, lineY + (isMult ? 7 : 3));
+        frogCtx.strokeStyle = isMult ? '#10b981' : '#cbd5e1'; frogCtx.lineWidth = isMult ? 2.5 : 1.5; frogCtx.stroke();
+        if (isMult || i === 0 || i === maxVal) {
+          frogCtx.fillStyle = isMult ? '#047857' : '#94a3b8';
+          frogCtx.fillText(i, x, lineY + 18);
+        }
+      }
+
+      const count = done !== null ? done : frogJumps;
+      for (let j = 0; j < count; j++) {
+        const sx = marginX + j * frogStep * stepPx, ex = marginX + (j + 1) * frogStep * stepPx;
+        const arcH = Math.min(58, Math.max(24, frogStep * stepPx * 0.65));
+        frogCtx.strokeStyle = '#10b981'; frogCtx.lineWidth = 2.5; frogCtx.setLineDash([4, 3]);
+        frogCtx.beginPath(); frogCtx.moveTo(sx, lineY - 3); frogCtx.quadraticCurveTo((sx + ex) / 2, lineY - arcH, ex, lineY - 3); frogCtx.stroke();
+        frogCtx.setLineDash([]);
+      }
+
+      const fx = marginX + count * frogStep * stepPx;
+      frogCtx.font = '26px Fredoka, sans-serif'; frogCtx.textAlign = 'center'; frogCtx.textBaseline = 'bottom';
+      frogCtx.fillText('🐸', fx, lineY - 6);
+    }
+
+    document.getElementById('slider-step').addEventListener('input', (e) => {
+      frogStep = +e.target.value; document.getElementById('val-step').textContent = frogStep;
+      document.getElementById('frog-explanation').textContent = `${frogJumps} saltos de ${frogStep} = llegó al ${frogJumps * frogStep}`;
+      drawFrogLine();
+    });
+    document.getElementById('slider-jumps').addEventListener('input', (e) => {
+      frogJumps = +e.target.value; document.getElementById('val-jumps').textContent = frogJumps;
+      document.getElementById('frog-explanation').textContent = `${frogJumps} saltos de ${frogStep} = llegó al ${frogJumps * frogStep}`;
+      drawFrogLine();
+    });
+
+    document.getElementById('btn-jump-frog').onclick = () => {
+      if (isJumping) return;
+      isJumping = true;
+      let cur = 0; drawFrogLine(0);
+      const timer = setInterval(() => {
+        cur++; playBoingSound(); drawFrogLine(cur);
+        if (cur >= frogJumps) {
+          clearInterval(timer); isJumping = false;
+          playChimeSound(); triggerConfetti();
+          showToast(`¡Llegó al ${frogJumps * frogStep}!`, '🐸', true);
+        }
+      }, 380);
+    };
+
+    // MISIÓN ARCADE
+    let arcadeScore = 0, arcadeStreak = 0, fA = 6, fB = 7, ans = 42;
+    function generateArcadeQuestion() {
+      fA = Math.floor(Math.random() * 8) + 2; fB = Math.floor(Math.random() * 8) + 2; ans = fA * fB;
+      document.getElementById('arcade-question').textContent = `${fA} × ${fB} = ?`;
+      document.getElementById('arcade-hint').textContent = `Tip: ${fA} veces ${fB}`;
+      const opts = new Set([ans]);
+      while (opts.size < 4) {
+        const w = ans + (Math.random() < 0.5 ? -1 : 1) * (Math.floor(Math.random() * 4) + 1) * (Math.random() < 0.5 ? fA : fB);
+        if (w > 0 && w !== ans) opts.add(w); else opts.add(Math.floor(Math.random() * 75) + 4);
+      }
+      const box = document.getElementById('arcade-options'); box.innerHTML = '';
+      Array.from(opts).sort(() => Math.random() - 0.5).forEach(val => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-bouncy py-3 rounded-2xl bg-violet-50 border-2 border-violet-200 hover:border-violet-500 text-violet-950 font-bold text-xl';
+        btn.textContent = val;
+        btn.onclick = () => {
+          if (val === ans) {
+            arcadeScore += 10; arcadeStreak++;
+            document.getElementById('arcade-score').textContent = arcadeScore;
+            document.getElementById('arcade-streak').textContent = `🔥${arcadeStreak}`;
+            playChimeSound(); triggerConfetti(); showToast(`¡Correcto! +10 pts`, '🎉', true);
+            setTimeout(generateArcadeQuestion, 1000);
+          } else {
+            arcadeStreak = 0; document.getElementById('arcade-streak').textContent = '🔥0';
+            playPopSound(150); showToast('¡Probá otra vez!', '💡', false);
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+    document.getElementById('btn-skip-arcade').onclick = generateArcadeQuestion;
+
+    // PESTAÑAS
+    const tabs = [
+      { btn: document.getElementById('tab-grid'), view: document.getElementById('view-grid'), act: 'bg-violet-600 text-white shadow' },
+      { btn: document.getElementById('tab-frog'), view: document.getElementById('view-frog'), act: 'bg-emerald-600 text-white shadow' },
+      { btn: document.getElementById('tab-arcade'), view: document.getElementById('view-arcade'), act: 'bg-amber-500 text-white shadow' }
+    ];
+    tabs.forEach((t, i) => {
+      t.btn.onclick = () => {
+        tabs.forEach((o, j) => {
+          o.view.classList.toggle('hidden', j !== i);
+          o.btn.className = j === i
+            ? `py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all flex items-center justify-center gap-1 ${o.act}`
+            : 'py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-violet-100 flex items-center justify-center gap-1';
+        });
+        if (i === 1) setTimeout(resizeFrogCanvas, 25);
+      };
+    });
+
+    document.getElementById('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔');
+    };
+
+    const confCanvas = document.getElementById('confetti-canvas'), confCtx = confCanvas.getContext('2d');
+    let particles = [];
+    const resizeConf = () => { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; };
+    window.addEventListener('resize', resizeConf); resizeConf();
+
+    function triggerConfetti() {
+      const colors = ['#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#3b82f6'];
+      for (let i = 0; i < 48; i++) {
+        particles.push({
+          x: confCanvas.width / 2, y: confCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 4, color: colors[i % colors.length],
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, opacity: 1
+        });
+      }
+    }
+
+    function animateConf() {
+      if (particles.length > 0) {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { particles.splice(i, 1); continue; }
+          confCtx.save(); confCtx.globalAlpha = p.opacity; confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180); confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); confCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateConf);
+    }
+    animateConf();
+
+    window.onload = () => {
+      renderGrid();
+      resizeFrogCanvas();
+      generateArcadeQuestion();
+    };
+  </script>
+</body>
+</html>

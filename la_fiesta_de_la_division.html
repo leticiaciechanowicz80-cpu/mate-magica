@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>La Fiesta de la División • Reparto Equitativo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      font-family: 'Fredoka', cursive, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .btn-bouncy {
+      transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.16);
+      cursor: pointer;
+    }
+    .btn-bouncy:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      75% { transform: scale(1.12); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .pulse-glow { animation: gentlePulse 2s infinite ease-in-out; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="number"] {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-pink-50 via-amber-50 to-sky-50 h-[100dvh] text-slate-800 flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+
+  <!-- ENCABEZADO COMPACTO -->
+  <header class="w-full max-w-4xl mx-auto flex items-center justify-between bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-sm border-2 border-pink-200 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-pink-500 text-white flex items-center justify-center text-xl shadow-inner shrink-0">
+        🍰
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-lg font-bold text-pink-950 leading-tight truncate">La Fiesta de la División</h1>
+        <p class="hidden sm:block text-[11px] text-pink-700 font-semibold truncate">¡Aprende a repartir en partes iguales!</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-sound" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-900 border border-pink-300 text-sm flex items-center justify-center active:scale-95" title="Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center px-2.5 py-1 bg-amber-100 border border-amber-300 text-amber-900 rounded-xl text-[11px] font-bold">
+        ⭐ 2° a 6°
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL SIN SCROLL -->
+  <main class="w-full max-w-4xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/85 backdrop-blur-sm rounded-2xl border-2 border-slate-200 shadow-sm shrink-0">
+      <button id="tab-sharing" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all bg-pink-500 text-white shadow flex items-center justify-center gap-1">
+        <span>🍬</span> <span class="truncate">Reparto</span>
+      </button>
+      <button id="tab-families" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-pink-100 flex items-center justify-center gap-1">
+        <span>🔄</span> <span class="truncate">Inversa</span>
+      </button>
+      <button id="tab-banquet" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-pink-100 flex items-center justify-center gap-1">
+        <span>🎈</span> <span class="truncate">Banquete</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         VISTA 1: REPARTO DULCE
+    ========================================================================= -->
+    <section id="view-sharing" class="bg-white/95 rounded-3xl p-2 sm:p-3.5 shadow-xl border-4 border-pink-200 flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+
+      <!-- Casita de división + comprobación -->
+      <div class="bg-gradient-to-r from-pink-50 via-purple-50 to-emerald-50 px-2.5 py-1.5 rounded-2xl border-2 border-pink-200 flex items-center justify-between gap-2 shrink-0">
+        <!-- Casita clásica escolar: Total arriba / Resto abajo a la izq | Divisor adentro / Cociente afuera abajo a la der -->
+        <div class="grid grid-cols-2 bg-white px-3 py-1 rounded-xl border border-slate-200 shadow-inner shrink-0 items-center text-center">
+          <div class="pr-2.5 pb-1">
+            <span class="text-[8px] uppercase font-bold text-rose-500 block leading-none">Total</span>
+            <span id="label-dividend" class="text-xl sm:text-2xl font-bold text-rose-600 leading-tight">14</span>
+          </div>
+          <div class="pl-2.5 pb-1 border-l-2 border-b-2 border-slate-800">
+            <span class="text-[8px] uppercase font-bold text-sky-500 block leading-none">Divisor</span>
+            <span id="label-divisor" class="text-xl sm:text-2xl font-bold text-sky-600 leading-tight">4</span>
+          </div>
+          <div class="pr-2.5 pt-1">
+            <span class="text-[8px] uppercase font-bold text-amber-500 block leading-none">Resto</span>
+            <span id="label-remainder" class="text-lg sm:text-xl font-bold text-amber-600 leading-tight">2</span>
+          </div>
+          <div class="pl-2.5 pt-1">
+            <span class="text-[8px] uppercase font-bold text-emerald-500 block leading-none">Cociente</span>
+            <span id="label-quotient" class="text-lg sm:text-xl font-bold text-emerald-600 leading-tight">3</span>
+          </div>
+        </div>
+
+        <div class="text-right min-w-0">
+          <div id="division-nature" class="inline-block px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 truncate max-w-full">
+            Inexacta (Sobra 2)
+          </div>
+          <div class="text-[10px] sm:text-xs font-bold text-purple-900 mt-0.5 truncate">
+            <span id="label-formula">(4 × 3) + 2 = 14</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sliders compactos -->
+      <div class="grid grid-cols-2 gap-2 shrink-0">
+        <div class="bg-rose-50 px-2.5 py-1.5 rounded-xl border border-rose-200">
+          <div class="flex justify-between items-center text-[10px] font-bold text-rose-700 mb-0.5">
+            <span>🍬 Dulces</span>
+            <span id="slider-candies-val" class="bg-white px-1.5 rounded border border-rose-200">14</span>
+          </div>
+          <input id="slider-candies" type="range" min="1" max="32" value="14" class="w-full accent-rose-500 cursor-pointer">
+        </div>
+        <div class="bg-sky-50 px-2.5 py-1.5 rounded-xl border border-sky-200">
+          <div class="flex justify-between items-center text-[10px] font-bold text-sky-700 mb-0.5">
+            <span>🍽️ Platos</span>
+            <span id="slider-plates-val" class="bg-white px-1.5 rounded border border-sky-200">4</span>
+          </div>
+          <input id="slider-plates" type="range" min="2" max="6" value="4" class="w-full accent-sky-500 cursor-pointer">
+        </div>
+      </div>
+
+      <!-- Barra de acción de reparto -->
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <span class="text-[10px] sm:text-xs font-bold uppercase text-slate-500">Mesa de Platos:</span>
+        <button id="btn-animate-deal" type="button" class="btn-bouncy py-1 px-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-[10px] sm:text-xs font-bold flex items-center gap-1">
+          <span>✨</span> Repartir 1 a 1
+        </button>
+      </div>
+
+      <!-- Platos (flex-1 sin scroll vertical si entra, overflow interno si hay muchos) -->
+      <div id="plates-container" class="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 gap-1.5 overflow-y-auto no-scrollbar"></div>
+
+      <!-- Bandeja de sobras -->
+      <div class="bg-amber-50 rounded-xl px-2.5 py-1.5 border-2 border-dashed border-amber-300 flex items-center justify-between gap-2 shrink-0">
+        <span class="text-[10px] sm:text-xs font-bold text-amber-900 shrink-0">🧺 Resto:</span>
+        <div id="leftover-tray" class="flex items-center gap-1 overflow-x-auto no-scrollbar min-h-[24px]"></div>
+      </div>
+
+      <!-- Ejemplos rápidos -->
+      <div class="grid grid-cols-4 gap-1.5 text-[10px] font-bold shrink-0">
+        <button type="button" onclick="setDivisionPreset(12, 3)" class="py-1 bg-slate-100 hover:bg-pink-100 text-slate-700 rounded-lg">12 ÷ 3</button>
+        <button type="button" onclick="setDivisionPreset(15, 4)" class="py-1 bg-slate-100 hover:bg-pink-100 text-slate-700 rounded-lg">15 ÷ 4</button>
+        <button type="button" onclick="setDivisionPreset(20, 5)" class="py-1 bg-slate-100 hover:bg-pink-100 text-slate-700 rounded-lg">20 ÷ 5</button>
+        <button type="button" onclick="setDivisionPreset(25, 4)" class="py-1 bg-slate-100 hover:bg-pink-100 text-slate-700 rounded-lg">25 ÷ 4</button>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 2: OPERACIÓN INVERSA
+    ========================================================================= -->
+    <section id="view-families" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-purple-200 flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="bg-purple-50 px-3 py-2 rounded-2xl border-2 border-purple-300 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🔄</span>
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold text-purple-950">Familia de Operaciones</h3>
+            <p class="hidden sm:block text-[10px] text-purple-700">Dividir es lo contrario de multiplicar.</p>
+          </div>
+        </div>
+        <div class="flex gap-1">
+          <button type="button" onclick="setFamilyNumbers(3, 4, 12)" class="py-1 px-2 bg-white border border-purple-300 text-purple-900 rounded-lg text-[10px] font-bold">3, 4, 12</button>
+          <button type="button" onclick="setFamilyNumbers(5, 6, 30)" class="py-1 px-2 bg-white border border-purple-300 text-purple-900 rounded-lg text-[10px] font-bold">5, 6, 30</button>
+          <button type="button" onclick="setFamilyNumbers(7, 8, 56)" class="py-1 px-2 bg-white border border-purple-300 text-purple-900 rounded-lg text-[10px] font-bold">7, 8, 56</button>
+        </div>
+      </div>
+
+      <!-- Triángulo mágico -->
+      <div class="flex-1 min-h-0 flex flex-col items-center justify-center">
+        <div class="w-56 sm:w-64 flex flex-col items-center gap-3">
+          <div class="flex flex-col items-center">
+            <span class="text-[9px] font-bold uppercase text-purple-600">Total / Producto</span>
+            <div id="family-top" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-purple-600 text-white font-bold text-2xl flex items-center justify-center shadow-lg pulse-glow">12</div>
+          </div>
+
+          <div class="w-full flex items-center justify-around text-[10px] font-bold text-slate-400">
+            <span>÷ dividir</span>
+            <span>× multiplicar</span>
+            <span>÷ dividir</span>
+          </div>
+
+          <div class="w-full flex items-center justify-between px-4">
+            <div class="flex flex-col items-center">
+              <div id="family-left" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-sky-500 text-white font-bold text-xl flex items-center justify-center shadow">3</div>
+              <span class="text-[9px] font-bold text-sky-800 mt-0.5">Factor A</span>
+            </div>
+            <span class="text-xl font-bold text-slate-300">×</span>
+            <div class="flex flex-col items-center">
+              <div id="family-right" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-pink-500 text-white font-bold text-xl flex items-center justify-center shadow">4</div>
+              <span class="text-[9px] font-bold text-pink-800 mt-0.5">Factor B</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 operaciones hermanas -->
+      <div class="grid grid-cols-2 gap-2 shrink-0">
+        <div class="bg-sky-50 p-2.5 rounded-2xl border-2 border-sky-200 space-y-1.5 text-center">
+          <span class="text-[10px] font-bold text-sky-900 uppercase block">Multiplicar</span>
+          <div id="fact-mult-1" class="text-sm sm:text-base font-bold text-sky-800 bg-white py-1 rounded-xl border border-sky-200">3 × 4 = 12</div>
+          <div id="fact-mult-2" class="text-sm sm:text-base font-bold text-sky-800 bg-white py-1 rounded-xl border border-sky-200">4 × 3 = 12</div>
+        </div>
+        <div class="bg-pink-50 p-2.5 rounded-2xl border-2 border-pink-200 space-y-1.5 text-center">
+          <span class="text-[10px] font-bold text-pink-900 uppercase block">Dividir</span>
+          <div id="fact-div-1" class="text-sm sm:text-base font-bold text-pink-800 bg-white py-1 rounded-xl border border-pink-200">12 ÷ 3 = 4</div>
+          <div id="fact-div-2" class="text-sm sm:text-base font-bold text-pink-800 bg-white py-1 rounded-xl border border-pink-200">12 ÷ 4 = 3</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 3: EL GRAN BANQUETE (Quiz)
+    ========================================================================= -->
+    <section id="view-banquet" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-amber-200 flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="flex items-center justify-between bg-amber-50 px-3 py-1.5 rounded-2xl border-2 border-amber-200 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🎈</span>
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-amber-950">El Gran Banquete</div>
+            <div class="text-[10px] text-amber-700">¡Calculá cociente y resto!</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Pts</span>
+            <span id="banquet-score" class="text-base font-bold text-amber-600 leading-none">0</span>
+          </div>
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Racha</span>
+            <span id="banquet-streak" class="text-base font-bold text-purple-600 leading-none">⭐0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-pink-950 rounded-2xl p-4 text-white shadow-lg flex-1 flex flex-col justify-center text-center gap-1.5">
+        <span class="inline-block mx-auto px-3 py-0.5 rounded-full bg-pink-400 text-pink-950 text-[10px] font-bold uppercase">Desafío #<span id="challenge-num">1</span></span>
+        <h3 id="banquet-prompt" class="text-sm sm:text-lg font-bold leading-snug"></h3>
+        <p id="banquet-hint" class="text-[11px] text-pink-200 italic"></p>
+      </div>
+
+      <div class="bg-slate-50 p-2.5 rounded-2xl border-2 border-slate-200 space-y-2 shrink-0">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold text-emerald-800 uppercase block mb-0.5">🍽️ Cada uno (Cociente)</label>
+            <input id="input-quotient" type="number" min="0" max="50" placeholder="Ej: 4" class="w-full bg-white py-2 rounded-xl border-2 border-slate-300 focus:border-emerald-500 font-bold text-lg text-center outline-none">
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-amber-800 uppercase block mb-0.5">🧺 Sobran (Resto)</label>
+            <input id="input-remainder" type="number" min="0" max="50" placeholder="Ej: 3" class="w-full bg-white py-2 rounded-xl border-2 border-slate-300 focus:border-amber-500 font-bold text-lg text-center outline-none">
+          </div>
+        </div>
+
+        <button id="btn-submit-banquet" type="button" class="btn-bouncy w-full py-2.5 bg-pink-500 hover:bg-pink-600 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-1.5">
+          <span>✨</span> Comprobar Reparto
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-500 font-bold shrink-0">
+        <span>El resto siempre es menor al divisor</span>
+        <button id="btn-skip-banquet" type="button" class="underline hover:text-pink-700">Siguiente ⏭️</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-4 py-2 rounded-2xl bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border border-slate-700 whitespace-nowrap">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    let audioCtx = null, soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playSweetDrop(freq = 480) {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), now = audioCtx.currentTime;
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now); osc.frequency.exponentialRampToValueAtTime(160, now + 0.09);
+        gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.1);
+      } catch (e) {}
+    }
+
+    function playVictoryChime() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), t = audioCtx.currentTime + idx * 0.06;
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.18, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.4);
+        });
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', ok = true) {
+      const toast = document.getElementById('toast-msg'), box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+      box.className = ok
+        ? 'px-4 py-2 rounded-2xl bg-emerald-900 text-emerald-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-emerald-400 whitespace-nowrap'
+        : 'px-4 py-2 rounded-2xl bg-rose-900 text-rose-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-rose-400 whitespace-nowrap';
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 2200);
+    }
+
+    // REPARTO DULCE
+    let totalCandies = 14, totalPlates = 4, isDealing = false;
+    const CANDY_ICONS = ['🍬', '🍭', '🍫', '🧁', '🍓', '🍩'];
+    const PLATE_COLORS = [
+      'bg-rose-50 border-rose-300 text-rose-900',
+      'bg-sky-50 border-sky-300 text-sky-900',
+      'bg-amber-50 border-amber-300 text-amber-900',
+      'bg-emerald-50 border-emerald-300 text-emerald-900',
+      'bg-purple-50 border-purple-300 text-purple-900',
+      'bg-pink-50 border-pink-300 text-pink-900'
+    ];
+
+    function renderSharing() {
+      document.getElementById('slider-candies-val').textContent = totalCandies;
+      document.getElementById('slider-plates-val').textContent = totalPlates;
+      const q = Math.floor(totalCandies / totalPlates), r = totalCandies % totalPlates;
+
+      document.getElementById('label-dividend').textContent = totalCandies;
+      document.getElementById('label-divisor').textContent = totalPlates;
+      document.getElementById('label-quotient').textContent = q;
+      document.getElementById('label-remainder').textContent = r;
+      document.getElementById('label-formula').textContent = `(${totalPlates} × ${q}) + ${r} = ${totalCandies}`;
+
+      const nature = document.getElementById('division-nature');
+      if (r === 0) {
+        nature.textContent = '✨ Exacta (Resto 0)';
+        nature.className = 'inline-block px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+      } else {
+        nature.textContent = `💡 Inexacta (Sobra ${r})`;
+        nature.className = 'inline-block px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300';
+      }
+
+      const box = document.getElementById('plates-container');
+      box.innerHTML = '';
+      for (let p = 0; p < totalPlates; p++) {
+        const card = document.createElement('div');
+        card.className = `p-2 rounded-2xl border-2 ${PLATE_COLORS[p % PLATE_COLORS.length]} flex flex-col justify-between min-h-[72px] shadow-sm`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-[10px] font-bold border-b border-current/15 pb-0.5">
+            <span>Plato ${p + 1}</span>
+            <span class="bg-white/80 px-1.5 rounded">${q}</span>
+          </div>
+          <div id="plate-items-${p}" class="flex-1 flex flex-wrap items-center justify-center gap-0.5 pt-1"></div>
+        `;
+        box.appendChild(card);
+        const itemsBox = card.querySelector(`#plate-items-${p}`);
+        for (let i = 0; i < q; i++) {
+          const s = document.createElement('span');
+          s.className = 'text-sm sm:text-base animate-pop';
+          s.textContent = CANDY_ICONS[(p + i) % CANDY_ICONS.length];
+          itemsBox.appendChild(s);
+        }
+      }
+
+      const tray = document.getElementById('leftover-tray');
+      tray.innerHTML = '';
+      if (r === 0) tray.innerHTML = '<span class="text-[10px] text-slate-400 italic">¡No sobró ninguno!</span>';
+      else for (let i = 0; i < r; i++) {
+        const s = document.createElement('span'); s.className = 'text-base animate-pop'; s.textContent = '🍬'; tray.appendChild(s);
+      }
+    }
+
+    document.getElementById('slider-candies').addEventListener('input', (e) => { totalCandies = +e.target.value; playSweetDrop(400); renderSharing(); });
+    document.getElementById('slider-plates').addEventListener('input', (e) => { totalPlates = +e.target.value; playSweetDrop(500); renderSharing(); });
+
+    window.setDivisionPreset = (c, p) => {
+      totalCandies = c; totalPlates = p;
+      document.getElementById('slider-candies').value = c;
+      document.getElementById('slider-plates').value = p;
+      playVictoryChime(); renderSharing();
+    };
+
+    document.getElementById('btn-animate-deal').onclick = () => {
+      if (isDealing) return;
+      isDealing = true;
+      for (let p = 0; p < totalPlates; p++) { const el = document.getElementById(`plate-items-${p}`); if (el) el.innerHTML = ''; }
+      const tray = document.getElementById('leftover-tray');
+      tray.innerHTML = '<span class="text-[10px] text-slate-400 italic">Repartiendo...</span>';
+
+      let dealt = 0, q = Math.floor(totalCandies / totalPlates), r = totalCandies % totalPlates;
+      const timer = setInterval(() => {
+        if (dealt < q * totalPlates) {
+          const el = document.getElementById(`plate-items-${dealt % totalPlates}`);
+          if (el) { const s = document.createElement('span'); s.className = 'text-sm sm:text-base animate-pop'; s.textContent = CANDY_ICONS[dealt % CANDY_ICONS.length]; el.appendChild(s); }
+          playSweetDrop(340 + (dealt % totalPlates) * 40);
+          dealt++;
+        } else {
+          clearInterval(timer);
+          tray.innerHTML = '';
+          if (r === 0) tray.innerHTML = '<span class="text-[10px] text-slate-400 italic">¡No sobró ninguno!</span>';
+          else for (let i = 0; i < r; i++) { const s = document.createElement('span'); s.className = 'text-base animate-pop'; s.textContent = '🍬'; tray.appendChild(s); }
+          isDealing = false; playVictoryChime(); triggerConfetti();
+          showToast(`${q} para cada uno y sobran ${r}`, '🎉', true);
+        }
+      }, 120);
+    };
+
+    // OPERACIÓN INVERSA
+    window.setFamilyNumbers = (a, b, prod) => {
+      document.getElementById('family-top').textContent = prod;
+      document.getElementById('family-left').textContent = a;
+      document.getElementById('family-right').textContent = b;
+      document.getElementById('fact-mult-1').textContent = `${a} × ${b} = ${prod}`;
+      document.getElementById('fact-mult-2').textContent = `${b} × ${a} = ${prod}`;
+      document.getElementById('fact-div-1').textContent = `${prod} ÷ ${a} = ${b}`;
+      document.getElementById('fact-div-2').textContent = `${prod} ÷ ${b} = ${a}`;
+      playSweetDrop(520);
+    };
+
+    // BANQUETE
+    const CHALLENGES = [
+      { d: 19, v: 4, prompt: 'Repartimos 19 galletitas entre 4 amigos. ¿Cuántas come cada uno y cuántas sobran?', hint: 'Tabla del 4: 4 × 4 = 16.' },
+      { d: 24, v: 6, prompt: '24 pastelitos en 6 cajas iguales. ¿Cuántos por caja y cuántos sobran?', hint: '¿Qué número × 6 = 24?' },
+      { d: 23, v: 5, prompt: '23 globos en 5 ramilletes iguales. ¿Cuántos en cada uno y cuántos sobran?', hint: '5 × 4 = 20...' },
+      { d: 15, v: 2, prompt: '15 monedas de chocolate entre 2 hermanos. ¿Cuántas recibe cada uno y cuántas sobran?', hint: 'La mitad de 14 es 7.' },
+      { d: 30, v: 4, prompt: '30 manzanas entre 4 exploradores. ¿Cuántas para cada uno y cuántas sobran?', hint: '4 × 7 = 28...' }
+    ];
+    let bScore = 0, bStreak = 0, bIdx = 0;
+
+    function loadBanquet() {
+      const c = CHALLENGES[bIdx % CHALLENGES.length];
+      document.getElementById('challenge-num').textContent = (bIdx % CHALLENGES.length) + 1;
+      document.getElementById('banquet-prompt').textContent = c.prompt;
+      document.getElementById('banquet-hint').textContent = `Pista: ${c.hint}`;
+      document.getElementById('input-quotient').value = '';
+      document.getElementById('input-remainder').value = '';
+    }
+
+    document.getElementById('btn-submit-banquet').onclick = () => {
+      const uQ = parseInt(document.getElementById('input-quotient').value, 10);
+      const uR = parseInt(document.getElementById('input-remainder').value, 10);
+      if (isNaN(uQ) || isNaN(uR)) return showToast('Completá cociente y resto', '💡', false);
+      const c = CHALLENGES[bIdx % CHALLENGES.length];
+      const eQ = Math.floor(c.d / c.v), eR = c.d % c.v;
+      if (uQ === eQ && uR === eR) {
+        bScore += 15; bStreak++;
+        document.getElementById('banquet-score').textContent = bScore;
+        document.getElementById('banquet-streak').textContent = `⭐${bStreak}`;
+        playVictoryChime(); triggerConfetti();
+        showToast(`¡Exacto! ${eQ} (sobran ${eR})`, '🎉', true);
+        setTimeout(() => { bIdx++; loadBanquet(); }, 1200);
+      } else {
+        bStreak = 0; document.getElementById('banquet-streak').textContent = '⭐0';
+        playSweetDrop(140); showToast(`Revisá: ${c.v} × ${eQ} = ${c.v * eQ}`, '💡', false);
+      }
+    };
+    document.getElementById('btn-skip-banquet').onclick = () => { bIdx++; loadBanquet(); };
+
+    // PESTAÑAS
+    const tabs = [
+      { btn: document.getElementById('tab-sharing'), view: document.getElementById('view-sharing'), act: 'bg-pink-500 text-white shadow' },
+      { btn: document.getElementById('tab-families'), view: document.getElementById('view-families'), act: 'bg-purple-600 text-white shadow' },
+      { btn: document.getElementById('tab-banquet'), view: document.getElementById('view-banquet'), act: 'bg-amber-500 text-white shadow' }
+    ];
+    tabs.forEach((t, i) => {
+      t.btn.onclick = () => {
+        tabs.forEach((o, j) => {
+          o.view.classList.toggle('hidden', j !== i);
+          o.btn.className = j === i
+            ? `py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all flex items-center justify-center gap-1 ${o.act}`
+            : 'py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-pink-100 flex items-center justify-center gap-1';
+        });
+        if (i === 0) renderSharing();
+      };
+    });
+
+    document.getElementById('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔');
+    };
+
+    const confCanvas = document.getElementById('confetti-canvas'), confCtx = confCanvas.getContext('2d');
+    let particles = [];
+    const resizeConf = () => { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; };
+    window.addEventListener('resize', resizeConf); resizeConf();
+
+    function triggerConfetti() {
+      const colors = ['#ec4899', '#8b5cf6', '#0ea5e9', '#f59e0b', '#10b981'];
+      for (let i = 0; i < 48; i++) {
+        particles.push({
+          x: confCanvas.width / 2, y: confCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 4, color: colors[i % colors.length],
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, opacity: 1
+        });
+      }
+    }
+
+    function animateConf() {
+      if (particles.length > 0) {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { particles.splice(i, 1); continue; }
+          confCtx.save(); confCtx.globalAlpha = p.opacity; confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180); confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); confCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateConf);
+    }
+    animateConf();
+
+    window.onload = () => {
+      renderSharing();
+      setFamilyNumbers(3, 4, 12);
+      loadBanquet();
+    };
+  </script>
+</body>
+</html>

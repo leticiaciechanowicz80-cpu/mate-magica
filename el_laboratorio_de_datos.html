@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>El Laboratorio de Datos • Gráficos y Estadísticas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Nunito', system-ui, sans-serif;
+    }
+
+    .font-kids { font-family: 'Fredoka', cursive, sans-serif; }
+
+    body {
+      background-color: #bae6fd;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 28%),
+        radial-gradient(circle at 88% 18%, rgba(254, 240, 138, 0.75) 0%, rgba(254, 240, 138, 0) 30%),
+        radial-gradient(rgba(255, 255, 255, 0.5) 2px, transparent 2px),
+        linear-gradient(180deg, #7dd3fc 0%, #bae6fd 42%, #e0e7ff 78%, #fef3c7 100%);
+      background-size: 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+      color: #0f172a;
+    }
+
+    .btn-toy {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-toy:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .btn-toy:active { transform: translateY(2px) scale(0.96); }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      75% { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="h-[100dvh] flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+
+  <!-- ENCABEZADO COMPACTO -->
+  <header class="w-full max-w-4xl mx-auto flex items-center justify-between bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-md border-4 border-white border-b-sky-300 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 border-2 border-white shadow flex items-center justify-center text-xl shrink-0">
+        📊
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-kids text-sm sm:text-lg font-bold text-indigo-950 leading-tight truncate">Laboratorio de Datos</h1>
+        <p class="hidden sm:block text-[11px] text-sky-700 font-extrabold truncate">¡Gráficos, pictogramas, moda y ruleta!</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-sound" type="button" class="btn-toy w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-100 border-2 border-amber-300 border-b-4 border-b-amber-400 text-sm flex items-center justify-center" title="Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center px-2.5 py-1 bg-sky-100 border-2 border-sky-300 text-sky-900 rounded-xl text-[11px] font-black">
+        ⭐ 2° a 6°
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL SIN SCROLL -->
+  <main class="w-full max-w-4xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/90 backdrop-blur-sm rounded-2xl border-2 border-white shadow-sm shrink-0">
+      <button id="tab-survey" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-sky-500 text-white border-b-4 border-sky-700 shadow flex items-center justify-center gap-1">
+        <span>🍦</span> <span class="truncate">Gráficos</span>
+      </button>
+      <button id="tab-roulette" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>🎡</span> <span class="truncate">Ruleta</span>
+      </button>
+      <button id="tab-quiz" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>🕵️</span> <span class="truncate">Detective</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         VISTA 1: ENCUESTA Y GRÁFICOS EN VIVO
+    ========================================================================= -->
+    <section id="view-survey" class="bg-white/95 rounded-3xl p-2 sm:p-3.5 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+
+      <!-- Tema + Total + Moda -->
+      <div class="bg-gradient-to-r from-sky-50 via-indigo-50 to-amber-50 px-2.5 py-1.5 rounded-2xl border-2 border-sky-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <div id="topic-main-icon" class="w-9 h-9 rounded-xl bg-white border-2 border-sky-300 flex items-center justify-center text-xl shadow-sm shrink-0">🍦</div>
+          <select id="survey-topic-select" class="bg-white text-indigo-950 font-kids font-bold text-xs sm:text-sm border-2 border-sky-300 rounded-xl px-2 py-1 outline-none cursor-pointer min-w-0 flex-1 max-w-[210px]">
+            <option value="icecream">Helados Favoritos</option>
+            <option value="pets">Mascotas Preferidas</option>
+            <option value="sports">Deportes del Recreo</option>
+            <option value="fruits">Frutas de la Merienda</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-sky-200 text-center">
+            <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Total</span>
+            <span id="survey-total-votes" class="font-kids text-base font-bold text-sky-600 leading-none">20</span>
+          </div>
+          <div class="bg-amber-100 px-2.5 py-0.5 rounded-xl border border-amber-300 text-center">
+            <span class="text-[8px] uppercase font-black text-amber-700 block leading-none">🌟 Moda</span>
+            <span id="survey-mode-label" class="font-kids text-xs font-bold text-amber-950 leading-none">Chocolate</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tipo de gráfico -->
+      <div class="grid grid-cols-3 gap-1.5 shrink-0">
+        <button id="btn-chart-bar" type="button" class="btn-toy py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-kids font-bold bg-sky-500 text-white border-b-4 border-sky-700 flex items-center justify-center gap-1">
+          <span>📊</span> <span>Barras</span>
+        </button>
+        <button id="btn-chart-picto" type="button" class="btn-toy py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-kids font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+          <span>🖼️</span> <span>Pictograma</span>
+        </button>
+        <button id="btn-chart-pie" type="button" class="btn-toy py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-kids font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+          <span>🥧</span> <span>Circular</span>
+        </button>
+      </div>
+
+      <!-- Canvas del gráfico (ocupa todo el espacio disponible) -->
+      <div class="relative w-full flex-1 min-h-[140px] bg-slate-50 rounded-2xl border-2 border-sky-200 p-1.5 overflow-hidden shadow-inner flex items-center justify-center">
+        <canvas id="chart-canvas" class="w-full h-full block"></canvas>
+      </div>
+
+      <!-- Botonera de votación compacta en 1 fila -->
+      <div class="space-y-1 shrink-0">
+        <div class="flex items-center justify-between text-[10px] font-black text-slate-500">
+          <span>TABLA DE FRECUENCIA:</span>
+          <button id="btn-reset-votes" type="button" class="text-rose-500 hover:underline">Reiniciar 🔄</button>
+        </div>
+        <div id="voting-cards-container" class="grid grid-cols-4 gap-1.5"></div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 2: RULETA DEL AZAR
+    ========================================================================= -->
+    <section id="view-roulette" class="hidden bg-white/95 rounded-3xl p-2 sm:p-3.5 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+
+      <div class="bg-gradient-to-r from-indigo-50 to-purple-50 px-3 py-1.5 rounded-2xl border-2 border-indigo-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 class="font-kids text-sm sm:text-base font-bold text-indigo-950 truncate">🎡 Ruleta del Azar</h3>
+          <p class="hidden sm:block text-[11px] font-bold text-indigo-700">¡Girá para ver qué color sale más!</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-spin-1" type="button" class="btn-toy py-1.5 px-3 bg-emerald-500 border-b-4 border-emerald-700 text-white rounded-xl text-xs font-kids font-bold">🎲 ×1</button>
+          <button id="btn-spin-10" type="button" class="btn-toy py-1.5 px-3 bg-indigo-500 border-b-4 border-indigo-700 text-white rounded-xl text-xs font-kids font-bold">⚡ ×10</button>
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-2 items-center">
+        <!-- Ruleta -->
+        <div class="w-full h-full min-h-[160px] bg-indigo-50/70 rounded-2xl border-2 border-indigo-200 flex flex-col items-center justify-center p-2 shadow-inner">
+          <canvas id="roulette-canvas" class="w-40 h-40 sm:w-52 sm:h-52 block"></canvas>
+          <div id="roulette-last-winner" class="text-xs font-black text-indigo-700 mt-1">Tocá "×1" o "×10"</div>
+        </div>
+
+        <!-- Barras acumuladas -->
+        <div class="bg-slate-50 p-3 rounded-2xl border-2 border-slate-200 flex flex-col justify-between gap-2 h-full">
+          <div class="flex items-center justify-between text-[11px] font-black">
+            <span class="text-slate-600 uppercase">Resultados:</span>
+            <span id="roulette-total-spins" class="text-sky-600">0 giros</span>
+          </div>
+          <div id="roulette-bars-list" class="space-y-2 flex-1 flex flex-col justify-center"></div>
+          <button id="btn-clear-roulette" type="button" class="text-[11px] text-rose-500 font-bold underline text-center">Vaciar contador 🧹</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 3: DETECTIVE DE DATOS (Quiz)
+    ========================================================================= -->
+    <section id="view-quiz" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="flex items-center justify-between bg-amber-100 px-3 py-1.5 rounded-2xl border-2 border-amber-300 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🕵️</span>
+          <div>
+            <div class="font-kids text-xs sm:text-sm font-bold text-amber-950">Detective de Datos</div>
+            <div class="text-[10px] font-bold text-amber-800">¡Resolvé el misterio!</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center">
+            <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Pts</span>
+            <span id="quiz-score" class="font-kids text-base font-bold text-amber-600 leading-none">0</span>
+          </div>
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-emerald-200 text-center">
+            <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Racha</span>
+            <span id="quiz-streak" class="font-kids text-base font-bold text-emerald-600 leading-none">⭐0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-sky-500 to-indigo-600 rounded-2xl p-4 text-white shadow-lg border-4 border-white text-center flex-1 flex flex-col justify-center gap-2">
+        <span class="inline-block mx-auto px-3 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[10px] font-black uppercase">Pregunta #<span id="quiz-num">1</span></span>
+        <h3 id="quiz-prompt" class="font-kids text-base sm:text-xl font-bold leading-snug"></h3>
+        <p id="quiz-hint" class="text-[11px] font-bold text-sky-100 bg-black/15 inline-block mx-auto px-3 py-0.5 rounded-full"></p>
+      </div>
+
+      <div id="quiz-options-container" class="grid grid-cols-2 gap-2 shrink-0"></div>
+
+      <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 shrink-0">
+        <span>Elegí la respuesta correcta</span>
+        <button id="btn-skip-quiz" type="button" class="underline hover:text-sky-700 font-black">Siguiente ⏭️</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-4 py-2 rounded-2xl bg-slate-900 text-white font-kids font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-white whitespace-nowrap">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playPopSound(freq = 480) {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), now = audioCtx.currentTime;
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now); osc.frequency.exponentialRampToValueAtTime(freq * 0.5, now + 0.08);
+        gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.085);
+      } catch (e) {}
+    }
+
+    function playChimeVictory() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), t = audioCtx.currentTime + idx * 0.06;
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.18, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function playSpinSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), now = audioCtx.currentTime;
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(320, now); osc.frequency.exponentialRampToValueAtTime(750, now + 0.12);
+        gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.13);
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', ok = true) {
+      const toast = document.getElementById('toast-msg'), box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+      box.className = ok
+        ? 'px-4 py-2 rounded-2xl bg-emerald-600 text-white font-kids font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-white whitespace-nowrap'
+        : 'px-4 py-2 rounded-2xl bg-rose-500 text-white font-kids font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-white whitespace-nowrap';
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 2200);
+    }
+
+    // ENCUESTA Y GRÁFICOS
+    const TOPIC_PRESETS = {
+      icecream: {
+        mainIcon: '🍦',
+        items: [
+          { name: 'Choco', icon: '🍫', color: '#92400e', votes: 8 },
+          { name: 'DDL', icon: '🍮', color: '#f59e0b', votes: 6 },
+          { name: 'Frutilla', icon: '🍓', color: '#f43f5e', votes: 4 },
+          { name: 'Menta', icon: '🍃', color: '#10b981', votes: 2 }
+        ]
+      },
+      pets: {
+        mainIcon: '🐶',
+        items: [
+          { name: 'Perro', icon: '🐕', color: '#0ea5e9', votes: 9 },
+          { name: 'Gato', icon: '🐈', color: '#a855f7', votes: 7 },
+          { name: 'Loro', icon: '🦜', color: '#22c55e', votes: 3 },
+          { name: 'Pez', icon: '🐠', color: '#f97316', votes: 2 }
+        ]
+      },
+      sports: {
+        mainIcon: '⚽',
+        items: [
+          { name: 'Fútbol', icon: '⚽', color: '#10b981', votes: 10 },
+          { name: 'Básquet', icon: '🏀', color: '#f97316', votes: 5 },
+          { name: 'Vóley', icon: '🏐', color: '#0ea5e9', votes: 4 },
+          { name: 'Mancha', icon: '🏃', color: '#ec4899', votes: 3 }
+        ]
+      },
+      fruits: {
+        mainIcon: '🍎',
+        items: [
+          { name: 'Manzana', icon: '🍎', color: '#ef4444', votes: 7 },
+          { name: 'Banana', icon: '🍌', color: '#eab308', votes: 8 },
+          { name: 'Naranja', icon: '🍊', color: '#f97316', votes: 4 },
+          { name: 'Uvas', icon: '🍇', color: '#9333ea', votes: 3 }
+        ]
+      }
+    };
+
+    let chartMode = 'bar';
+    let currentData = JSON.parse(JSON.stringify(TOPIC_PRESETS.icecream.items));
+    const chartCanvas = document.getElementById('chart-canvas');
+    const chartCtx = chartCanvas.getContext('2d');
+
+    function resizeChartCanvas() {
+      const r = chartCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      chartCanvas.width = Math.round(r.width * dpr);
+      chartCanvas.height = Math.round(r.height * dpr);
+      chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawActiveChart();
+    }
+    window.addEventListener('resize', resizeChartCanvas);
+
+    function calculateStats() {
+      const total = currentData.reduce((a, it) => a + it.votes, 0);
+      document.getElementById('survey-total-votes').textContent = total;
+      if (total === 0) return (document.getElementById('survey-mode-label').textContent = 'Ninguno');
+
+      let maxV = -1, names = [];
+      currentData.forEach(it => {
+        if (it.votes > maxV) { maxV = it.votes; names = [it.name]; }
+        else if (it.votes === maxV && maxV > 0) names.push(it.name);
+      });
+      document.getElementById('survey-mode-label').textContent = names.length === 1 ? `${names[0]} (${maxV})` : 'Empate';
+    }
+
+    function renderVotingCards() {
+      const box = document.getElementById('voting-cards-container');
+      box.innerHTML = '';
+      currentData.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-50 p-1.5 rounded-2xl border-2 border-slate-200 flex flex-col items-center text-center gap-1';
+        card.innerHTML = `
+          <div class="text-lg leading-none">${item.icon}</div>
+          <div class="text-[10px] font-black text-slate-700 truncate w-full leading-none">${item.name}</div>
+          <div class="font-kids text-base font-bold leading-none" style="color:${item.color}">${item.votes}</div>
+          <div class="flex gap-1 w-full">
+            <button type="button" class="btn-toy flex-1 py-0.5 rounded-lg bg-rose-100 text-rose-600 font-black text-xs border border-rose-200">−</button>
+            <button type="button" class="btn-toy flex-1 py-0.5 rounded-lg bg-sky-500 text-white font-black text-xs">+</button>
+          </div>`;
+        const [btnM, btnP] = card.querySelectorAll('button');
+        btnM.onclick = () => { if (item.votes > 0) { item.votes--; playPopSound(280); calculateStats(); renderVotingCards(); drawActiveChart(); } };
+        btnP.onclick = () => { if (item.votes < 20) { item.votes++; playPopSound(400 + item.votes * 12); calculateStats(); renderVotingCards(); drawActiveChart(); } };
+        box.appendChild(card);
+      });
+    }
+
+    function drawActiveChart() {
+      const r = chartCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const w = r.width, h = r.height;
+      chartCtx.clearRect(0, 0, w, h);
+
+      if (chartMode === 'bar') {
+        const padL = 28, padB = 34, padT = 20, padR = 14;
+        const cW = w - padL - padR, cH = h - padT - padB;
+        const maxV = Math.max(10, ...currentData.map(d => d.votes + 1));
+
+        chartCtx.strokeStyle = 'rgba(148,163,184,0.28)';
+        chartCtx.lineWidth = 1;
+        chartCtx.fillStyle = '#64748b';
+        chartCtx.font = 'bold 9px Fredoka, sans-serif';
+        chartCtx.textAlign = 'right';
+        for (let s = 0; s <= 4; s++) {
+          const val = Math.round((maxV / 4) * s);
+          const y = padT + cH - (s / 4) * cH;
+          chartCtx.beginPath(); chartCtx.moveTo(padL, y); chartCtx.lineTo(w - padR, y); chartCtx.stroke();
+          chartCtx.fillText(val, padL - 5, y + 3);
+        }
+
+        const gap = 12, barW = Math.min(48, (cW - (currentData.length + 1) * gap) / currentData.length);
+        currentData.forEach((it, i) => {
+          const x = padL + gap + i * (barW + gap);
+          const bH = (it.votes / maxV) * cH;
+          const y = padT + cH - bH;
+          chartCtx.fillStyle = it.color;
+          chartCtx.beginPath(); chartCtx.roundRect(x, y, barW, bH, 6); chartCtx.fill();
+          if (it.votes > 0) {
+            chartCtx.fillStyle = '#0f172a'; chartCtx.font = 'bold 11px Fredoka, sans-serif'; chartCtx.textAlign = 'center';
+            chartCtx.fillText(it.votes, x + barW / 2, y - 5);
+          }
+          chartCtx.font = '15px Fredoka, sans-serif'; chartCtx.textAlign = 'center';
+          chartCtx.fillText(it.icon, x + barW / 2, padT + cH + 17);
+          chartCtx.fillStyle = '#475569'; chartCtx.font = 'bold 9px Fredoka, sans-serif';
+          chartCtx.fillText(it.name, x + barW / 2, padT + cH + 29);
+        });
+      } else if (chartMode === 'picto') {
+        const rowH = (h - 20) / currentData.length;
+        currentData.forEach((it, i) => {
+          const y = 12 + i * rowH;
+          chartCtx.fillStyle = '#0f172a'; chartCtx.font = 'bold 11px Fredoka, sans-serif'; chartCtx.textAlign = 'left';
+          chartCtx.fillText(`${it.icon} ${it.name}`, 10, y + rowH * 0.55);
+          const startX = Math.min(100, w * 0.28);
+          const size = Math.min(20, (w - startX - 36) / Math.max(1, it.votes));
+          for (let v = 0; v < it.votes; v++) {
+            chartCtx.font = `${Math.max(11, Math.floor(size))}px Fredoka, sans-serif`;
+            chartCtx.fillText(it.icon, startX + v * (Math.max(11, size) + 1), y + rowH * 0.6);
+          }
+        });
+      } else {
+        const total = currentData.reduce((a, it) => a + it.votes, 0);
+        if (!total) return;
+        const cx = w * 0.36, cy = h / 2, rad = Math.min(w * 0.28, h * 0.4);
+        let start = -Math.PI / 2;
+        currentData.forEach(it => {
+          if (it.votes <= 0) return;
+          const ang = (it.votes / total) * Math.PI * 2;
+          chartCtx.beginPath(); chartCtx.moveTo(cx, cy);
+          chartCtx.arc(cx, cy, rad, start, start + ang); chartCtx.closePath();
+          chartCtx.fillStyle = it.color; chartCtx.fill();
+          chartCtx.strokeStyle = '#ffffff'; chartCtx.lineWidth = 2.5; chartCtx.stroke();
+          start += ang;
+        });
+        const legX = cx + rad + 18, legY = cy - (currentData.length * 14);
+        currentData.forEach((it, idx) => {
+          const y = legY + idx * 28, pct = Math.round((it.votes / total) * 100);
+          chartCtx.fillStyle = it.color; chartCtx.beginPath(); chartCtx.roundRect(legX, y - 9, 12, 12, 4); chartCtx.fill();
+          chartCtx.fillStyle = '#0f172a'; chartCtx.font = 'bold 11px Fredoka, sans-serif'; chartCtx.textAlign = 'left';
+          chartCtx.fillText(`${it.icon} ${it.name} ${pct}%`, legX + 18, y + 1);
+        });
+      }
+    }
+
+    document.getElementById('survey-topic-select').addEventListener('change', (e) => {
+      const p = TOPIC_PRESETS[e.target.value];
+      document.getElementById('topic-main-icon').textContent = p.mainIcon;
+      currentData = JSON.parse(JSON.stringify(p.items));
+      calculateStats(); renderVotingCards(); drawActiveChart(); playPopSound(520);
+    });
+
+    const chartBtns = [
+      { id: 'btn-chart-bar', mode: 'bar' },
+      { id: 'btn-chart-picto', mode: 'picto' },
+      { id: 'btn-chart-pie', mode: 'pie' }
+    ];
+    chartBtns.forEach(b => {
+      document.getElementById(b.id).onclick = () => {
+        chartMode = b.mode;
+        chartBtns.forEach(o => {
+          document.getElementById(o.id).className = o.mode === chartMode
+            ? 'btn-toy py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-kids font-bold bg-sky-500 text-white border-b-4 border-sky-700 flex items-center justify-center gap-1'
+            : 'btn-toy py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-kids font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1';
+        });
+        playPopSound(420); drawActiveChart();
+      };
+    });
+
+    document.getElementById('btn-reset-votes').onclick = () => {
+      currentData.forEach(d => d.votes = 0);
+      calculateStats(); renderVotingCards(); drawActiveChart();
+      showToast('Votos en cero', '🧹');
+    };
+
+    // RULETA
+    const rCanvas = document.getElementById('roulette-canvas'), rCtx = rCanvas.getContext('2d');
+    const SECTORS = [
+      { name: 'Rojo', color: '#ef4444', count: 0, icon: '🔴' },
+      { name: 'Azul', color: '#0ea5e9', count: 0, icon: '🔵' },
+      { name: 'Verde', color: '#10b981', count: 0, icon: '🟢' },
+      { name: 'Amarillo', color: '#f59e0b', count: 0, icon: '🟡' }
+    ];
+    let rAngle = 0, isSpinning = false, totalSpins = 0;
+
+    function resizeRoulette() {
+      const r = rCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      rCanvas.width = Math.round(r.width * dpr); rCanvas.height = Math.round(r.height * dpr);
+      rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawRoulette();
+    }
+    window.addEventListener('resize', resizeRoulette);
+
+    function drawRoulette() {
+      const r = rCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const w = r.width, h = r.height, cx = w / 2, cy = h / 2, rad = Math.min(cx, cy) - 10;
+      rCtx.clearRect(0, 0, w, h);
+      const step = (Math.PI * 2) / SECTORS.length;
+      SECTORS.forEach((s, i) => {
+        const a0 = rAngle + i * step, a1 = a0 + step;
+        rCtx.beginPath(); rCtx.moveTo(cx, cy); rCtx.arc(cx, cy, rad, a0, a1); rCtx.closePath();
+        rCtx.fillStyle = s.color; rCtx.fill(); rCtx.strokeStyle = '#ffffff'; rCtx.lineWidth = 3; rCtx.stroke();
+      });
+      rCtx.fillStyle = '#ffffff'; rCtx.beginPath(); rCtx.arc(cx, cy, 14, 0, Math.PI * 2); rCtx.fill();
+      rCtx.fillStyle = '#0f172a'; rCtx.beginPath();
+      rCtx.moveTo(cx, cy - rad - 6); rCtx.lineTo(cx - 8, cy - rad + 8); rCtx.lineTo(cx + 8, cy - rad + 8); rCtx.closePath(); rCtx.fill();
+    }
+
+    function updateRouletteBars() {
+      document.getElementById('roulette-total-spins').textContent = `${totalSpins} giros`;
+      const maxC = Math.max(1, ...SECTORS.map(s => s.count));
+      document.getElementById('roulette-bars-list').innerHTML = SECTORS.map(s => `
+        <div class="space-y-0.5">
+          <div class="flex justify-between text-xs font-bold"><span>${s.icon} ${s.name}</span><span>${s.count}</span></div>
+          <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300" style="width:${Math.round((s.count/maxC)*100)}%;background:${s.color}"></div>
+          </div>
+        </div>`).join('');
+    }
+
+    document.getElementById('btn-spin-1').onclick = () => {
+      if (isSpinning) return;
+      isSpinning = true; playSpinSound();
+      const target = Math.PI * 4 + Math.random() * Math.PI * 2, startA = rAngle, t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / 1000);
+        rAngle = startA + target * (1 - Math.pow(1 - p, 3));
+        drawRoulette();
+        if (p < 1) requestAnimationFrame(step);
+        else {
+          isSpinning = false;
+          const twoPi = Math.PI * 2;
+          const sectorStep = twoPi / SECTORS.length;
+          // El puntero superior está en -Math.PI / 2 (arriba)
+          const normalized = (((-Math.PI / 2) - rAngle) % twoPi + twoPi) % twoPi;
+          const idx = Math.floor(normalized / sectorStep) % SECTORS.length;
+          SECTORS[idx].count++; totalSpins++;
+          document.getElementById('roulette-last-winner').textContent = `¡Salió ${SECTORS[idx].icon} ${SECTORS[idx].name}!`;
+          updateRouletteBars(); playPopSound(520);
+        }
+      };
+      requestAnimationFrame(step);
+    };
+
+    document.getElementById('btn-spin-10').onclick = () => {
+      if (isSpinning) return;
+      for (let i = 0; i < 10; i++) { SECTORS[Math.floor(Math.random() * 4)].count++; totalSpins++; }
+      playChimeVictory(); triggerConfetti(); updateRouletteBars();
+      showToast('¡10 giros listos!', '⚡', true);
+    };
+    document.getElementById('btn-clear-roulette').onclick = () => { SECTORS.forEach(s => s.count = 0); totalSpins = 0; updateRouletteBars(); };
+
+    // DETECTIVE QUIZ
+    const CHALLENGES = [
+      { prompt: 'Chocolate: 9 votos, Frutilla: 5, Vainilla: 2. ¿Cuál es la MODA?', hint: 'La moda es la que más se repite.', answer: 'Chocolate', options: ['Chocolate', 'Frutilla', 'Vainilla', 'Ninguna'] },
+      { prompt: 'Cada ⚽ vale 2 alumnos. Si hay 4 pelotas, ¿cuántos son?', hint: '4 × 2 = ?', answer: '8 alumnos', options: ['8 alumnos', '4 alumnos', '6 alumnos', '10 alumnos'] },
+      { prompt: 'Perro: 12 votos, Gato: 7. ¿Cuántos votos más tuvo Perro?', hint: '12 − 7 = ?', answer: '5 votos más', options: ['5 votos más', '7 votos más', '19 votos más', '4 votos más'] },
+      { prompt: '¿Qué muestra la altura de una barra en un gráfico?', hint: 'Más alta = más votos.', answer: 'La cantidad de votos', options: ['La cantidad de votos', 'El color', 'El tiempo', 'El peso'] }
+    ];
+    let quizScore = 0, quizStreak = 0, quizIdx = 0;
+
+    function loadQuiz() {
+      const c = CHALLENGES[quizIdx % CHALLENGES.length];
+      document.getElementById('quiz-num').textContent = (quizIdx % CHALLENGES.length) + 1;
+      document.getElementById('quiz-prompt').textContent = c.prompt;
+      document.getElementById('quiz-hint').textContent = `Pista: ${c.hint}`;
+      const box = document.getElementById('quiz-options-container');
+      box.innerHTML = '';
+      [...c.options].sort(() => Math.random() - 0.5).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-toy py-2.5 px-3 rounded-2xl bg-sky-50 border-2 border-sky-300 border-b-4 border-b-sky-400 text-sky-950 font-kids font-bold text-xs sm:text-sm';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (opt === c.answer) {
+            quizScore += 15; quizStreak++;
+            document.getElementById('quiz-score').textContent = quizScore;
+            document.getElementById('quiz-streak').textContent = `⭐${quizStreak}`;
+            playChimeVictory(); triggerConfetti();
+            showToast('¡Genial! +15 pts', '🎉', true);
+            setTimeout(() => { quizIdx++; loadQuiz(); }, 1100);
+          } else {
+            quizStreak = 0; document.getElementById('quiz-streak').textContent = '⭐0';
+            playPopSound(170); showToast('¡Probá otra vez!', '💡', false);
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+    document.getElementById('btn-skip-quiz').onclick = () => { quizIdx++; loadQuiz(); };
+
+    // PESTAÑAS
+    const tabs = [
+      { btn: document.getElementById('tab-survey'), view: document.getElementById('view-survey'), cls: 'bg-sky-500 text-white border-sky-700' },
+      { btn: document.getElementById('tab-roulette'), view: document.getElementById('view-roulette'), cls: 'bg-indigo-500 text-white border-indigo-700' },
+      { btn: document.getElementById('tab-quiz'), view: document.getElementById('view-quiz'), cls: 'bg-amber-400 text-amber-950 border-amber-600' }
+    ];
+    tabs.forEach((t, i) => {
+      t.btn.onclick = () => {
+        tabs.forEach((o, j) => {
+          o.view.classList.toggle('hidden', j !== i);
+          o.btn.className = j === i
+            ? `btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold border-b-4 shadow flex items-center justify-center gap-1 ${o.cls}`
+            : 'btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1';
+        });
+        setTimeout(() => { if (i === 0) resizeChartCanvas(); if (i === 1) resizeRoulette(); }, 25);
+      };
+    });
+
+    document.getElementById('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔');
+    };
+
+    const confCanvas = document.getElementById('confetti-canvas'), confCtx = confCanvas.getContext('2d');
+    let particles = [];
+    const resizeConf = () => { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; };
+    window.addEventListener('resize', resizeConf); resizeConf();
+
+    function triggerConfetti() {
+      const colors = ['#38bdf8', '#818cf8', '#f59e0b', '#10b981', '#ec4899'];
+      for (let i = 0; i < 48; i++) {
+        particles.push({
+          x: confCanvas.width / 2, y: confCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 4, color: colors[i % colors.length],
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, opacity: 1
+        });
+      }
+    }
+
+    function animateConf() {
+      if (particles.length > 0) {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { particles.splice(i, 1); continue; }
+          confCtx.save(); confCtx.globalAlpha = p.opacity; confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180); confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); confCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateConf);
+    }
+    animateConf();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      calculateStats();
+      renderVotingCards();
+      resizeChartCanvas();
+      updateRouletteBars();
+      resizeRoulette();
+      loadQuiz();
+    });
+  </script>
+</body>
+</html>

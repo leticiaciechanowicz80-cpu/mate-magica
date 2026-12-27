@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>El Taller de Medición • Longitudes y Regla</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      font-family: 'Fredoka', cursive, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ecfdf5 0%, #ccfbf1 50%, #fef3c7 100%);
+      color: #1e293b;
+    }
+
+    .btn-bouncy {
+      transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.16);
+      cursor: pointer;
+    }
+    .btn-bouncy:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="h-[100dvh] flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+
+  <!-- ENCABEZADO COMPACTO -->
+  <header class="w-full max-w-4xl mx-auto flex items-center justify-between bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-sm border-2 border-emerald-200 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-inner shrink-0">
+        📏
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-lg font-bold text-emerald-950 leading-tight truncate">El Taller de Medición</h1>
+        <p class="hidden sm:block text-[11px] text-emerald-700 font-semibold truncate">¡Aprende a medir con regla y domina el metro, cm y mm!</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-sound" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-sm flex items-center justify-center active:scale-95" title="Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center px-2.5 py-1 bg-amber-100 border border-amber-300 text-amber-900 rounded-xl text-[11px] font-bold">
+        ⭐ 1° a 6°
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL SIN SCROLL -->
+  <main class="w-full max-w-4xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/85 backdrop-blur-sm rounded-2xl border-2 border-slate-200 shadow-sm shrink-0">
+      <button id="tab-ruler" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow flex items-center justify-center gap-1">
+        <span>📏</span> <span class="truncate">Regla</span>
+      </button>
+      <button id="tab-ladder" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-emerald-100 flex items-center justify-center gap-1">
+        <span>🪜</span> <span class="truncate">Escalera</span>
+      </button>
+      <button id="tab-quiz" type="button" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-emerald-100 flex items-center justify-center gap-1">
+        <span>🎯</span> <span class="truncate">Reto</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         VISTA 1: REGLA TÁCTIL
+    ========================================================================= -->
+    <section id="view-ruler" class="bg-white/95 rounded-3xl p-2 sm:p-3.5 shadow-xl border-4 border-emerald-200 flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+
+      <!-- Lectura en vivo -->
+      <div class="bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 px-3 py-1.5 rounded-2xl border-2 border-emerald-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <span class="text-[9px] uppercase font-bold text-slate-400 block leading-none">Objeto</span>
+          <div id="selected-object-name" class="text-sm sm:text-base font-bold text-emerald-950 truncate">✏️ Lápiz</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="label-cm" class="text-xl sm:text-2xl font-bold text-emerald-700 leading-none">12.5 cm</span>
+          <span id="label-mm" class="text-[10px] sm:text-xs font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded-lg border border-teal-200">125 mm</span>
+        </div>
+      </div>
+
+      <!-- Selector horizontal de objetos -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 pb-0.5">
+        <button type="button" onclick="selectObject('pencil')" id="btn-obj-pencil" class="btn-obj py-1 px-2.5 rounded-xl text-[11px] font-bold shrink-0 bg-emerald-600 text-white shadow-sm">✏️ Lápiz</button>
+        <button type="button" onclick="selectObject('eraser')" id="btn-obj-eraser" class="btn-obj py-1 px-2.5 rounded-xl text-[11px] font-bold shrink-0 bg-slate-100 text-slate-700">🧼 Goma</button>
+        <button type="button" onclick="selectObject('key')" id="btn-obj-key" class="btn-obj py-1 px-2.5 rounded-xl text-[11px] font-bold shrink-0 bg-slate-100 text-slate-700">🔑 Llave</button>
+        <button type="button" onclick="selectObject('clip')" id="btn-obj-clip" class="btn-obj py-1 px-2.5 rounded-xl text-[11px] font-bold shrink-0 bg-slate-100 text-slate-700">📎 Clip</button>
+        <button type="button" onclick="selectObject('phone')" id="btn-obj-phone" class="btn-obj py-1 px-2.5 rounded-xl text-[11px] font-bold shrink-0 bg-slate-100 text-slate-700">📱 Celular</button>
+        <button type="button" onclick="selectObject('scissors')" id="btn-obj-scissors" class="btn-obj py-1 px-2.5 rounded-xl text-[11px] font-bold shrink-0 bg-slate-100 text-slate-700">✂️ Tijeras</button>
+      </div>
+
+      <!-- Canvas interactivo (flex-1 ocupa el espacio disponible justo) -->
+      <div class="relative w-full flex-1 min-h-[150px] bg-gradient-to-b from-amber-50/70 to-emerald-50/50 rounded-2xl border-4 border-emerald-200 overflow-hidden shadow-inner flex flex-col p-2 touch-none">
+        <div class="w-full flex items-center justify-between text-[10px] font-bold text-slate-500 z-10 pointer-events-none gap-1 shrink-0">
+          <span class="bg-white/90 px-2 py-0.5 rounded-lg border border-slate-200">👆 Deslizá la regla</span>
+          <span id="alignment-status" class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded-lg border border-amber-300 truncate">Alineá con el 0</span>
+        </div>
+        <canvas id="ruler-canvas" class="w-full flex-1 min-h-0 block cursor-grab active:cursor-grabbing"></canvas>
+      </div>
+
+      <!-- Botones de alineación rápida -->
+      <div class="grid grid-cols-2 gap-1.5 shrink-0">
+        <button id="btn-snap-zero" type="button" class="btn-bouncy py-2 px-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1">
+          <span>🎯</span> Alinear al 0 cm
+        </button>
+        <button id="btn-snap-edge" type="button" class="btn-bouncy py-2 px-2 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1">
+          <span>⚠️</span> Error típico
+        </button>
+      </div>
+
+      <!-- Equivalencias rápidas -->
+      <div class="grid grid-cols-4 gap-1.5 text-center text-[10px] font-bold shrink-0">
+        <div class="bg-emerald-50 py-1 px-1 rounded-xl border border-emerald-200"><span class="text-slate-500 block leading-none">1 m</span><span class="text-emerald-800">100 cm</span></div>
+        <div class="bg-teal-50 py-1 px-1 rounded-xl border border-teal-200"><span class="text-slate-500 block leading-none">1 cm</span><span class="text-teal-800">10 mm</span></div>
+        <div class="bg-sky-50 py-1 px-1 rounded-xl border border-sky-200"><span class="text-slate-500 block leading-none">½ m</span><span class="text-sky-800">50 cm</span></div>
+        <div class="bg-amber-50 py-1 px-1 rounded-xl border border-amber-200"><span class="text-slate-500 block leading-none">1 km</span><span class="text-amber-800">1.000 m</span></div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 2: ESCALERA MÉTRICA
+    ========================================================================= -->
+    <section id="view-ladder" class="hidden bg-white/95 rounded-3xl p-2 sm:p-3.5 shadow-xl border-4 border-teal-200 flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <!-- Resultado -->
+      <div class="bg-teal-50 px-3 py-1.5 rounded-2xl border-2 border-teal-300 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-xl shrink-0">🪜</span>
+          <div class="min-w-0">
+            <h3 class="text-xs sm:text-sm font-bold text-teal-950 truncate">Escalera Métrica</h3>
+            <span id="ladder-operation-badge" class="text-[10px] font-bold text-teal-800 block truncate">Bajaste 2 (× 100)</span>
+          </div>
+        </div>
+        <div id="ladder-result-text" class="bg-white px-3 py-1 rounded-xl border border-teal-300 text-sm sm:text-lg font-bold text-teal-700 shrink-0">
+          5 m = 500 cm
+        </div>
+      </div>
+
+      <!-- Controles -->
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-50 p-2 rounded-2xl border border-slate-200 shrink-0">
+        <div>
+          <label class="text-[9px] font-bold text-slate-500 uppercase block">Cantidad</label>
+          <input id="ladder-input-val" type="number" min="0.1" max="9999" step="any" value="5" class="w-full bg-white py-1 px-2 rounded-xl border-2 border-slate-300 font-bold text-sm text-center outline-none focus:border-teal-500">
+        </div>
+        <div>
+          <label class="text-[9px] font-bold text-slate-500 uppercase block">Desde</label>
+          <select id="ladder-select-from" class="w-full bg-white py-1 px-1 rounded-xl border-2 border-slate-300 font-bold text-xs text-slate-700 outline-none">
+            <option value="0">km</option><option value="1">hm</option><option value="2">dam</option>
+            <option value="3" selected>m</option><option value="4">dm</option><option value="5">cm</option><option value="6">mm</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[9px] font-bold text-slate-500 uppercase block">Hacia</label>
+          <select id="ladder-select-to" class="w-full bg-white py-1 px-1 rounded-xl border-2 border-slate-300 font-bold text-xs text-slate-700 outline-none">
+            <option value="0">km</option><option value="1">hm</option><option value="2">dam</option>
+            <option value="3">m</option><option value="4">dm</option><option value="5" selected>cm</option><option value="6">mm</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 7 escalones visuales (flex-1) -->
+      <div class="grid grid-cols-7 gap-1 items-end flex-1 min-h-[120px] bg-gradient-to-b from-slate-100 to-teal-50/50 p-2 rounded-2xl border-2 border-slate-200">
+        <div id="step-0" onclick="setLadderStep(0)" class="step-card h-full flex flex-col justify-between items-center p-1 bg-white rounded-xl border-2 border-slate-300 cursor-pointer"><span class="text-[8px] font-bold text-slate-400">×1k</span><span class="text-xs font-bold text-purple-700">km</span></div>
+        <div id="step-1" onclick="setLadderStep(1)" class="step-card h-[88%] flex flex-col justify-between items-center p-1 bg-white rounded-xl border-2 border-slate-300 cursor-pointer"><span class="text-[8px] font-bold text-slate-400">×100</span><span class="text-xs font-bold text-indigo-700">hm</span></div>
+        <div id="step-2" onclick="setLadderStep(2)" class="step-card h-[76%] flex flex-col justify-between items-center p-1 bg-white rounded-xl border-2 border-slate-300 cursor-pointer"><span class="text-[8px] font-bold text-slate-400">×10</span><span class="text-xs font-bold text-sky-700">dam</span></div>
+        <div id="step-3" onclick="setLadderStep(3)" class="step-card h-[64%] flex flex-col justify-between items-center p-1 bg-emerald-50 rounded-xl border-2 border-emerald-400 cursor-pointer"><span class="text-[8px] font-bold text-emerald-600">Base</span><span class="text-xs font-bold text-emerald-800">m</span></div>
+        <div id="step-4" onclick="setLadderStep(4)" class="step-card h-[52%] flex flex-col justify-between items-center p-1 bg-white rounded-xl border-2 border-slate-300 cursor-pointer"><span class="text-[8px] font-bold text-slate-400">÷10</span><span class="text-xs font-bold text-amber-700">dm</span></div>
+        <div id="step-5" onclick="setLadderStep(5)" class="step-card h-[40%] flex flex-col justify-between items-center p-1 bg-white rounded-xl border-2 border-slate-300 cursor-pointer"><span class="text-[8px] font-bold text-slate-400">÷100</span><span class="text-xs font-bold text-rose-700">cm</span></div>
+        <div id="step-6" onclick="setLadderStep(6)" class="step-card h-[28%] flex flex-col justify-between items-center p-1 bg-white rounded-xl border-2 border-slate-300 cursor-pointer"><span class="text-[8px] font-bold text-slate-400">÷1k</span><span class="text-xs font-bold text-pink-700">mm</span></div>
+      </div>
+
+      <!-- Casos rápidos -->
+      <div class="grid grid-cols-4 gap-1.5 text-[10px] shrink-0">
+        <button type="button" onclick="setLadderPreset(1.5, 0, 3)" class="py-1.5 bg-slate-100 hover:bg-teal-100 text-slate-700 font-bold rounded-xl">1.5 km→m</button>
+        <button type="button" onclick="setLadderPreset(3, 3, 5)" class="py-1.5 bg-slate-100 hover:bg-teal-100 text-slate-700 font-bold rounded-xl">3 m→cm</button>
+        <button type="button" onclick="setLadderPreset(250, 5, 3)" class="py-1.5 bg-slate-100 hover:bg-teal-100 text-slate-700 font-bold rounded-xl">250 cm→m</button>
+        <button type="button" onclick="setLadderPreset(12, 5, 6)" class="py-1.5 bg-slate-100 hover:bg-teal-100 text-slate-700 font-bold rounded-xl">12 cm→mm</button>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 3: RETO MEDIDOR
+    ========================================================================= -->
+    <section id="view-quiz" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-amber-200 flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="flex items-center justify-between bg-amber-50 px-3 py-1.5 rounded-2xl border-2 border-amber-200 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🎯</span>
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-amber-950">Maestro de las Medidas</div>
+            <div class="text-[10px] text-amber-700">¡Resolvé el desafío!</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Pts</span>
+            <span id="quiz-score" class="text-base font-bold text-amber-600 leading-none">0</span>
+          </div>
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Racha</span>
+            <span id="quiz-streak" class="text-base font-bold text-emerald-600 leading-none">⭐0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-emerald-900 via-slate-900 to-teal-950 rounded-2xl p-4 text-white shadow-lg flex-1 flex flex-col justify-center text-center gap-2">
+        <span class="inline-block mx-auto px-3 py-0.5 rounded-full bg-emerald-400 text-emerald-950 text-[10px] font-bold uppercase">Desafío #<span id="quiz-num">1</span></span>
+        <h3 id="quiz-prompt" class="text-base sm:text-xl font-bold leading-snug"></h3>
+        <p id="quiz-hint" class="text-[11px] sm:text-xs text-emerald-200 italic"></p>
+      </div>
+
+      <div id="quiz-options-container" class="grid grid-cols-2 gap-2 shrink-0"></div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-500 font-bold shrink-0">
+        <span>Elegí la respuesta correcta</span>
+        <button id="btn-skip-quiz" type="button" class="underline hover:text-emerald-700">Siguiente ⏭️</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-4 py-2 rounded-2xl bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border border-slate-700 whitespace-nowrap">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    let audioCtx = null, soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playSlideSound(freq = 420) {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), now = audioCtx.currentTime;
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now); osc.frequency.exponentialRampToValueAtTime(160, now + 0.08);
+        gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.085);
+      } catch (e) {}
+    }
+
+    function playChimeSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), t = audioCtx.currentTime + idx * 0.06;
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.18, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.4);
+        });
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', ok = true) {
+      const toast = document.getElementById('toast-msg'), box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+      box.className = ok
+        ? 'px-4 py-2 rounded-2xl bg-emerald-900 text-emerald-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-emerald-400 whitespace-nowrap'
+        : 'px-4 py-2 rounded-2xl bg-rose-900 text-rose-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-rose-400 whitespace-nowrap';
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 2200);
+    }
+
+    const OBJECTS = {
+      pencil: { name: '✏️ Lápiz', lengthCm: 12.5, color: '#f59e0b' },
+      eraser: { name: '🧼 Goma', lengthCm: 4.8, color: '#ec4899' },
+      key: { name: '🔑 Llave', lengthCm: 6.2, color: '#eab308' },
+      clip: { name: '📎 Clip', lengthCm: 3.4, color: '#6366f1' },
+      phone: { name: '📱 Celular', lengthCm: 15.0, color: '#0284c7' },
+      scissors: { name: '✂️ Tijeras', lengthCm: 13.8, color: '#10b981' }
+    };
+
+    let currentObjKey = 'pencil', rulerOffsetX = 33, isDraggingRuler = false, dragStartX = 0, dragStartOffset = 0;
+    const rulerCanvas = document.getElementById('ruler-canvas'), rulerCtx = rulerCanvas.getContext('2d');
+
+    function resizeRulerCanvas() {
+      const r = rulerCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      rulerCanvas.width = Math.round(r.width * dpr);
+      rulerCanvas.height = Math.round(r.height * dpr);
+      rulerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawRulerWorkspace();
+    }
+    window.addEventListener('resize', resizeRulerCanvas);
+
+    function drawRulerWorkspace() {
+      const r = rulerCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const w = r.width, h = r.height;
+      rulerCtx.clearRect(0, 0, w, h);
+
+      const obj = OBJECTS[currentObjKey];
+      const pxPerCm = Math.min(24, (w - 72) / 20);
+      const objStartX = 48, objY = h * 0.30, objW = obj.lengthCm * pxPerCm;
+
+      // Objeto
+      rulerCtx.save();
+      if (currentObjKey === 'pencil') {
+        // Todo el lápiz (incluida la goma) entra exactamente entre objStartX y objStartX + objW
+        const eraserW = 10;
+        const ferruleW = 8;
+        const tipW = 20;
+        const bodyW = Math.max(20, objW - eraserW - ferruleW - tipW);
+        // Goma rosa (empieza exactamente en objStartX)
+        rulerCtx.fillStyle = '#f43f5e';
+        rulerCtx.beginPath();
+        rulerCtx.roundRect(objStartX, objY - 9, eraserW, 18, [5, 0, 0, 5]);
+        rulerCtx.fill();
+        // Virola metálica
+        rulerCtx.fillStyle = '#94a3b8';
+        rulerCtx.fillRect(objStartX + eraserW, objY - 9, ferruleW, 18);
+        rulerCtx.fillStyle = '#cbd5e1';
+        rulerCtx.fillRect(objStartX + eraserW + 2, objY - 9, 2, 18);
+        // Cuerpo amarillo del lápiz
+        rulerCtx.fillStyle = '#f59e0b';
+        rulerCtx.fillRect(objStartX + eraserW + ferruleW, objY - 9, bodyW, 18);
+        rulerCtx.fillStyle = '#fbbf24';
+        rulerCtx.fillRect(objStartX + eraserW + ferruleW, objY - 3, bodyW, 6);
+        // Punta de madera
+        const tipStartX = objStartX + eraserW + ferruleW + bodyW;
+        rulerCtx.fillStyle = '#fde68a';
+        rulerCtx.beginPath();
+        rulerCtx.moveTo(tipStartX, objY - 9);
+        rulerCtx.lineTo(objStartX + objW, objY);
+        rulerCtx.lineTo(tipStartX, objY + 9);
+        rulerCtx.closePath();
+        rulerCtx.fill();
+        // Mina de grafito
+        rulerCtx.fillStyle = '#0f172a';
+        rulerCtx.beginPath();
+        rulerCtx.moveTo(objStartX + objW - 6, objY - 2.6);
+        rulerCtx.lineTo(objStartX + objW, objY);
+        rulerCtx.lineTo(objStartX + objW - 6, objY + 2.6);
+        rulerCtx.closePath();
+        rulerCtx.fill();
+      } else if (currentObjKey === 'eraser') {
+        // Goma de borrar bicolor (celeste y rosa)
+        rulerCtx.fillStyle = '#38bdf8';
+        rulerCtx.beginPath();
+        rulerCtx.roundRect(objStartX, objY - 13, objW * 0.45, 26, [6, 0, 0, 6]);
+        rulerCtx.fill();
+        rulerCtx.fillStyle = '#f472b6';
+        rulerCtx.beginPath();
+        rulerCtx.roundRect(objStartX + objW * 0.45, objY - 13, objW * 0.55, 26, [0, 6, 6, 0]);
+        rulerCtx.fill();
+        rulerCtx.strokeStyle = 'rgba(255,255,255,0.6)';
+        rulerCtx.lineWidth = 2;
+        rulerCtx.beginPath();
+        rulerCtx.moveTo(objStartX + objW * 0.45, objY - 11);
+        rulerCtx.lineTo(objStartX + objW * 0.45, objY + 11);
+        rulerCtx.stroke();
+      } else if (currentObjKey === 'key') {
+        // Llave dorada realista con cabeza, agujero y dientes
+        const headR = 13;
+        const headCx = objStartX + headR;
+        const shaftStart = headCx + headR - 3;
+        const shaftEnd = objStartX + objW;
+        // Espiga
+        rulerCtx.fillStyle = '#eab308';
+        rulerCtx.strokeStyle = '#a16207';
+        rulerCtx.lineWidth = 1.8;
+        rulerCtx.beginPath();
+        rulerCtx.roundRect(shaftStart, objY - 4, Math.max(10, shaftEnd - shaftStart), 8, [0, 3, 3, 0]);
+        rulerCtx.fill();
+        rulerCtx.stroke();
+        // Dientes de la llave
+        rulerCtx.fillStyle = '#eab308';
+        rulerCtx.fillRect(shaftEnd - 15, objY + 3, 4.5, 8);
+        rulerCtx.fillRect(shaftEnd - 8, objY + 3, 4.5, 11);
+        rulerCtx.strokeRect(shaftEnd - 15, objY + 3, 4.5, 8);
+        rulerCtx.strokeRect(shaftEnd - 8, objY + 3, 4.5, 11);
+        // Cabeza circular
+        rulerCtx.beginPath();
+        rulerCtx.arc(headCx, objY, headR, 0, Math.PI * 2);
+        rulerCtx.fillStyle = '#facc15';
+        rulerCtx.fill();
+        rulerCtx.stroke();
+        // Agujero interior
+        rulerCtx.beginPath();
+        rulerCtx.arc(headCx - 2, objY, 4.5, 0, Math.PI * 2);
+        rulerCtx.fillStyle = '#f0fdf4';
+        rulerCtx.fill();
+        rulerCtx.stroke();
+      } else if (currentObjKey === 'clip') {
+        // Clip metálico doblado con doble lazo
+        const left = objStartX + 2;
+        const right = objStartX + objW - 2;
+        const rOuter = 9;
+        const rInner = 5;
+        rulerCtx.strokeStyle = '#6366f1';
+        rulerCtx.lineWidth = 3;
+        rulerCtx.lineCap = 'round';
+        rulerCtx.lineJoin = 'round';
+        rulerCtx.beginPath();
+        // Parte exterior + curva derecha + vuelta interior + curva izquierda + punta
+        rulerCtx.moveTo(left + rOuter, objY - rOuter);
+        rulerCtx.lineTo(right - rOuter, objY - rOuter);
+        rulerCtx.arc(right - rOuter, objY, rOuter, -Math.PI / 2, Math.PI / 2);
+        rulerCtx.lineTo(left + rOuter, objY + rOuter);
+        rulerCtx.arc(left + rOuter, objY, rOuter, Math.PI / 2, (3 * Math.PI) / 2);
+        rulerCtx.lineTo(right - rOuter - 8, objY - rInner);
+        rulerCtx.arc(right - rOuter - 8, objY, rInner, -Math.PI / 2, Math.PI / 2);
+        rulerCtx.lineTo(left + rOuter + 6, objY + rInner);
+        rulerCtx.stroke();
+      } else {
+        rulerCtx.fillStyle = obj.color; rulerCtx.beginPath(); rulerCtx.roundRect(objStartX, objY - 12, objW, 24, 7); rulerCtx.fill();
+      }
+      rulerCtx.restore();
+
+      // Guías punteadas
+      rulerCtx.strokeStyle = 'rgba(239,68,68,0.45)'; rulerCtx.lineWidth = 1.5; rulerCtx.setLineDash([4, 4]);
+      rulerCtx.beginPath(); rulerCtx.moveTo(objStartX, 6); rulerCtx.lineTo(objStartX, h - 6); rulerCtx.moveTo(objStartX + objW, 6); rulerCtx.lineTo(objStartX + objW, h - 6); rulerCtx.stroke();
+      rulerCtx.setLineDash([]);
+
+      // Regla
+      const rulerY = h * 0.56, rulerH = Math.min(54, h * 0.36), margin0 = 18, totalCm = 20;
+      const rulerW = totalCm * pxPerCm + margin0 * 2, zeroX = rulerOffsetX + margin0;
+
+      rulerCtx.fillStyle = '#fef3c7'; rulerCtx.strokeStyle = '#d97706'; rulerCtx.lineWidth = 2.5;
+      rulerCtx.beginPath(); rulerCtx.roundRect(rulerOffsetX, rulerY, rulerW, rulerH, 6); rulerCtx.fill(); rulerCtx.stroke();
+
+      rulerCtx.fillStyle = '#1e293b'; rulerCtx.font = 'bold 9px Fredoka, sans-serif'; rulerCtx.textAlign = 'center';
+      for (let cm = 0; cm <= totalCm; cm++) {
+        const mx = zeroX + cm * pxPerCm;
+        rulerCtx.strokeStyle = '#0f172a'; rulerCtx.lineWidth = 1.8;
+        rulerCtx.beginPath(); rulerCtx.moveTo(mx, rulerY); rulerCtx.lineTo(mx, rulerY + 14); rulerCtx.stroke();
+        if (cm % 2 === 0 || pxPerCm >= 16) rulerCtx.fillText(cm, mx, rulerY + 26);
+        if (cm < totalCm) {
+          for (let mm = 1; mm < 10; mm++) {
+            const mmX = mx + mm * (pxPerCm / 10);
+            rulerCtx.strokeStyle = mm === 5 ? '#475569' : '#94a3b8'; rulerCtx.lineWidth = 1;
+            rulerCtx.beginPath(); rulerCtx.moveTo(mmX, rulerY); rulerCtx.lineTo(mmX, rulerY + (mm === 5 ? 10 : 6)); rulerCtx.stroke();
+          }
+        }
+      }
+
+      const status = document.getElementById('alignment-status');
+      if (Math.abs(zeroX - objStartX) < 4) {
+        status.textContent = '✅ ¡Alineada al 0!';
+        status.className = 'bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-lg border border-emerald-300 truncate';
+      } else if (Math.abs(rulerOffsetX - objStartX) < 4) {
+        status.textContent = '❌ ¡Desde el borde!';
+        status.className = 'bg-rose-100 text-rose-800 px-2 py-0.5 rounded-lg border border-rose-300 truncate';
+      } else {
+        status.textContent = '↔️ Alineá con el 0';
+        status.className = 'bg-amber-100 text-amber-900 px-2 py-0.5 rounded-lg border border-amber-300 truncate';
+      }
+    }
+
+    const getX = (e) => e.touches ? e.touches[0].clientX : e.clientX;
+    rulerCanvas.addEventListener('mousedown', (e) => { isDraggingRuler = true; dragStartX = getX(e); dragStartOffset = rulerOffsetX; playSlideSound(380); });
+    rulerCanvas.addEventListener('touchstart', (e) => { isDraggingRuler = true; dragStartX = getX(e); dragStartOffset = rulerOffsetX; playSlideSound(380); }, { passive: false });
+    window.addEventListener('mousemove', (e) => { if (!isDraggingRuler) return; rulerOffsetX = dragStartOffset + (getX(e) - dragStartX); drawRulerWorkspace(); });
+    window.addEventListener('touchmove', (e) => { if (!isDraggingRuler) return; e.preventDefault(); rulerOffsetX = dragStartOffset + (getX(e) - dragStartX); drawRulerWorkspace(); }, { passive: false });
+    window.addEventListener('mouseup', () => isDraggingRuler = false);
+    window.addEventListener('touchend', () => isDraggingRuler = false);
+
+    window.selectObject = (key) => {
+      currentObjKey = key;
+      const obj = OBJECTS[key];
+      document.querySelectorAll('.btn-obj').forEach(b => b.className = 'btn-obj py-1 px-2.5 rounded-xl text-[11px] font-bold shrink-0 bg-slate-100 text-slate-700');
+      document.getElementById(`btn-obj-${key}`).className = 'btn-obj py-1 px-2.5 rounded-xl text-[11px] font-bold shrink-0 bg-emerald-600 text-white shadow-sm';
+      document.getElementById('selected-object-name').textContent = obj.name;
+      document.getElementById('label-cm').textContent = `${obj.lengthCm} cm`;
+      document.getElementById('label-mm').textContent = `${Math.round(obj.lengthCm * 10)} mm`;
+      playSlideSound(500); drawRulerWorkspace();
+    };
+
+    document.getElementById('btn-snap-zero').onclick = () => { rulerOffsetX = 48 - 18; playChimeSound(); drawRulerWorkspace(); showToast('¡Alineada al 0 cm!', '🎯', true); };
+    document.getElementById('btn-snap-edge').onclick = () => { rulerOffsetX = 48; playSlideSound(260); drawRulerWorkspace(); showToast('Error típico: borde suelto', '⚠️', false); };
+
+    // ESCALERA MÉTRICA
+    const UNITS = ['km', 'hm', 'dam', 'm', 'dm', 'cm', 'mm'];
+    function calculateLadder() {
+      const val = parseFloat(document.getElementById('ladder-input-val').value);
+      if (isNaN(val)) return;
+      const f = +document.getElementById('ladder-select-from').value, t = +document.getElementById('ladder-select-to').value;
+      const diff = t - f, res = val * Math.pow(10, diff);
+      document.getElementById('ladder-result-text').textContent = `${val} ${UNITS[f]} = ${Number.isInteger(res) ? res : parseFloat(res.toFixed(5))} ${UNITS[t]}`;
+      document.getElementById('ladder-operation-badge').textContent = diff > 0 ? `Bajaste ${diff} (× ${Math.pow(10, diff)})` : diff < 0 ? `Subiste ${Math.abs(diff)} (÷ ${Math.pow(10, Math.abs(diff))})` : 'Mismo escalón';
+      for (let i = 0; i < 7; i++) {
+        const el = document.getElementById(`step-${i}`);
+        el.classList.remove('ring-4', 'ring-teal-500', 'ring-amber-400', 'bg-teal-100', 'bg-amber-100');
+        if (i === f) el.classList.add('ring-4', 'ring-teal-500', 'bg-teal-100');
+        else if (i === t) el.classList.add('ring-4', 'ring-amber-400', 'bg-amber-100');
+      }
+    }
+    ['ladder-input-val', 'ladder-select-from', 'ladder-select-to'].forEach(id => document.getElementById(id).addEventListener('input', calculateLadder));
+    window.setLadderStep = (i) => { document.getElementById('ladder-select-to').value = i; playSlideSound(480); calculateLadder(); };
+    window.setLadderPreset = (v, f, t) => {
+      document.getElementById('ladder-input-val').value = v;
+      document.getElementById('ladder-select-from').value = f;
+      document.getElementById('ladder-select-to').value = t;
+      playChimeSound(); calculateLadder();
+    };
+
+    // RETO MEDIDOR
+    const CHALLENGES = [
+      { prompt: 'Una mesa mide 1 metro y 20 cm. ¿Cuántos cm son?', hint: '1 m = 100 cm. Sumá 100 + 20.', answer: '120 cm', options: ['120 cm', '102 cm', '200 cm', '12 cm'] },
+      { prompt: '¿Cuántos milímetros (mm) hay en 15 cm?', hint: '15 × 10 = ?', answer: '150 mm', options: ['150 mm', '15 mm', '1.500 mm', '50 mm'] },
+      { prompt: '2,5 km en metros son...', hint: '1 km = 1.000 m.', answer: '2.500 m', options: ['2.500 m', '250 m', '25.000 m', '2.050 m'] },
+      { prompt: '¿Qué unidad usamos para medir rutas entre ciudades?', hint: 'La más grande.', answer: 'Kilómetros (km)', options: ['Kilómetros (km)', 'Milímetros', 'Centímetros', 'Gramos'] }
+    ];
+    let quizScore = 0, quizStreak = 0, quizIdx = 0;
+
+    function loadQuiz() {
+      const c = CHALLENGES[quizIdx % CHALLENGES.length];
+      document.getElementById('quiz-num').textContent = (quizIdx % CHALLENGES.length) + 1;
+      document.getElementById('quiz-prompt').textContent = c.prompt;
+      document.getElementById('quiz-hint').textContent = `Pista: ${c.hint}`;
+      const box = document.getElementById('quiz-options-container'); box.innerHTML = '';
+      [...c.options].sort(() => Math.random() - 0.5).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-bouncy py-2.5 px-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-500 text-emerald-950 font-bold text-xs sm:text-sm';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (opt === c.answer) {
+            quizScore += 15; quizStreak++;
+            document.getElementById('quiz-score').textContent = quizScore;
+            document.getElementById('quiz-streak').textContent = `⭐${quizStreak}`;
+            playChimeSound(); triggerConfetti(); showToast('¡Exacto! +15 pts', '🎉', true);
+            setTimeout(() => { quizIdx++; loadQuiz(); }, 1100);
+          } else {
+            quizStreak = 0; document.getElementById('quiz-streak').textContent = '⭐0';
+            playSlideSound(180); showToast('Probá otra vez.', '💡', false);
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+    document.getElementById('btn-skip-quiz').onclick = () => { quizIdx++; loadQuiz(); };
+
+    // PESTAÑAS
+    const tabs = [
+      { btn: document.getElementById('tab-ruler'), view: document.getElementById('view-ruler'), act: 'bg-emerald-600 text-white shadow' },
+      { btn: document.getElementById('tab-ladder'), view: document.getElementById('view-ladder'), act: 'bg-teal-600 text-white shadow' },
+      { btn: document.getElementById('tab-quiz'), view: document.getElementById('view-quiz'), act: 'bg-amber-500 text-white shadow' }
+    ];
+    tabs.forEach((t, i) => {
+      t.btn.onclick = () => {
+        tabs.forEach((o, j) => {
+          o.view.classList.toggle('hidden', j !== i);
+          o.btn.className = j === i
+            ? `py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all flex items-center justify-center gap-1 ${o.act}`
+            : 'py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-emerald-100 flex items-center justify-center gap-1';
+        });
+        if (i === 0) setTimeout(resizeRulerCanvas, 25);
+        if (i === 1) calculateLadder();
+      };
+    });
+
+    document.getElementById('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔');
+    };
+
+    const confCanvas = document.getElementById('confetti-canvas'), confCtx = confCanvas.getContext('2d');
+    let particles = [];
+    const resizeConf = () => { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; };
+    window.addEventListener('resize', resizeConf); resizeConf();
+
+    function triggerConfetti() {
+      const colors = ['#059669', '#0d9488', '#0284c7', '#f59e0b', '#f43f5e'];
+      for (let i = 0; i < 48; i++) {
+        particles.push({
+          x: confCanvas.width / 2, y: confCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 4, color: colors[i % colors.length],
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, opacity: 1
+        });
+      }
+    }
+
+    function animateConf() {
+      if (particles.length > 0) {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { particles.splice(i, 1); continue; }
+          confCtx.save(); confCtx.globalAlpha = p.opacity; confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180); confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); confCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateConf);
+    }
+    animateConf();
+
+    window.onload = () => {
+      resizeRulerCanvas();
+      selectObject('pencil');
+      calculateLadder();
+      loadQuiz();
+    };
+  </script>
+</body>
+</html>

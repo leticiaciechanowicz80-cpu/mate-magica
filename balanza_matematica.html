@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Balanza Matemática - Laboratorio del Equilibrio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Fredoka', cursive, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .btn-bouncy {
+      transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-bouncy:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    @keyframes shine {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.4)); }
+      50% { filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.95)); }
+    }
+    .glow-gold {
+      animation: shine 2s infinite ease-in-out;
+    }
+
+    @keyframes dropIn {
+      0% { transform: translateY(-18px) scale(0.75); opacity: 0; }
+      70% { transform: translateY(2px) scale(1.05); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .weight-chip {
+      animation: dropIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 via-sky-50 to-emerald-50 h-[100dvh] text-slate-800 flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+
+  <!-- ENCABEZADO COMPACTO -->
+  <header class="w-full max-w-4xl mx-auto flex items-center justify-between bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-sm border-2 border-emerald-200 shrink-0">
+    <div class="flex items-center space-x-2.5 min-w-0">
+      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-lg sm:text-xl shadow-inner shrink-0">
+        ⚖️
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-lg font-black text-emerald-950 leading-tight truncate">Balanza Matemática</h1>
+        <p class="hidden sm:block text-[11px] text-emerald-700 font-semibold truncate">¡El secreto del signo igual (=) y el álgebra temprana!</p>
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-1.5 shrink-0">
+      <button id="btn-sound" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 font-bold text-sm flex items-center justify-center transition-all active:scale-95" title="Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center px-2.5 py-1 bg-amber-100 border border-amber-300 text-amber-900 rounded-xl text-[11px] font-bold">
+        ⭐ 1° a 6°
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL (ocupa exactamente el alto restante sin scroll) -->
+  <main class="w-full max-w-4xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/85 backdrop-blur-sm rounded-2xl border-2 border-slate-200 shadow-sm shrink-0">
+      <button id="tab-free" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-black transition-all bg-emerald-600 text-white shadow flex items-center justify-center gap-1">
+        <span>⚖️</span> <span class="truncate">Libre</span>
+      </button>
+      <button id="tab-mystery" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-black transition-all text-slate-600 hover:bg-emerald-100 flex items-center justify-center gap-1">
+        <span>🎁</span> <span class="truncate">Caja X</span>
+      </button>
+      <button id="tab-challenge" class="py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-black transition-all text-slate-600 hover:bg-emerald-100 flex items-center justify-center gap-1">
+        <span>🏆</span> <span class="truncate">Desafío</span>
+      </button>
+    </nav>
+
+    <!-- TARJETA CENTRAL FLEXIBLE -->
+    <section class="bg-white/95 rounded-3xl p-2 sm:p-3.5 shadow-xl border-4 border-emerald-200 flex-1 min-h-0 flex flex-col gap-2">
+
+      <!-- 1. Ecuación en vivo -->
+      <div id="equation-card" class="w-full bg-gradient-to-r from-sky-50 via-white to-amber-50 rounded-2xl px-2.5 py-1.5 border-2 border-slate-200 flex items-center justify-between gap-2 shadow-sm shrink-0 transition-all duration-300">
+        <div class="flex-1 text-center min-w-0">
+          <span class="text-[9px] uppercase font-black text-sky-700 tracking-wider block leading-none mb-0.5">Izquierda</span>
+          <div class="flex items-center justify-center gap-1 flex-wrap">
+            <span id="eq-left-expr" class="hidden sm:inline text-xs font-bold text-slate-500">0</span>
+            <span id="eq-left-total" class="text-sm sm:text-xl font-black text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-xl border border-sky-300 leading-tight">= 0 kg</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center justify-center shrink-0">
+          <div id="relation-badge" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-100 border-2 border-slate-300 flex items-center justify-center text-xl sm:text-2xl font-black text-slate-700 shadow-sm transition-all">
+            =
+          </div>
+          <span id="relation-text" class="text-[9px] font-black text-slate-500 mt-0.5 uppercase leading-none">Equilibrio</span>
+        </div>
+
+        <div class="flex-1 text-center min-w-0">
+          <span class="text-[9px] uppercase font-black text-amber-700 tracking-wider block leading-none mb-0.5">Derecha</span>
+          <div class="flex items-center justify-center gap-1 flex-wrap">
+            <span id="eq-right-expr" class="hidden sm:inline text-xs font-bold text-slate-500">0</span>
+            <span id="eq-right-total" class="text-sm sm:text-xl font-black text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-xl border border-amber-300 leading-tight">= 0 kg</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Canvas de la Balanza (se adapta automáticamente al espacio libre) -->
+      <div class="relative w-full flex-1 min-h-[140px] bg-gradient-to-b from-sky-100/70 to-emerald-100/50 rounded-2xl border-2 border-slate-200 overflow-hidden flex items-center justify-center shadow-inner">
+        <canvas id="scale-canvas" class="w-full h-full block"></canvas>
+        <div class="absolute top-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur border border-slate-300 text-[10px] font-bold text-slate-600 shadow-sm flex items-center gap-1 whitespace-nowrap">
+          <span id="tilt-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="tilt-status">Perfectamente equilibrada</span>
+        </div>
+      </div>
+
+      <!-- 3. Controles de ambos platillos lado a lado -->
+      <div class="grid grid-cols-2 gap-2 shrink-0">
+
+        <!-- Platillo Izquierdo -->
+        <div class="p-2 bg-sky-50 rounded-2xl border-2 border-sky-200 flex flex-col gap-1.5 min-w-0">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] sm:text-xs font-black uppercase text-sky-900 truncate">🔵 Izquierda</span>
+            <button id="btn-clear-left" class="text-[10px] font-bold text-rose-600 hover:text-rose-700 underline shrink-0">Vaciar</button>
+          </div>
+          <div id="list-left" class="h-[38px] sm:h-[44px] bg-white rounded-xl px-1.5 py-1 border border-sky-300 flex gap-1 items-center overflow-x-auto no-scrollbar">
+            <span class="text-[10px] text-slate-400 font-semibold italic">Vacío</span>
+          </div>
+          <div id="tray-add-left" class="grid grid-cols-4 gap-1">
+            <button onclick="addWeight('left', 1)" class="btn-bouncy py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-[10px] sm:text-xs font-black">1</button>
+            <button onclick="addWeight('left', 2)" class="btn-bouncy py-1.5 bg-sky-500 hover:bg-sky-600 text-white rounded-lg text-[10px] sm:text-xs font-black">2</button>
+            <button onclick="addWeight('left', 5)" class="btn-bouncy py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-[10px] sm:text-xs font-black">5</button>
+            <button onclick="addWeight('left', 10)" class="btn-bouncy py-1.5 bg-purple-500 hover:bg-purple-600 text-white rounded-lg text-[10px] sm:text-xs font-black">10</button>
+          </div>
+        </div>
+
+        <!-- Platillo Derecho -->
+        <div class="p-2 bg-amber-50 rounded-2xl border-2 border-amber-200 flex flex-col gap-1.5 min-w-0">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] sm:text-xs font-black uppercase text-amber-900 truncate">🟠 Derecha</span>
+            <button id="btn-clear-right" class="text-[10px] font-bold text-rose-600 hover:text-rose-700 underline shrink-0">Vaciar</button>
+          </div>
+          <div id="list-right" class="h-[38px] sm:h-[44px] bg-white rounded-xl px-1.5 py-1 border border-amber-300 flex gap-1 items-center overflow-x-auto no-scrollbar">
+            <span class="text-[10px] text-slate-400 font-semibold italic">Vacío</span>
+          </div>
+          <div id="tray-add-right" class="grid grid-cols-4 gap-1">
+            <button onclick="addWeight('right', 1)" class="btn-bouncy py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-[10px] sm:text-xs font-black">1</button>
+            <button onclick="addWeight('right', 2)" class="btn-bouncy py-1.5 bg-sky-500 hover:bg-sky-600 text-white rounded-lg text-[10px] sm:text-xs font-black">2</button>
+            <button onclick="addWeight('right', 5)" class="btn-bouncy py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-[10px] sm:text-xs font-black">5</button>
+            <button onclick="addWeight('right', 10)" class="btn-bouncy py-1.5 bg-purple-500 hover:bg-purple-600 text-white rounded-lg text-[10px] sm:text-xs font-black">10</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 4. Panel Auxiliar: Caja Misteriosa -->
+      <div id="panel-mystery" class="hidden bg-purple-50 p-2.5 rounded-2xl border-2 border-purple-300 shrink-0 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xl shrink-0">🎁</span>
+            <p class="text-[11px] sm:text-xs font-black text-purple-900 leading-tight truncate">¿Cuánto vale la Caja Misteriosa (X)?</p>
+          </div>
+          <button id="btn-new-mystery" class="btn-bouncy px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white text-[10px] sm:text-xs font-bold rounded-xl shrink-0">
+            Nueva 🎲
+          </button>
+        </div>
+        <div id="mystery-options" class="grid grid-cols-4 gap-1.5"></div>
+      </div>
+
+      <!-- 5. Panel Auxiliar: Misión Desafío -->
+      <div id="panel-challenge" class="hidden bg-amber-50 p-2.5 rounded-2xl border-2 border-amber-300 shrink-0 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <p id="challenge-prompt" class="text-[11px] sm:text-xs font-bold text-amber-900 leading-tight flex-1">Equilibra el peso objetivo en el platillo derecho.</p>
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center shrink-0">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Pts</span>
+            <span id="challenge-score" class="text-sm font-black text-amber-600 leading-none">0</span>
+          </div>
+        </div>
+        <button id="btn-check-challenge" class="btn-bouncy w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5">
+          <span>✨</span> Comprobar Equilibrio
+        </button>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-4 py-2 rounded-2xl bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border border-slate-700 whitespace-nowrap">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playClackSound(weight) {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+        const baseFreq = Math.max(120, 480 - weight * 28);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(80, now + 0.14);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } catch (e) {}
+    }
+
+    function playChimeSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const t = audioCtx.currentTime + idx * 0.05;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.45);
+        });
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', isSuccess = true) {
+      const toast = document.getElementById('toast-msg');
+      const toastBox = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+
+      toastBox.className = isSuccess
+        ? 'px-4 py-2 rounded-2xl bg-emerald-900 text-emerald-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-emerald-400 whitespace-nowrap'
+        : 'px-4 py-2 rounded-2xl bg-rose-900 text-rose-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-rose-400 whitespace-nowrap';
+
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+      }, 2200);
+    }
+
+    const WEIGHT_COLORS = {
+      1: { bg: '#10b981', border: '#047857' },
+      2: { bg: '#0ea5e9', border: '#0369a1' },
+      5: { bg: '#f59e0b', border: '#b45309' },
+      10: { bg: '#8b5cf6', border: '#6d28d9' },
+      mystery: { bg: '#ec4899', border: '#be185d' }
+    };
+
+    let currentMode = 'free';
+    let leftWeights = [5];
+    let rightWeights = [2, 2, 1];
+    let mysteryWeightValue = 4;
+    let targetChallengeWeight = 12;
+    let challengeScore = 0;
+
+    let currentAngle = 0;
+    let targetAngle = 0;
+    let angleVelocity = 0;
+
+    const canvas = document.getElementById('scale-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawScale() {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      if (w > 0 && h > 0) {
+        ctx.clearRect(0, 0, w, h);
+
+        const pivotX = w / 2;
+        const pivotY = h * 0.34;
+        const beamHalfLength = Math.min(w * 0.35, 165);
+
+        const diff = targetAngle - currentAngle;
+        angleVelocity += diff * 0.08;
+        angleVelocity *= 0.82;
+        currentAngle += angleVelocity;
+
+        // Base y columna
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.moveTo(pivotX - 30, h - 12);
+        ctx.lineTo(pivotX + 30, h - 12);
+        ctx.lineTo(pivotX + 7, pivotY);
+        ctx.lineTo(pivotX - 7, pivotY);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.roundRect(pivotX - 48, h - 16, 96, 10, 5);
+        ctx.fill();
+
+        // Pivote central
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(pivotX, pivotY, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#b45309';
+        ctx.stroke();
+
+        // Barra oscilante
+        ctx.save();
+        ctx.translate(pivotX, pivotY);
+        ctx.rotate(currentAngle);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(-beamHalfLength, -5, beamHalfLength * 2, 10, 5);
+        ctx.fill();
+
+        const leftTipX = -beamHalfLength + 8;
+        const rightTipX = beamHalfLength - 8;
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(leftTipX, 0, 5, 0, Math.PI * 2);
+        ctx.arc(rightTipX, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Posición de los platillos
+        const cosA = Math.cos(currentAngle);
+        const sinA = Math.sin(currentAngle);
+        const ropeLength = Math.min(h * 0.36, 78);
+
+        drawPan(pivotX + leftTipX * cosA, pivotY + leftTipX * sinA, ropeLength, leftWeights);
+        drawPan(pivotX + rightTipX * cosA, pivotY + rightTipX * sinA, ropeLength, rightWeights);
+      }
+      requestAnimationFrame(drawScale);
+    }
+
+    function drawPan(hangX, hangY, ropeLength, weights) {
+      const panY = hangY + ropeLength;
+      const panRadius = 40;
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(hangX, hangY);
+      ctx.lineTo(hangX - panRadius + 6, panY);
+      ctx.moveTo(hangX, hangY);
+      ctx.lineTo(hangX + panRadius - 6, panY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(hangX, panY, panRadius, 0.1 * Math.PI, 0.9 * Math.PI, false);
+      ctx.stroke();
+      ctx.fill();
+
+      const startDrawY = panY - 6;
+      weights.forEach((w, index) => {
+        const isMystery = w === 'mystery';
+        const color = isMystery ? WEIGHT_COLORS.mystery : (WEIGHT_COLORS[w] || WEIGHT_COLORS[1]);
+        const blockW = isMystery ? 26 : Math.min(16 + w * 1.8, 32);
+        const blockH = isMystery ? 22 : Math.min(15 + w * 0.9, 22);
+        const xPos = hangX - blockW / 2 + ((index % 3) - 1) * 11;
+        const yPos = startDrawY - Math.floor(index / 2) * (blockH * 0.85);
+
+        ctx.fillStyle = color.bg;
+        ctx.strokeStyle = color.border;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(xPos, yPos - blockH, blockW, blockH, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isMystery ? '?' : w, xPos + blockW / 2, yPos - blockH / 2);
+      });
+    }
+
+    function calculateTotal(weights) {
+      return weights.reduce((acc, curr) => acc + (curr === 'mystery' ? mysteryWeightValue : curr), 0);
+    }
+
+    function updateBalanceMath() {
+      const leftTotal = calculateTotal(leftWeights);
+      const rightTotal = calculateTotal(rightWeights);
+
+      const maxDiff = 15;
+      const clampedDiff = Math.max(-maxDiff, Math.min(maxDiff, rightTotal - leftTotal));
+      targetAngle = (clampedDiff / maxDiff) * 0.34;
+
+      document.getElementById('eq-left-expr').textContent = leftWeights.map(w => w === 'mystery' ? '🎁' : w).join(' + ') || '0';
+      document.getElementById('eq-left-total').textContent = `= ${leftTotal} kg`;
+      document.getElementById('eq-right-expr').textContent = rightWeights.map(w => w === 'mystery' ? '🎁' : w).join(' + ') || '0';
+      document.getElementById('eq-right-total').textContent = `= ${rightTotal} kg`;
+
+      const badge = document.getElementById('relation-badge');
+      const relText = document.getElementById('relation-text');
+      const dot = document.getElementById('tilt-dot');
+      const status = document.getElementById('tilt-status');
+      const card = document.getElementById('equation-card');
+
+      if (leftTotal === rightTotal && (leftTotal > 0 || currentMode === 'free')) {
+        badge.textContent = '=';
+        badge.className = 'w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-500 border-2 border-emerald-600 text-white flex items-center justify-center text-xl sm:text-2xl font-black shadow-lg glow-gold';
+        relText.textContent = '¡Igual!';
+        relText.className = 'text-[9px] font-black text-emerald-600 mt-0.5 uppercase leading-none';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-ping';
+        status.textContent = '¡Ambos lados son iguales!';
+        card.className = 'w-full bg-emerald-50/90 rounded-2xl px-2.5 py-1.5 border-2 border-emerald-400 flex items-center justify-between gap-2 shadow-sm shrink-0';
+      } else if (leftTotal > rightTotal) {
+        badge.textContent = '>';
+        badge.className = 'w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-sky-500 border-2 border-sky-600 text-white flex items-center justify-center text-xl sm:text-2xl font-black shadow-sm';
+        relText.textContent = 'Izq. más';
+        relText.className = 'text-[9px] font-bold text-sky-700 mt-0.5 uppercase leading-none';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-500';
+        status.textContent = 'Inclinada a la izquierda';
+        card.className = 'w-full bg-gradient-to-r from-sky-50 via-white to-amber-50 rounded-2xl px-2.5 py-1.5 border-2 border-slate-200 flex items-center justify-between gap-2 shadow-sm shrink-0';
+      } else {
+        badge.textContent = '<';
+        badge.className = 'w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-amber-500 border-2 border-amber-600 text-white flex items-center justify-center text-xl sm:text-2xl font-black shadow-sm';
+        relText.textContent = 'Der. más';
+        relText.className = 'text-[9px] font-bold text-amber-700 mt-0.5 uppercase leading-none';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        status.textContent = 'Inclinada a la derecha';
+        card.className = 'w-full bg-gradient-to-r from-sky-50 via-white to-amber-50 rounded-2xl px-2.5 py-1.5 border-2 border-slate-200 flex items-center justify-between gap-2 shadow-sm shrink-0';
+      }
+
+      renderWeightLists();
+    }
+
+    function renderWeightLists() {
+      ['left', 'right'].forEach(side => {
+        const listEl = document.getElementById(`list-${side}`);
+        const arr = side === 'left' ? leftWeights : rightWeights;
+        listEl.innerHTML = '';
+        if (!arr.length) {
+          listEl.innerHTML = '<span class="text-[10px] text-slate-400 font-semibold italic">Vacío</span>';
+        } else {
+          arr.forEach((w, idx) => listEl.appendChild(createChip(side, w, idx)));
+        }
+      });
+    }
+
+    function createChip(side, weight, index) {
+      const isMystery = weight === 'mystery';
+      const chip = document.createElement('button');
+      chip.className = 'weight-chip px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-black flex items-center gap-0.5 shadow-sm text-white shrink-0 active:scale-95';
+      const color = isMystery ? WEIGHT_COLORS.mystery : (WEIGHT_COLORS[weight] || WEIGHT_COLORS[1]);
+      chip.style.backgroundColor = color.bg;
+      chip.style.borderColor = color.border;
+      chip.style.borderWidth = '1.5px';
+      chip.innerHTML = `${isMystery ? '🎁?' : weight} <span class="opacity-75 text-[9px]">✕</span>`;
+      chip.onclick = () => removeWeight(side, index);
+      return chip;
+    }
+
+    window.addWeight = function(side, weight) {
+      if (side === 'left') leftWeights.push(weight);
+      else rightWeights.push(weight);
+      playClackSound(weight);
+      updateBalanceMath();
+      if (calculateTotal(leftWeights) === calculateTotal(rightWeights)) playChimeSound();
+    };
+
+    function removeWeight(side, index) {
+      const arr = side === 'left' ? leftWeights : rightWeights;
+      const removed = arr.splice(index, 1)[0];
+      playClackSound(typeof removed === 'number' ? removed : 4);
+      updateBalanceMath();
+    }
+
+    document.getElementById('btn-clear-left').onclick = () => { leftWeights = []; updateBalanceMath(); showToast('Izquierda vaciada', '🧹'); };
+    document.getElementById('btn-clear-right').onclick = () => { rightWeights = []; updateBalanceMath(); showToast('Derecha vaciada', '🧹'); };
+
+    function setupMysteryMode() {
+      mysteryWeightValue = Math.floor(Math.random() * 7) + 2;
+      const companion = Math.floor(Math.random() * 4) + 1;
+      leftWeights = ['mystery', companion];
+
+      let remaining = mysteryWeightValue + companion;
+      rightWeights = [];
+      [10, 5, 2, 1].forEach(d => {
+        while (remaining >= d) { rightWeights.push(d); remaining -= d; }
+      });
+
+      const container = document.getElementById('mystery-options');
+      container.innerHTML = '';
+      const candidates = new Set([mysteryWeightValue]);
+      while (candidates.size < 4) candidates.add(Math.floor(Math.random() * 9) + 1);
+
+      Array.from(candidates).sort((a, b) => a - b).forEach(val => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-bouncy py-1.5 bg-white border-2 border-purple-300 hover:border-purple-500 text-purple-900 font-black text-xs sm:text-sm rounded-xl';
+        btn.textContent = `${val} kg`;
+        btn.onclick = () => {
+          if (val === mysteryWeightValue) {
+            playChimeSound();
+            triggerConfetti();
+            showToast(`¡Correcto! La caja vale ${mysteryWeightValue} kg`, '🎉', true);
+            setTimeout(setupMysteryMode, 1400);
+          } else {
+            showToast(`No es ${val} kg. ¡Volvé a probar!`, '💡', false);
+          }
+        };
+        container.appendChild(btn);
+      });
+
+      updateBalanceMath();
+    }
+    document.getElementById('btn-new-mystery').onclick = setupMysteryMode;
+
+    function setupChallengeMode() {
+      targetChallengeWeight = Math.floor(Math.random() * 13) + 6;
+      leftWeights = [];
+      rightWeights = [];
+      let rem = targetChallengeWeight;
+      [10, 5, 2, 1].forEach(d => {
+        while (rem >= d) { leftWeights.push(d); rem -= d; }
+      });
+      document.getElementById('challenge-prompt').textContent = `Equilibra ${targetChallengeWeight} kg en la derecha.`;
+      updateBalanceMath();
+    }
+
+    document.getElementById('btn-check-challenge').onclick = () => {
+      const rightTotal = calculateTotal(rightWeights);
+      if (rightTotal === targetChallengeWeight) {
+        challengeScore += 15;
+        document.getElementById('challenge-score').textContent = challengeScore;
+        playChimeSound();
+        triggerConfetti();
+        showToast(`¡Misión cumplida! +15 pts`, '⭐', true);
+        setTimeout(setupChallengeMode, 1400);
+      } else {
+        showToast(rightTotal < targetChallengeWeight ? `Te falta peso (${rightTotal}/${targetChallengeWeight} kg)` : `Te pasaste (${rightTotal}/${targetChallengeWeight} kg)`, '⚖️', false);
+      }
+    };
+
+    const tabFree = document.getElementById('tab-free');
+    const tabMystery = document.getElementById('tab-mystery');
+    const tabChallenge = document.getElementById('tab-challenge');
+    const panelMystery = document.getElementById('panel-mystery');
+    const panelChallenge = document.getElementById('panel-challenge');
+    const trayAddLeft = document.getElementById('tray-add-left');
+
+    function switchMode(mode) {
+      currentMode = mode;
+      [tabFree, tabMystery, tabChallenge].forEach(b => {
+        b.className = 'py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-black transition-all text-slate-600 hover:bg-emerald-100 flex items-center justify-center gap-1';
+      });
+      panelMystery.classList.add('hidden');
+      panelChallenge.classList.add('hidden');
+      trayAddLeft.classList.remove('opacity-40', 'pointer-events-none');
+
+      if (mode === 'free') {
+        tabFree.className = 'py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-black transition-all bg-emerald-600 text-white shadow flex items-center justify-center gap-1';
+        leftWeights = [5]; rightWeights = [2, 2, 1];
+        updateBalanceMath();
+      } else if (mode === 'mystery') {
+        tabMystery.className = 'py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-black transition-all bg-purple-600 text-white shadow flex items-center justify-center gap-1';
+        panelMystery.classList.remove('hidden');
+        trayAddLeft.classList.add('opacity-40', 'pointer-events-none');
+        setupMysteryMode();
+      } else {
+        tabChallenge.className = 'py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-black transition-all bg-amber-600 text-white shadow flex items-center justify-center gap-1';
+        panelChallenge.classList.remove('hidden');
+        trayAddLeft.classList.add('opacity-40', 'pointer-events-none');
+        setupChallengeMode();
+      }
+      setTimeout(resizeCanvas, 20);
+    }
+
+    tabFree.addEventListener('click', () => switchMode('free'));
+    tabMystery.addEventListener('click', () => switchMode('mystery'));
+    tabChallenge.addEventListener('click', () => switchMode('challenge'));
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔');
+    });
+
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function triggerConfetti() {
+      const colors = ['#10b981', '#0ea5e9', '#f59e0b', '#ec4899', '#8b5cf6'];
+      for (let i = 0; i < 50; i++) {
+        confettiParticles.push({
+          x: confettiCanvas.width / 2,
+          y: confettiCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.8) * 15,
+          size: Math.random() * 7 + 4,
+          color: colors[i % colors.length],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10,
+          opacity: 1
+        });
+      }
+    }
+
+    function animateConfetti() {
+      if (confettiParticles.length > 0) {
+        confCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        for (let i = confettiParticles.length - 1; i >= 0; i--) {
+          const p = confettiParticles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rotation += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { confettiParticles.splice(i, 1); continue; }
+          confCtx.save();
+          confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rotation * Math.PI) / 180);
+          confCtx.globalAlpha = p.opacity;
+          confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          confCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+    animateConfetti();
+
+    window.onload = function () {
+      resizeCanvas();
+      updateBalanceMath();
+      drawScale();
+    };
+  </script>
+</body>
+</html>

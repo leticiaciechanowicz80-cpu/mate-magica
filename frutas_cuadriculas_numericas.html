@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Frutas y Cuadrículas Numéricas SVG</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 8px;
+  font-family: "Fredoka", Arial, sans-serif;
+  background: radial-gradient(circle at top, #fef2f2, #fef9c3 55%, #dcfce7);
+  color: #1e293b;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.card {
+  width: 100%;
+  max-width: 450px;
+  background: #ffffff;
+  border: 4px solid #f43f5e;
+  border-radius: 28px;
+  padding: 10px 12px 12px;
+  box-shadow: 0 12px 30px rgba(225, 29, 72, 0.16);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s ease;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(18px, 4.5vw, 22px);
+  color: #e11d48;
+  line-height: 1.15;
+}
+
+.sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.badge {
+  background: #ffe4e6;
+  color: #be123c;
+  border: 2px solid #fda4af;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.icon-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: linear-gradient(180deg, #fb923c, #ea580c);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #9a3412;
+}
+
+.icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #9a3412;
+}
+
+/* Selector de las 3 láminas de frutas */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 5px;
+  border-radius: 16px;
+  margin-bottom: 8px;
+}
+
+.tab-btn {
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #475569;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  transition: transform 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.tab-btn span {
+  font-size: 17px;
+}
+
+.tab-btn.active {
+  border-color: #f43f5e;
+  background: #fff1f2;
+  color: #be123c;
+  transform: scale(1.03);
+}
+
+.svg-wrap {
+  width: 100%;
+  aspect-ratio: 420 / 540;
+  max-height: 74vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+svg#grid-svg {
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+  overflow: visible;
+}
+
+.cell-box {
+  cursor: pointer;
+  transition: fill 0.15s ease;
+}
+
+@keyframes cardSolved {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.fruit-done {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cardSolved 0.4s ease-out;
+}
+
+@keyframes shakeOver {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.grid-shake {
+  animation: shakeOver 0.25s ease-in-out;
+}
+
+.win-banner {
+  display: none;
+  position: absolute;
+  inset-inline: 12px;
+  bottom: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #22c55e;
+  border-radius: 20px;
+  padding: 11px 14px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 20;
+}
+
+.win-banner.show {
+  display: flex;
+}
+
+.win-banner h2 {
+  margin: 0;
+  font-size: 16px;
+  color: #15803d;
+}
+
+.win-banner p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #475569;
+}
+
+.next-btn {
+  border: 0;
+  border-radius: 14px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+  color: white;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #14532d;
+  flex-shrink: 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="main-card">
+  <div class="header-row">
+    <div>
+      <h1 id="lvl-title">🍇 Frambuesas (1 al 9)</h1>
+      <p class="sub" id="lvl-sub">Tocá los cuadraditos debajo de cada fruta según su número</p>
+    </div>
+    <div class="actions">
+      <span class="badge" id="progress-badge">1 / 9</span>
+      <button class="icon-btn" onclick="resetLevel()" title="Reiniciar lámina">🔄</button>
+    </div>
+  </div>
+
+  <!-- Selector de las 3 láminas -->
+  <div class="tabs">
+    <button class="tab-btn active" data-lvl="raspberries" onclick="loadLevel('raspberries')">
+      <span>🍇</span>Frambuesas
+    </button>
+    <button class="tab-btn" data-lvl="apples" onclick="loadLevel('apples')">
+      <span>🍎</span>Manzanas
+    </button>
+    <button class="tab-btn" data-lvl="pears" onclick="loadLevel('pears')">
+      <span>🍐</span>Peras
+    </button>
+  </div>
+
+  <!-- Lienzo SVG -->
+  <div class="svg-wrap">
+    <svg id="grid-svg" viewBox="0 0 420 540" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="fruitShadow" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.18"/>
+        </filter>
+        <radialGradient id="appleGrad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fca5a5"/>
+          <stop offset="40%" stop-color="#ef4444"/>
+          <stop offset="100%" stop-color="#991b1b"/>
+        </radialGradient>
+        <radialGradient id="pearGrad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="55%" stop-color="#a3e635"/>
+          <stop offset="100%" stop-color="#f97316"/>
+        </radialGradient>
+        <radialGradient id="berryGrad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fda4af"/>
+          <stop offset="50%" stop-color="#f43f5e"/>
+          <stop offset="100%" stop-color="#9f1239"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Escenario y las 9 frutas con sus cuadrículas 2x5 -->
+      <g id="board-layer"></g>
+    </svg>
+  </div>
+
+  <!-- Banner de Victoria -->
+  <div class="win-banner" id="win-banner">
+    <div>
+      <h2>🎉 ¡Todas las frutas completas!</h2>
+      <p>¡Contaste cada cuadradito súper bien!</p>
+    </div>
+    <button class="next-btn" onclick="nextLevel()">Siguiente ➡️</button>
+  </div>
+</div>
+
+<script>
+const boardLayer = document.getElementById("board-layer");
+
+const levelOrder = ["raspberries", "apples", "pears"];
+let currentKey = "raspberries";
+let fruitCards = [];
+let audioReady = false;
+
+async function initAudio() {
+  if (!audioReady && typeof Tone !== "undefined") {
+    await Tone.start();
+    audioReady = true;
+  }
+}
+
+function playCellTone(count) {
+  if (!audioReady) return;
+  const notes = ["C5", "D5", "E5", "F5", "G5", "A5", "B5", "C6", "D6"];
+  const synth = new Tone.Synth({
+    oscillator: { type: "sine" },
+    envelope: { attack: 0.008, decay: 0.1, sustain: 0, release: 0.08 }
+  }).toDestination();
+  synth.triggerAttackRelease(notes[(count - 1) % notes.length], "32n");
+}
+
+function playCardComplete() {
+  if (!audioReady) return;
+  const synth = new Tone.Synth({
+    oscillator: { type: "triangle" },
+    envelope: { attack: 0.01, decay: 0.14, sustain: 0, release: 0.1 }
+  }).toDestination();
+  synth.triggerAttackRelease("G5", "16n");
+  setTimeout(() => synth.triggerAttackRelease("C6", "16n"), 65);
+}
+
+function playWrongBuzz() {
+  if (!audioReady) return;
+  const synth = new Tone.Synth({
+    oscillator: { type: "triangle" },
+    envelope: { attack: 0.01, decay: 0.14, sustain: 0, release: 0.1 }
+  }).toDestination();
+  synth.triggerAttackRelease("A3", "16n");
+}
+
+function playWinFanfare() {
+  if (!audioReady) return;
+  const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+  const now = Tone.now();
+  synth.triggerAttackRelease("C5", "8n", now);
+  synth.triggerAttackRelease("E5", "8n", now + 0.1);
+  synth.triggerAttackRelease("G5", "8n", now + 0.2);
+  synth.triggerAttackRelease("C6", "4n", now + 0.3);
+}
+
+// ==================== ILUSTRACIONES SVG DE LAS 3 FRUTAS ====================
+function drawRaspberrySVG() {
+  const drupelets = [
+    [-16, -18], [0, -19], [16, -18],
+    [-22, -4], [-8, -5], [8, -5], [22, -4],
+    [-20, 10], [-7, 10], [7, 10], [20, 10],
+    [-13, 23], [0, 24], [13, 23]
+  ];
+  return `
+    <!-- Hojitas verdes superiores -->
+    <g fill="#65a30d" stroke="#365314" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M 0 -24 C -18 -40, -34 -32, -26 -18 C -16 -16, -6 -20, 0 -24 Z"/>
+      <path d="M 0 -24 C 18 -40, 34 -32, 26 -18 C 16 -16, 6 -20, 0 -24 Z"/>
+      <path d="M 0 -24 C -10 -44, 10 -44, 0 -24 Z" fill="#84cc16"/>
+      <path d="M 0 -26 L 4 -38" stroke="#4d7c0f" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <!-- Granitos de frambuesa -->
+    <g filter="url(#fruitShadow)">
+      ${drupelets.map(([dx, dy]) => `
+        <circle cx="${dx}" cy="${dy}" r="11" fill="url(#berryGrad)" stroke="#881337" stroke-width="1.6"/>
+        <circle cx="${dx - 3}" cy="${dy - 3}" r="2.5" fill="#ffffff" opacity="0.5"/>
+      `).join("")}
+    </g>
+  `;
+}
+
+function drawAppleSVG() {
+  return `
+    <g filter="url(#fruitShadow)">
+      <!-- Tallito y hoja verde -->
+      <path d="M 0 -22 L 5 -38" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M 3 -30 C 16 -42, 34 -36, 32 -22 C 20 -18, 10 -22, 3 -30 Z" fill="#65a30d" stroke="#365314" stroke-width="2"/>
+      <!-- Cuerpo de la manzana roja -->
+      <path d="M 0 -20 C -24 -32, -44 -8, -34 22 C -26 42, -8 42, 0 34 C 8 42, 26 42, 34 22 C 44 -8, 24 -32, 0 -20 Z"
+            fill="url(#appleGrad)" stroke="#7f1d1d" stroke-width="2.2"/>
+      <!-- Brillo -->
+      <ellipse cx="-18" cy="-4" rx="5" ry="12" fill="#ffffff" opacity="0.45" transform="rotate(-18 -18 -4)"/>
+    </g>
+  `;
+}
+
+function drawPearSVG() {
+  return `
+    <g filter="url(#fruitShadow)">
+      <!-- Tallito y hoja -->
+      <path d="M 0 -32 L 4 -46" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M 2 -38 C 16 -48, 34 -40, 30 -26 C 18 -22, 8 -28, 2 -38 Z" fill="#4d7c0f" stroke="#1a2e05" stroke-width="2"/>
+      <!-- Cuerpo de la pera -->
+      <path d="M 0 -32 C 16 -32, 20 -10, 30 4 C 42 22, 36 44, 0 44 C -36 44, -42 22, -30 4 C -20 -10, -16 -32, 0 -32 Z"
+            fill="url(#pearGrad)" stroke="#4d7c0f" stroke-width="2.2"/>
+      <ellipse cx="-14" cy="14" rx="4.5" ry="11" fill="#ffffff" opacity="0.45" transform="rotate(-14 -14 14)"/>
+    </g>
+  `;
+}
+
+// ==================== DATOS DE LAS 3 LÁMINAS DE TUS FOTOS ====================
+const levelsData = {
+  raspberries: {
+    title: "🍇 Frambuesas (1 al 9)",
+    border: "#f43f5e",
+    titleColor: "#e11d48",
+    badgeBg: "#ffe4e6",
+    badgeColor: "#be123c",
+    cellFill: "#ef4444",
+    nums: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    preFilledIndex: 0, // El 1 ya viene pintado como ejemplo igual a la captura
+    drawFruit: drawRaspberrySVG
+  },
+  apples: {
+    title: "🍎 Manzanas (1 al 9)",
+    border: "#dc2626",
+    titleColor: "#b91c1c",
+    badgeBg: "#fee2e2",
+    badgeColor: "#991b1b",
+    cellFill: "#ef4444",
+    nums: [2, 5, 7, 4, 8, 1, 3, 9, 6],
+    preFilledIndex: 0, // El 2 ya viene pintado como ejemplo
+    drawFruit: drawAppleSVG
+  },
+  pears: {
+    title: "🍐 Peras (1 al 9)",
+    border: "#65a30d",
+    titleColor: "#4d7c0f",
+    badgeBg: "#ecfccb",
+    badgeColor: "#3f6212",
+    cellFill: "#84cc16",
+    nums: [3, 6, 1, 8, 4, 7, 2, 9, 5],
+    preFilledIndex: 0, // El 3 ya viene pintado como ejemplo
+    drawFruit: drawPearSVG
+  }
+};
+
+// ==================== CARGAR LÁMINA ====================
+function loadLevel(key) {
+  currentKey = key;
+  const cfg = levelsData[key];
+  fruitCards = [];
+
+  document.getElementById("main-card").style.borderColor = cfg.border;
+  const titleEl = document.getElementById("lvl-title");
+  titleEl.textContent = cfg.title;
+  titleEl.style.color = cfg.titleColor;
+
+  const badge = document.getElementById("progress-badge");
+  badge.style.backgroundColor = cfg.badgeBg;
+  badge.style.color = cfg.badgeColor;
+
+  document.getElementById("win-banner").classList.remove("show");
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-lvl") === key);
+  });
+
+  boardLayer.innerHTML = "";
+
+  // Posiciones de las 9 frutas (3 filas x 3 columnas)
+  const colXs = [74, 210, 346];
+  const rowYs = [62, 238, 414];
+
+  cfg.nums.forEach((targetNum, idx) => {
+    const row = Math.floor(idx / 3);
+    const col = idx % 3;
+    const cx = colXs[col];
+    const cy = rowYs[row];
+    const isExample = idx === cfg.preFilledIndex;
+
+    const cardState = {
+      idx,
+      target: targetNum,
+      filledCount: isExample ? targetNum : 0,
+      solved: isExample,
+      groupEl: null,
+      gridGroupEl: null,
+      checkEl: null,
+      cells: []
+    };
+
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("transform", `translate(${cx}, ${cy})`);
+    cardState.groupEl = g;
+
+    // 1. Fruta SVG + Número blanco grande con contorno negro
+    g.innerHTML = `
+      <g class="fruit-art">
+        ${cfg.drawFruit()}
+        <text x="0" y="14" text-anchor="middle" fill="#ffffff" stroke="#09090b" stroke-width="5.5" paint-order="stroke" font-size="34" font-weight="700">${targetNum}</text>
+      </g>
+    `;
+
+    // Tilde verde cuando la fruta está completa
+    const check = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    check.setAttribute("transform", "translate(32, -26)");
+    check.setAttribute("opacity", isExample ? "1" : "0");
+    check.innerHTML = `
+      <circle cx="0" cy="0" r="12" fill="#22c55e" stroke="#ffffff" stroke-width="2"/>
+      <path d="M -5 0 L -1 4 L 6 -4" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    `;
+    cardState.checkEl = check;
+    g.appendChild(check);
+
+    // 2. Cuadrícula de 10 casilleros (2 filas x 5 columnas, cada celda de 22x19)
+    const gridG = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    gridG.setAttribute("transform", "translate(-55, 52)");
+    cardState.gridGroupEl = gridG;
+
+    const cellW = 22;
+    const cellH = 19;
+
+    for (let cellIdx = 0; cellIdx < 10; cellIdx++) {
+      const r = Math.floor(cellIdx / 5);
+      const c = cellIdx % 5;
+      const rx = c * cellW;
+      const ry = r * cellH;
+
+      const preActive = isExample && cellIdx < targetNum;
+
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", rx);
+      rect.setAttribute("y", ry);
+      rect.setAttribute("width", cellW);
+      rect.setAttribute("height", cellH);
+      rect.setAttribute("fill", preActive ? cfg.cellFill : "#ffffff");
+      rect.setAttribute("stroke", "#1e293b");
+      rect.setAttribute("stroke-width", "1.8");
+      rect.setAttribute("class", "cell-box");
+      rect.setAttribute("data-active", preActive ? "true" : "false");
+
+      rect.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        toggleGridCell(cardState, rect, cfg.cellFill);
+      });
+
+      cardState.cells.push(rect);
+      gridG.appendChild(rect);
+    }
+
+    g.appendChild(gridG);
+    boardLayer.appendChild(g);
+    fruitCards.push(cardState);
+  });
+
+  updateBadge();
+}
+
+function toggleGridCell(card, rectEl, fillColor) {
+  initAudio();
+  const isActive = rectEl.getAttribute("data-active") === "true";
+
+  if (isActive) {
+    // Despintar cuadradito
+    rectEl.setAttribute("data-active", "false");
+    rectEl.setAttribute("fill", "#ffffff");
+    card.filledCount--;
+    playCellTone(Math.max(1, card.filledCount));
+  } else {
+    // Pintar cuadradito
+    if (card.filledCount >= card.target) {
+      // Ya tiene la cantidad exacta, avisar suavemente si intenta pintar de más
+      playWrongBuzz();
+      card.gridGroupEl.classList.remove("grid-shake");
+      void card.gridGroupEl.offsetWidth;
+      card.gridGroupEl.classList.add("grid-shake");
+      document.getElementById("lvl-sub").textContent = `¡Cuidado! Esta fruta pide solo ${card.target}`;
+      return;
+    }
+
+    rectEl.setAttribute("data-active", "true");
+    rectEl.setAttribute("fill", fillColor);
+    card.filledCount++;
+    playCellTone(card.filledCount);
+  }
+
+  document.getElementById("lvl-sub").textContent = "Tocá los cuadraditos debajo de cada fruta según su número";
+
+  // Verificar si coincide con el número de la fruta
+  if (card.filledCount === card.target) {
+    if (!card.solved) {
+      card.solved = true;
+      card.checkEl.setAttribute("opacity", "1");
+      playCardComplete();
+      const art = card.groupEl.querySelector(".fruit-art");
+      if (art) {
+        art.classList.remove("fruit-done");
+        void art.offsetWidth;
+        art.classList.add("fruit-done");
+      }
+    }
+  } else {
+    card.solved = false;
+    card.checkEl.setAttribute("opacity", "0");
+  }
+
+  updateBadge();
+
+  // ¿Completó las 9 frutas de la lámina?
+  if (fruitCards.every(c => c.solved)) {
+    playWinFanfare();
+    setTimeout(() => {
+      document.getElementById("win-banner").classList.add("show");
+    }, 300);
+  }
+}
+
+function updateBadge() {
+  const solvedCount = fruitCards.filter(c => c.solved).length;
+  document.getElementById("progress-badge").textContent = `${solvedCount} / ${fruitCards.length}`;
+}
+
+function resetLevel() {
+  loadLevel(currentKey);
+}
+
+function nextLevel() {
+  const nextIdx = (levelOrder.indexOf(currentKey) + 1) % levelOrder.length;
+  loadLevel(levelOrder[nextIdx]);
+}
+
+window.onload = () => loadLevel("raspberries");
+</script>
+</body>
+</html>

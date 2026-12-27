@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>La Máquina de Patrones • Secuencias y Lógica</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Nunito', system-ui, sans-serif;
+    }
+
+    .font-kids { font-family: 'Fredoka', cursive, sans-serif; }
+
+    body {
+      background-color: #f3e8ff;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 28%),
+        radial-gradient(circle at 88% 18%, rgba(254, 240, 138, 0.78) 0%, rgba(254, 240, 138, 0) 30%),
+        radial-gradient(rgba(255, 255, 255, 0.5) 2px, transparent 2px),
+        linear-gradient(180deg, #e9d5ff 0%, #fae8ff 45%, #bae6fd 82%, #fef3c7 100%);
+      background-size: 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+      color: #1e293b;
+    }
+
+    .btn-toy {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-toy:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .btn-toy:active { transform: translateY(2px) scale(0.96); }
+
+    @keyframes gearSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .gear-spin { animation: gearSpin 8s linear infinite; }
+
+    @keyframes conveyorMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 40px 0; }
+    }
+    .conveyor-belt {
+      background: repeating-linear-gradient(90deg, #7c3aed, #7c3aed 20px, #a855f7 20px, #a855f7 40px);
+      animation: conveyorMove 1.8s linear infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.55); opacity: 0; }
+      75% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="range"].kids-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].kids-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 4px solid currentColor;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="h-[100dvh] flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+
+  <!-- ENCABEZADO COMPACTO -->
+  <header class="w-full max-w-4xl mx-auto flex items-center justify-between bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-md border-4 border-white border-b-fuchsia-300 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-fuchsia-500 to-purple-600 border-2 border-white shadow flex items-center justify-center text-xl shrink-0">
+        <span class="gear-spin inline-block">⚙️</span>
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-kids text-sm sm:text-lg font-bold text-purple-950 leading-tight truncate">Máquina de Patrones</h1>
+        <p class="hidden sm:block text-[11px] text-fuchsia-700 font-extrabold truncate">¡Descubrí la regla secreta y repará los engranajes!</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-sound" type="button" class="btn-toy w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-100 border-2 border-amber-300 border-b-4 border-b-amber-400 text-sm flex items-center justify-center" title="Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center px-2.5 py-1 bg-fuchsia-100 border-2 border-fuchsia-300 text-fuchsia-900 rounded-xl text-[11px] font-black">
+        ⭐ 2° a 6°
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL SIN SCROLL -->
+  <main class="w-full max-w-4xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/90 backdrop-blur-sm rounded-2xl border-2 border-white shadow-sm shrink-0">
+      <button id="tab-machine" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-fuchsia-500 text-white border-b-4 border-fuchsia-700 shadow flex items-center justify-center gap-1">
+        <span>🏭</span> <span class="truncate">Reparar</span>
+      </button>
+      <button id="tab-lab" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>🧪</span> <span class="truncate">Reglas</span>
+      </button>
+      <button id="tab-quiz" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>🏆</span> <span class="truncate">Reto</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         VISTA 1: REPARAR SECUENCIA
+    ========================================================================= -->
+    <section id="view-machine" class="bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <!-- Info de la misión -->
+      <div class="bg-gradient-to-r from-fuchsia-50 via-purple-50 to-sky-50 px-3 py-1.5 rounded-2xl border-2 border-fuchsia-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="pattern-type-icon" class="w-9 h-9 rounded-xl bg-white border-2 border-fuchsia-300 flex items-center justify-center text-xl shadow-sm shrink-0">🔢</div>
+          <div class="min-w-0">
+            <span class="text-[9px] uppercase font-black text-fuchsia-700 block leading-none">Patrón actual</span>
+            <h3 id="pattern-type-title" class="font-kids text-sm sm:text-base font-bold text-purple-950 truncate leading-tight">Numérica (+3)</h3>
+          </div>
+        </div>
+        <button id="btn-new-machine-puzzle" type="button" class="btn-toy py-1.5 px-3 bg-fuchsia-500 border-b-4 border-fuchsia-700 text-white rounded-xl text-xs font-kids font-bold shrink-0">
+          Otro 🎲
+        </button>
+      </div>
+
+      <!-- Cinta transportadora (flex-1) -->
+      <div class="relative flex-1 min-h-[150px] bg-gradient-to-b from-purple-100/80 to-fuchsia-100/70 rounded-2xl border-4 border-purple-200 overflow-hidden shadow-inner flex flex-col items-center justify-center p-3 gap-3">
+        <div class="absolute bottom-0 left-0 right-0 h-5 conveyor-belt border-t-2 border-purple-900"></div>
+        <div class="absolute -top-4 -left-4 text-5xl opacity-20 gear-spin pointer-events-none">⚙️</div>
+        <div class="absolute -top-4 -right-4 text-5xl opacity-20 gear-spin pointer-events-none">⚙️</div>
+
+        <div id="conveyor-items-container" class="flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap relative z-10"></div>
+
+        <div id="pattern-hint-bubble" class="relative z-10 text-[11px] sm:text-xs font-extrabold text-purple-900 bg-white/95 px-3 py-1 rounded-full border-2 border-purple-200 shadow-sm text-center">
+          💡 Pista: Observá de cuánto en cuánto cambia.
+        </div>
+      </div>
+
+      <!-- Opciones -->
+      <div class="space-y-1 shrink-0">
+        <span class="text-[10px] font-black uppercase text-slate-500 block text-center">Elegí la pieza que falta (?):</span>
+        <div id="machine-options-container" class="grid grid-cols-4 gap-1.5 sm:gap-2"></div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 2: TALLER DE REGLAS
+    ========================================================================= -->
+    <section id="view-lab" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="bg-gradient-to-r from-violet-50 to-indigo-50 px-3 py-2 rounded-2xl border-2 border-violet-200 flex items-center gap-2.5 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-violet-500 border-2 border-white text-white flex items-center justify-center text-2xl shadow shrink-0">🧪</div>
+        <div class="min-w-0">
+          <h3 class="font-kids text-sm sm:text-base font-bold text-violet-950 truncate">¡Armá tus propios patrones!</h3>
+          <p class="text-[10px] sm:text-xs font-bold text-violet-700 truncate">Elegí el inicio y la regla para ver cómo crece.</p>
+        </div>
+      </div>
+
+      <!-- Controles -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-2xl border-2 border-slate-200 shrink-0">
+        <div>
+          <div class="flex justify-between items-center text-[10px] sm:text-xs font-black mb-1">
+            <span class="text-sky-700">Inicio:</span>
+            <span id="lab-start-label" class="bg-white px-2 rounded border border-sky-200 text-sky-700">3</span>
+          </div>
+          <input id="lab-start-slider" type="range" min="1" max="20" value="3" class="kids-slider w-full bg-sky-200 text-sky-500">
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center text-[10px] sm:text-xs font-black mb-1">
+            <span class="text-emerald-700">Regla:</span>
+            <span id="lab-rule-label" class="bg-white px-2 rounded border border-emerald-200 text-emerald-700">+4</span>
+          </div>
+          <select id="lab-rule-select" class="w-full bg-white text-emerald-900 border-2 border-emerald-300 rounded-xl py-1 px-2 font-kids font-bold text-xs outline-none">
+            <option value="add_2">Sumar 2 (+2)</option>
+            <option value="add_3">Sumar 3 (+3)</option>
+            <option value="add_4" selected>Sumar 4 (+4)</option>
+            <option value="add_5">Sumar 5 (+5)</option>
+            <option value="add_10">Sumar 10 (+10)</option>
+            <option value="mult_2">Multiplicar ×2</option>
+            <option value="mult_3">Multiplicar ×3</option>
+            <option value="sub_2">Restar 2 (−2)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cadena generada (flex-1) -->
+      <div class="flex-1 min-h-[120px] bg-violet-50 p-3 rounded-2xl border-2 border-violet-200 flex flex-col justify-center gap-3 overflow-hidden">
+        <span class="text-[10px] font-black uppercase text-violet-700 text-center">Cadena numérica generada:</span>
+        <div id="lab-sequence-display" class="flex items-center justify-center gap-1.5 overflow-x-auto no-scrollbar py-2"></div>
+        <div id="lab-formula-explanation" class="text-center text-xs font-bold text-violet-900 bg-white px-3 py-1.5 rounded-xl border border-violet-200"></div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 3: MENTE MAESTRA (Quiz)
+    ========================================================================= -->
+    <section id="view-quiz" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="flex items-center justify-between bg-fuchsia-100 px-3 py-1.5 rounded-2xl border-2 border-fuchsia-300 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏆</span>
+          <div>
+            <div class="font-kids text-xs sm:text-sm font-bold text-fuchsia-950">Mente Maestra</div>
+            <div class="text-[10px] font-bold text-fuchsia-800">¡Descifrá la lógica!</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-fuchsia-200 text-center">
+            <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Pts</span>
+            <span id="quiz-score" class="font-kids text-base font-bold text-fuchsia-600 leading-none">0</span>
+          </div>
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-emerald-200 text-center">
+            <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Racha</span>
+            <span id="quiz-streak" class="font-kids text-base font-bold text-emerald-600 leading-none">⭐0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-fuchsia-600 to-indigo-700 rounded-2xl p-4 text-white shadow-lg border-4 border-white text-center flex-1 flex flex-col justify-center gap-2">
+        <span class="inline-block mx-auto px-3 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[10px] font-black uppercase">Desafío #<span id="quiz-num">1</span></span>
+        <h3 id="quiz-prompt" class="font-kids text-base sm:text-xl font-bold leading-snug"></h3>
+        <p id="quiz-hint" class="text-[11px] font-bold text-fuchsia-100 bg-black/15 inline-block mx-auto px-3 py-0.5 rounded-full"></p>
+      </div>
+
+      <div id="quiz-options-container" class="grid grid-cols-2 gap-2 shrink-0"></div>
+
+      <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 shrink-0">
+        <span>Elegí la respuesta correcta</span>
+        <button id="btn-skip-quiz" type="button" class="underline hover:text-fuchsia-700 font-black">Siguiente ⏭️</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-4 py-2 rounded-2xl bg-slate-900 text-white font-kids font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-white whitespace-nowrap">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    let audioCtx = null, soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playGearClick() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), now = audioCtx.currentTime;
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
+        gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.085);
+      } catch (e) {}
+    }
+
+    function playChimeVictory() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), t = audioCtx.currentTime + idx * 0.06;
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.18, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.38);
+        });
+      } catch (e) {}
+    }
+
+    function playBuzzError() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), now = audioCtx.currentTime;
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(160, now); osc.frequency.linearRampToValueAtTime(110, now + 0.14);
+        gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.15);
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', ok = true) {
+      const toast = document.getElementById('toast-msg'), box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+      box.className = ok
+        ? 'px-4 py-2 rounded-2xl bg-emerald-600 text-white font-kids font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-white whitespace-nowrap'
+        : 'px-4 py-2 rounded-2xl bg-rose-500 text-white font-kids font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-white whitespace-nowrap';
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 2200);
+    }
+
+    // VISTA 1: REPARAR SECUENCIA
+    const MACHINE_PUZZLES = [
+      { type: 'Numérica (+3)', icon: '🔢', items: [3, 6, 9, '?', 15], answer: 12, options: [10, 11, 12, 14], hint: 'Sumá +3 en cada paso.' },
+      { type: 'Numérica (+5)', icon: '🖐️', items: [5, 10, '?', 20, 25], answer: 15, options: [12, 14, 15, 18], hint: 'Va de 5 en 5.' },
+      { type: 'Figuras', icon: '🔺', items: ['🔴', '🟩', '🔴', '?', '🔴', '🟩'], answer: '🟩', options: ['🔴', '🟩', '⭐', '🔷'], hint: 'Alterna rojo y verde.' },
+      { type: 'Por 2 (×2)', icon: '✖️', items: [2, 4, 8, '?', 32], answer: 16, options: [10, 12, 14, 16], hint: 'Cada número es el doble.' },
+      { type: 'Restar (−4)', icon: '📉', items: [28, 24, 20, '?', 12], answer: 16, options: [14, 16, 18, 19], hint: 'Restá 4 hacia atrás.' },
+      { type: 'Frutas', icon: '🍎', items: ['🍎', '🍌', '🍌', '🍎', '?', '🍌'], answer: '🍌', options: ['🍎', '🍌', '🍇', '🍉'], hint: '1 manzana, 2 bananas...' }
+    ];
+    let puzzleIdx = 0;
+
+    function loadMachinePuzzle() {
+      const p = MACHINE_PUZZLES[puzzleIdx % MACHINE_PUZZLES.length];
+      document.getElementById('pattern-type-title').textContent = p.type;
+      document.getElementById('pattern-type-icon').textContent = p.icon;
+      document.getElementById('pattern-hint-bubble').textContent = `💡 ${p.hint}`;
+
+      const row = document.getElementById('conveyor-items-container');
+      row.innerHTML = '';
+      p.items.forEach(it => {
+        const box = document.createElement('div');
+        if (it === '?') {
+          box.className = 'w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-amber-100 border-4 border-dashed border-amber-500 flex items-center justify-center font-kids font-bold text-2xl text-amber-600 shadow animate-pulse';
+          box.textContent = '?';
+        } else {
+          box.className = 'w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-white border-4 border-fuchsia-300 flex items-center justify-center font-kids font-bold text-xl sm:text-2xl text-purple-950 shadow-md animate-pop';
+          box.textContent = it;
+        }
+        row.appendChild(box);
+      });
+
+      const opts = document.getElementById('machine-options-container');
+      opts.innerHTML = '';
+      [...p.options].sort(() => Math.random() - 0.5).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-toy py-2.5 rounded-2xl bg-fuchsia-50 border-2 border-fuchsia-300 border-b-4 border-b-fuchsia-400 text-purple-950 font-kids font-bold text-lg sm:text-xl';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (opt === p.answer) {
+            btn.className = 'btn-toy py-2.5 rounded-2xl bg-emerald-500 border-2 border-emerald-600 border-b-4 border-b-emerald-700 text-white font-kids font-bold text-lg sm:text-xl';
+            playChimeVictory(); triggerConfetti();
+            showToast(`¡Reparado! Falta ${opt}`, '⚙️', true);
+            setTimeout(() => { puzzleIdx++; loadMachinePuzzle(); }, 1100);
+          } else {
+            btn.className = 'btn-toy py-2.5 rounded-2xl bg-rose-500 border-2 border-rose-600 border-b-4 border-b-rose-700 text-white font-kids font-bold text-lg sm:text-xl';
+            playBuzzError(); showToast('Esa no encaja. ¡Probá otra!', '💡', false);
+          }
+        };
+        opts.appendChild(btn);
+      });
+    }
+    document.getElementById('btn-new-machine-puzzle').onclick = () => { puzzleIdx++; loadMachinePuzzle(); };
+
+    // VISTA 2: TALLER DE REGLAS
+    function updateLabSequence() {
+      const startVal = +document.getElementById('lab-start-slider').value;
+      const rule = document.getElementById('lab-rule-select').value;
+      document.getElementById('lab-start-label').textContent = startVal;
+
+      const rules = {
+        add_2: { fn: v => v + 2, txt: '+2' },
+        add_3: { fn: v => v + 3, txt: '+3' },
+        add_4: { fn: v => v + 4, txt: '+4' },
+        add_5: { fn: v => v + 5, txt: '+5' },
+        add_10: { fn: v => v + 10, txt: '+10' },
+        mult_2: { fn: v => v * 2, txt: '×2' },
+        mult_3: { fn: v => v * 3, txt: '×3' },
+        sub_2: { fn: v => Math.max(0, v - 2), txt: '−2' }
+      };
+      const r = rules[rule];
+      document.getElementById('lab-rule-label').textContent = r.txt;
+      document.getElementById('lab-formula-explanation').textContent = `Regla activa: aplicá (${r.txt}) a cada número.`;
+
+      const box = document.getElementById('lab-sequence-display');
+      box.innerHTML = '';
+      let curr = startVal;
+      for (let i = 0; i < 6; i++) {
+        const card = document.createElement('div');
+        card.className = 'shrink-0 w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-white border-2 border-violet-400 text-violet-900 font-kids font-bold text-base sm:text-xl flex items-center justify-center shadow animate-pop';
+        card.textContent = curr;
+        box.appendChild(card);
+        if (i < 5) {
+          const arr = document.createElement('span');
+          arr.className = 'text-xs font-black text-emerald-600 shrink-0';
+          arr.textContent = '→';
+          box.appendChild(arr);
+        }
+        curr = r.fn(curr);
+      }
+      playGearClick();
+    }
+    document.getElementById('lab-start-slider').addEventListener('input', updateLabSequence);
+    document.getElementById('lab-rule-select').addEventListener('change', updateLabSequence);
+
+    // VISTA 3: MENTE MAESTRA
+    const QUIZZES = [
+      { prompt: '🔴, 🟡, 🔵, 🔴, 🟡, ❓ ¿Qué sigue?', hint: 'Se repite rojo, amarillo, azul.', answer: '🔵 Azul', options: ['🔵 Azul', '🔴 Rojo', '🟡 Amarillo', '🟢 Verde'] },
+      { prompt: '4, 8, 12, 16, ❓ ¿Qué número sigue?', hint: 'Sumá 4 en cada salto.', answer: '20 (+4)', options: ['20 (+4)', '18 (+2)', '32 (×2)', '12 (−4)'] },
+      { prompt: 'Regla "Restar 5". Empezás en 35. El 3° número es:', hint: '35 → 30 → ?', answer: '25', options: ['25', '30', '20', '15'] },
+      { prompt: '⬆️, ➡️, ⬇️, ⬅️, ❓ ¿Hacia dónde apunta?', hint: 'Gira como un reloj.', answer: '⬆️ Arriba', options: ['⬆️ Arriba', '⬇️ Abajo', '➡️ Derecha', '🔄 Círculo'] }
+    ];
+    let quizScore = 0, quizStreak = 0, quizIdx = 0;
+
+    function loadQuiz() {
+      const c = QUIZZES[quizIdx % QUIZZES.length];
+      document.getElementById('quiz-num').textContent = (quizIdx % QUIZZES.length) + 1;
+      document.getElementById('quiz-prompt').textContent = c.prompt;
+      document.getElementById('quiz-hint').textContent = `Pista: ${c.hint}`;
+      const box = document.getElementById('quiz-options-container');
+      box.innerHTML = '';
+      [...c.options].sort(() => Math.random() - 0.5).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-toy py-2.5 px-3 rounded-2xl bg-fuchsia-50 border-2 border-fuchsia-300 border-b-4 border-b-fuchsia-400 text-purple-950 font-kids font-bold text-xs sm:text-sm';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (opt === c.answer) {
+            quizScore += 15; quizStreak++;
+            document.getElementById('quiz-score').textContent = quizScore;
+            document.getElementById('quiz-streak').textContent = `⭐${quizStreak}`;
+            playChimeVictory(); triggerConfetti();
+            showToast('¡Genial! +15 pts', '🎉', true);
+            setTimeout(() => { quizIdx++; loadQuiz(); }, 1100);
+          } else {
+            quizStreak = 0; document.getElementById('quiz-streak').textContent = '⭐0';
+            playBuzzError(); showToast('¡Probá otra vez!', '💡', false);
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+    document.getElementById('btn-skip-quiz').onclick = () => { quizIdx++; loadQuiz(); };
+
+    // PESTAÑAS
+    const tabs = [
+      { btn: document.getElementById('tab-machine'), view: document.getElementById('view-machine'), cls: 'bg-fuchsia-500 text-white border-fuchsia-700' },
+      { btn: document.getElementById('tab-lab'), view: document.getElementById('view-lab'), cls: 'bg-violet-500 text-white border-violet-700' },
+      { btn: document.getElementById('tab-quiz'), view: document.getElementById('view-quiz'), cls: 'bg-amber-400 text-amber-950 border-amber-600' }
+    ];
+    tabs.forEach((t, i) => {
+      t.btn.onclick = () => {
+        tabs.forEach((o, j) => {
+          o.view.classList.toggle('hidden', j !== i);
+          o.btn.className = j === i
+            ? `btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold border-b-4 shadow flex items-center justify-center gap-1 ${o.cls}`
+            : 'btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1';
+        });
+        if (i === 1) updateLabSequence();
+      };
+    });
+
+    document.getElementById('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔');
+    };
+
+    const confCanvas = document.getElementById('confetti-canvas'), confCtx = confCanvas.getContext('2d');
+    let particles = [];
+    const resizeConf = () => { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; };
+    window.addEventListener('resize', resizeConf); resizeConf();
+
+    function triggerConfetti() {
+      const colors = ['#d946ef', '#a855f7', '#38bdf8', '#10b981', '#f59e0b'];
+      for (let i = 0; i < 48; i++) {
+        particles.push({
+          x: confCanvas.width / 2, y: confCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 4, color: colors[i % colors.length],
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, opacity: 1
+        });
+      }
+    }
+
+    function animateConf() {
+      if (particles.length > 0) {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { particles.splice(i, 1); continue; }
+          confCtx.save(); confCtx.globalAlpha = p.opacity; confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180); confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); confCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateConf);
+    }
+    animateConf();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadMachinePuzzle();
+      updateLabSequence();
+      loadQuiz();
+    });
+  </script>
+</body>
+</html>

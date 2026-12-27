@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Búsqueda del Tesoro • Isla de Coordenadas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Nunito', system-ui, sans-serif;
+    }
+
+    .font-kids { font-family: 'Fredoka', cursive, sans-serif; }
+
+    body {
+      background-color: #7dd3fc;
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 28%),
+        radial-gradient(circle at 85% 16%, rgba(254, 240, 138, 0.75) 0%, rgba(254, 240, 138, 0) 30%),
+        radial-gradient(rgba(255, 255, 255, 0.45) 2px, transparent 2px),
+        linear-gradient(180deg, #38bdf8 0%, #7dd3fc 38%, #a7f3d0 74%, #fde68a 100%);
+      background-size: 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+    }
+
+    .btn-toy {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-toy:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .btn-toy:active { transform: translateY(2px) scale(0.96); }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(3deg); }
+    }
+    .float-slow { animation: floatSlow 3s ease-in-out infinite; }
+
+    input[type="range"].kids-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].kids-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 4px solid currentColor;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="h-[100dvh] text-slate-800 flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+
+  <!-- ENCABEZADO INFANTIL COMPACTO -->
+  <header class="w-full max-w-4xl mx-auto flex items-center justify-between bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-md border-4 border-white border-b-amber-300 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="float-slow w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 to-orange-500 border-2 border-white shadow flex items-center justify-center text-xl shrink-0">
+        🏴‍☠️
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-kids text-sm sm:text-lg font-bold text-amber-950 leading-tight truncate">Búsqueda del Tesoro</h1>
+        <p class="hidden sm:block text-[11px] text-sky-700 font-extrabold truncate">¡Encontrá los tesoros con coordenadas (X, Y)!</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-sound" type="button" class="btn-toy w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-100 border-2 border-amber-300 border-b-4 border-b-amber-400 text-sm flex items-center justify-center" title="Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center px-2.5 py-1 bg-sky-100 border-2 border-sky-300 text-sky-900 rounded-xl text-[11px] font-black">
+        ⭐ 3° a 6°
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL SIN SCROLL -->
+  <main class="w-full max-w-4xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/90 backdrop-blur-sm rounded-2xl border-2 border-white shadow-sm shrink-0">
+      <button id="tab-hunt" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-amber-400 text-amber-950 border-b-4 border-amber-600 shadow flex items-center justify-center gap-1">
+        <span>🗺️</span> <span class="truncate">Cavar</span>
+      </button>
+      <button id="tab-radar" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>🧭</span> <span class="truncate">Radar</span>
+      </button>
+      <button id="tab-quiz" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>🏆</span> <span class="truncate">Reto</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         VISTA 1: CAVAR EN LA ISLA (Localizar X, Y)
+    ========================================================================= -->
+    <section id="view-hunt" class="bg-white/95 rounded-3xl p-2 sm:p-3.5 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col gap-2">
+
+      <!-- Barra de misión -->
+      <div class="bg-gradient-to-r from-amber-100 via-yellow-50 to-sky-100 px-2.5 py-1.5 rounded-2xl border-2 border-amber-300 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-400 border-2 border-white shadow flex items-center justify-center text-xl shrink-0">💎</div>
+          <div class="min-w-0">
+            <span class="text-[9px] uppercase font-black text-amber-800 block leading-none">Buscá el punto</span>
+            <span id="target-coord-label" class="font-kids text-xl sm:text-2xl font-bold text-amber-950 leading-tight">(4, 3)</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="text-right">
+            <span class="text-[9px] uppercase font-black text-slate-500 block leading-none">Tu pala</span>
+            <span id="current-cursor-coord" class="font-kids text-lg sm:text-xl font-bold text-sky-600 leading-tight">(0, 0)</span>
+          </div>
+          <button id="btn-dig" type="button" class="btn-toy py-2 px-3 sm:px-4 bg-gradient-to-b from-amber-300 to-orange-500 border-2 border-white border-b-4 border-b-orange-700 text-amber-950 font-kids font-bold text-xs sm:text-sm rounded-xl shadow flex items-center gap-1">
+            <span>⛏️</span> ¡Cavar!
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas del Mapa de la Isla (flex-1 ocupa el espacio justo) -->
+      <div class="relative w-full flex-1 min-h-[160px] bg-gradient-to-b from-sky-200 to-cyan-300 rounded-2xl border-4 border-sky-400 overflow-hidden shadow-inner flex items-center justify-center touch-none">
+        <canvas id="map-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+        <button id="btn-new-target" type="button" class="btn-toy absolute top-1.5 right-1.5 px-2.5 py-1 rounded-full bg-white/90 border-2 border-amber-300 text-[10px] font-black text-amber-900 shadow-sm">
+          Otro 🎲
+        </button>
+      </div>
+
+      <!-- Sliders táctiles compactos lado a lado -->
+      <div class="grid grid-cols-2 gap-2 shrink-0">
+        <div class="bg-sky-50 px-2.5 py-1.5 rounded-2xl border-2 border-sky-200">
+          <div class="flex justify-between items-center text-[10px] sm:text-xs font-black mb-1">
+            <span class="text-sky-800">Eje X →</span>
+            <span id="slider-x-val" class="text-sky-600 bg-white px-1.5 rounded-lg border border-sky-200">0</span>
+          </div>
+          <input id="slider-coord-x" type="range" min="0" max="7" value="0" class="kids-slider w-full bg-sky-200 text-sky-500">
+        </div>
+
+        <div class="bg-emerald-50 px-2.5 py-1.5 rounded-2xl border-2 border-emerald-200">
+          <div class="flex justify-between items-center text-[10px] sm:text-xs font-black mb-1">
+            <span class="text-emerald-800">Eje Y ↑</span>
+            <span id="slider-y-val" class="text-emerald-600 bg-white px-1.5 rounded-lg border border-emerald-200">0</span>
+          </div>
+          <input id="slider-coord-y" type="range" min="0" max="7" value="0" class="kids-slider w-full bg-emerald-200 text-emerald-500">
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 2: RADAR DE PISTAS (Leer Coordenadas)
+    ========================================================================= -->
+    <section id="view-radar" class="hidden bg-white/95 rounded-3xl p-2 sm:p-3.5 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col gap-2">
+
+      <div class="bg-gradient-to-r from-sky-100 to-indigo-100 px-3 py-1.5 rounded-2xl border-2 border-sky-300 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="radar-object-icon" class="w-9 h-9 rounded-xl bg-sky-500 border-2 border-white text-white flex items-center justify-center text-xl shadow shrink-0">⚓</div>
+          <div class="min-w-0">
+            <span class="text-[9px] uppercase font-black text-sky-700 block leading-none">¿Dónde está?</span>
+            <h3 id="radar-object-name" class="font-kids text-sm sm:text-base font-bold text-sky-950 truncate">El Ancla Perdida</h3>
+          </div>
+        </div>
+        <button id="btn-next-radar" type="button" class="btn-toy py-1.5 px-3 bg-sky-500 border-b-4 border-sky-700 text-white font-kids rounded-xl text-xs font-bold shrink-0">
+          Otro 🎲
+        </button>
+      </div>
+
+      <div class="relative w-full flex-1 min-h-[160px] bg-gradient-to-b from-sky-100 to-emerald-100 rounded-2xl border-4 border-sky-300 overflow-hidden shadow-inner flex items-center justify-center">
+        <canvas id="radar-canvas" class="w-full h-full block"></canvas>
+      </div>
+
+      <div class="shrink-0 space-y-1">
+        <span class="text-[10px] font-black uppercase text-slate-500 block text-center">Tocá la coordenada correcta (X, Y):</span>
+        <div id="radar-options-container" class="grid grid-cols-4 gap-1.5"></div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 3: RETO DEL CAPITÁN (Quiz)
+    ========================================================================= -->
+    <section id="view-quiz" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-y-auto">
+
+      <div class="flex items-center justify-between bg-amber-100 px-3 py-2 rounded-2xl border-2 border-amber-300 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🦜</span>
+          <div>
+            <div class="font-kids text-xs sm:text-sm font-bold text-amber-950">Reto del Capitán</div>
+            <div class="text-[10px] font-bold text-amber-800">¡Sumá puntos de explorador!</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Pts</span>
+            <span id="quiz-score" class="font-kids text-base font-bold text-amber-600 leading-none">0</span>
+          </div>
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-emerald-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Racha</span>
+            <span id="quiz-streak" class="font-kids text-base font-bold text-emerald-600 leading-none">⭐0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-sky-500 to-indigo-600 rounded-2xl p-4 text-white shadow-lg border-4 border-white text-center space-y-2 flex-1 flex flex-col justify-center">
+        <span class="inline-block mx-auto px-3 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[10px] font-black uppercase">Desafío #<span id="quiz-num">1</span></span>
+        <h3 id="quiz-prompt" class="font-kids text-base sm:text-xl font-bold leading-snug"></h3>
+        <p id="quiz-hint" class="text-[11px] sm:text-xs font-bold text-sky-100 bg-black/15 inline-block mx-auto px-3 py-1 rounded-full"></p>
+      </div>
+
+      <div id="quiz-options-container" class="grid grid-cols-2 gap-2 shrink-0"></div>
+
+      <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 shrink-0">
+        <span>Elegí una respuesta</span>
+        <button id="btn-skip-quiz" type="button" class="underline hover:text-sky-700 font-black">Siguiente ⏭️</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-4 py-2 rounded-2xl bg-slate-900 text-white font-kids font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-white whitespace-nowrap">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    /* =========================================================================
+       1. SONIDOS (Web Audio API)
+    ========================================================================= */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playDigSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.12);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.13);
+      } catch (e) {}
+    }
+
+    function playTreasureChime() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const t = audioCtx.currentTime + idx * 0.06;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.2, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.38);
+        });
+      } catch (e) {}
+    }
+
+    function playClickTone(freq = 440) {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + 0.06);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.065);
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', isSuccess = true) {
+      const toast = document.getElementById('toast-msg');
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+
+      box.className = isSuccess
+        ? 'px-4 py-2 rounded-2xl bg-emerald-600 text-white font-kids font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-white whitespace-nowrap'
+        : 'px-4 py-2 rounded-2xl bg-rose-500 text-white font-kids font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-white whitespace-nowrap';
+
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 2200);
+    }
+
+    /* =========================================================================
+       2. PLANO DE LA ISLA (CAVAR)
+    ========================================================================= */
+    const GRID_MAX = 7;
+    let targetX = 4, targetY = 3;
+    let currentX = 0, currentY = 0;
+    let discoveredTreasures = [];
+
+    const mapCanvas = document.getElementById('map-canvas');
+    const mapCtx = mapCanvas.getContext('2d');
+
+    function getMetrics(c) {
+      const r = c.getBoundingClientRect();
+      return { w: r.width || 300, h: r.height || 220 };
+    }
+
+    function resizeMapCanvas() {
+      const { w, h } = getMetrics(mapCanvas);
+      if (!w || !h) return;
+      const dpr = window.devicePixelRatio || 1;
+      mapCanvas.width = Math.round(w * dpr);
+      mapCanvas.height = Math.round(h * dpr);
+      mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawMap();
+    }
+    window.addEventListener('resize', resizeMapCanvas);
+
+    function drawIslandGrid(ctx, w, h, padL, padB, padT, padR, isRadar = false) {
+      const gridW = w - padL - padR;
+      const gridH = h - padT - padB;
+      const stepX = gridW / GRID_MAX;
+      const stepY = gridH / GRID_MAX;
+
+      // Isla de arena redondeada debajo de la cuadrícula
+      ctx.fillStyle = isRadar ? '#d1fae5' : '#fef3c7';
+      ctx.strokeStyle = isRadar ? '#34d399' : '#f59e0b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(padL - 8, padT - 8, gridW + 16, gridH + 16, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      // Líneas de cuadrícula suaves
+      ctx.strokeStyle = isRadar ? 'rgba(16, 185, 129, 0.25)' : 'rgba(217, 119, 6, 0.22)';
+      ctx.lineWidth = 1.5;
+      for (let x = 0; x <= GRID_MAX; x++) {
+        const px = padL + x * stepX;
+        ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + gridH); ctx.stroke();
+      }
+      for (let y = 0; y <= GRID_MAX; y++) {
+        const py = padT + gridH - y * stepY;
+        ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + gridW, py); ctx.stroke();
+      }
+
+      // Eje X (Azul)
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + gridH);
+      ctx.lineTo(padL + gridW + 6, padT + gridH);
+      ctx.stroke();
+
+      // Eje Y (Verde)
+      ctx.strokeStyle = '#16a34a';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + gridH);
+      ctx.lineTo(padL, padT - 6);
+      ctx.stroke();
+
+      // Números en los ejes
+      ctx.font = 'bold 11px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let x = 0; x <= GRID_MAX; x++) {
+        ctx.fillStyle = (!isRadar && x === currentX) ? '#d97706' : '#0369a1';
+        ctx.fillText(x, padL + x * stepX, padT + gridH + 15);
+      }
+      ctx.textAlign = 'right';
+      for (let y = 0; y <= GRID_MAX; y++) {
+        ctx.fillStyle = (!isRadar && y === currentY) ? '#d97706' : '#15803d';
+        ctx.fillText(y, padL - 10, padT + gridH - y * stepY);
+      }
+
+      return { gridW, gridH, stepX, stepY };
+    }
+
+    function drawMap() {
+      const { w, h } = getMetrics(mapCanvas);
+      mapCtx.clearRect(0, 0, w, h);
+      const padL = 32, padB = 28, padT = 18, padR = 18;
+      const { gridH, stepX, stepY } = drawIslandGrid(mapCtx, w, h, padL, padB, padT, padR, false);
+
+      // Líneas punteadas hacia la pala
+      const curPx = padL + currentX * stepX;
+      const curPy = padT + gridH - currentY * stepY;
+
+      mapCtx.strokeStyle = '#f59e0b';
+      mapCtx.lineWidth = 2;
+      mapCtx.setLineDash([4, 4]);
+      mapCtx.beginPath();
+      mapCtx.moveTo(padL, curPy); mapCtx.lineTo(curPx, curPy);
+      mapCtx.moveTo(curPx, padT + gridH); mapCtx.lineTo(curPx, curPy);
+      mapCtx.stroke();
+      mapCtx.setLineDash([]);
+
+      // Tesoros encontrados
+      discoveredTreasures.forEach(t => {
+        const tx = padL + t.x * stepX;
+        const ty = padT + gridH - t.y * stepY;
+        mapCtx.font = '18px Fredoka, sans-serif';
+        mapCtx.textAlign = 'center';
+        mapCtx.textBaseline = 'middle';
+        mapCtx.fillText('💰', tx, ty);
+      });
+
+      // Cursor pala
+      mapCtx.beginPath();
+      mapCtx.arc(curPx, curPy, 13, 0, Math.PI * 2);
+      mapCtx.fillStyle = 'rgba(250, 204, 21, 0.5)';
+      mapCtx.fill();
+      mapCtx.strokeStyle = '#ea580c';
+      mapCtx.lineWidth = 2.5;
+      mapCtx.stroke();
+
+      mapCtx.font = '15px Fredoka, sans-serif';
+      mapCtx.textAlign = 'center';
+      mapCtx.textBaseline = 'middle';
+      mapCtx.fillText('⛏️', curPx, curPy);
+    }
+
+    function pickNewTarget() {
+      let nx = Math.floor(Math.random() * (GRID_MAX + 1));
+      let ny = Math.floor(Math.random() * (GRID_MAX + 1));
+      if (nx === targetX && ny === targetY) nx = (nx + 1) % (GRID_MAX + 1);
+      targetX = nx; targetY = ny;
+      document.getElementById('target-coord-label').textContent = `(${targetX}, ${targetY})`;
+      drawMap();
+    }
+
+    function updateCoords(x, y) {
+      currentX = Math.max(0, Math.min(GRID_MAX, x));
+      currentY = Math.max(0, Math.min(GRID_MAX, y));
+      document.getElementById('slider-coord-x').value = currentX;
+      document.getElementById('slider-coord-y').value = currentY;
+      document.getElementById('slider-x-val').textContent = currentX;
+      document.getElementById('slider-y-val').textContent = currentY;
+      document.getElementById('current-cursor-coord').textContent = `(${currentX}, ${currentY})`;
+      playClickTone(320 + currentX * 25 + currentY * 25);
+      drawMap();
+    }
+
+    document.getElementById('slider-coord-x').addEventListener('input', (e) => updateCoords(+e.target.value, currentY));
+    document.getElementById('slider-coord-y').addEventListener('input', (e) => updateCoords(currentX, +e.target.value));
+
+    mapCanvas.addEventListener('pointerdown', (e) => {
+      const rect = mapCanvas.getBoundingClientRect();
+      const padL = 32, padB = 28, padT = 18, padR = 18;
+      const gridW = rect.width - padL - padR;
+      const gridH = rect.height - padT - padB;
+      const snapX = Math.round(((e.clientX - rect.left) - padL) / (gridW / GRID_MAX));
+      const snapY = Math.round((padT + gridH - (e.clientY - rect.top)) / (gridH / GRID_MAX));
+      updateCoords(snapX, snapY);
+    });
+
+    document.getElementById('btn-new-target').onclick = pickNewTarget;
+    document.getElementById('btn-dig').onclick = () => {
+      playDigSound();
+      if (currentX === targetX && currentY === targetY) {
+        playTreasureChime();
+        triggerConfetti();
+        discoveredTreasures.push({ x: targetX, y: targetY });
+        showToast(`¡Tesoro en (${targetX}, ${targetY})!`, '💎', true);
+        setTimeout(pickNewTarget, 1200);
+      } else {
+        const dx = targetX - currentX, dy = targetY - currentY;
+        const hintX = dx > 0 ? '→ derecha' : dx < 0 ? '← izquierda' : '';
+        const hintY = dy > 0 ? '↑ arriba' : dy < 0 ? '↓ abajo' : '';
+        showToast(`¡Casi! Probá más ${hintX} ${hintY}`, '🧭', false);
+      }
+    };
+
+    /* =========================================================================
+       3. RADAR DE PISTAS
+    ========================================================================= */
+    const RADAR_ITEMS = [
+      { name: 'El Ancla Perdida', icon: '⚓', x: 5, y: 2 },
+      { name: 'La Corona Dorada', icon: '👑', x: 2, y: 6 },
+      { name: 'La Brújula Mágica', icon: '🧭', x: 6, y: 4 },
+      { name: 'La Estrella de Mar', icon: '⭐', x: 1, y: 3 },
+      { name: 'El Barquito', icon: '⛵', x: 4, y: 5 },
+      { name: 'La Perla Gigante', icon: '🦪', x: 3, y: 1 }
+    ];
+    let radarIdx = 0;
+    const radarCanvas = document.getElementById('radar-canvas');
+    const radarCtx = radarCanvas.getContext('2d');
+
+    function resizeRadarCanvas() {
+      const { w, h } = getMetrics(radarCanvas);
+      if (!w || !h) return;
+      const dpr = window.devicePixelRatio || 1;
+      radarCanvas.width = Math.round(w * dpr);
+      radarCanvas.height = Math.round(h * dpr);
+      radarCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawRadar();
+    }
+    window.addEventListener('resize', resizeRadarCanvas);
+
+    function drawRadar() {
+      const { w, h } = getMetrics(radarCanvas);
+      radarCtx.clearRect(0, 0, w, h);
+      const padL = 32, padB = 28, padT = 18, padR = 18;
+      const { gridH, stepX, stepY } = drawIslandGrid(radarCtx, w, h, padL, padB, padT, padR, true);
+
+      const item = RADAR_ITEMS[radarIdx % RADAR_ITEMS.length];
+      const ox = padL + item.x * stepX;
+      const oy = padT + gridH - item.y * stepY;
+
+      radarCtx.beginPath();
+      radarCtx.arc(ox, oy, 15, 0, Math.PI * 2);
+      radarCtx.fillStyle = 'rgba(14, 165, 233, 0.25)';
+      radarCtx.fill();
+      radarCtx.strokeStyle = '#0284c7';
+      radarCtx.lineWidth = 2.5;
+      radarCtx.stroke();
+
+      radarCtx.font = '18px Fredoka, sans-serif';
+      radarCtx.textAlign = 'center';
+      radarCtx.textBaseline = 'middle';
+      radarCtx.fillText(item.icon, ox, oy);
+    }
+
+    function loadRadarItem() {
+      const item = RADAR_ITEMS[radarIdx % RADAR_ITEMS.length];
+      document.getElementById('radar-object-icon').textContent = item.icon;
+      document.getElementById('radar-object-name').textContent = item.name;
+
+      const correct = `(${item.x}, ${item.y})`;
+      const inverted = `(${item.y}, ${item.x})`;
+      const opts = new Set([correct]);
+      if (inverted !== correct) opts.add(inverted);
+      while (opts.size < 4) opts.add(`(${Math.floor(Math.random() * 8)}, ${Math.floor(Math.random() * 8)})`);
+
+      const box = document.getElementById('radar-options-container');
+      box.innerHTML = '';
+      Array.from(opts).sort(() => Math.random() - 0.5).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-toy py-2 rounded-xl bg-sky-100 border-2 border-sky-300 border-b-4 border-b-sky-400 text-sky-950 font-kids font-bold text-sm';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (opt === correct) {
+            btn.className = 'btn-toy py-2 rounded-xl bg-emerald-500 border-2 border-emerald-600 border-b-4 border-b-emerald-700 text-white font-kids font-bold text-sm';
+            playTreasureChime(); triggerConfetti();
+            showToast(`¡Genial! Está en ${correct}`, '🎉', true);
+            setTimeout(() => { radarIdx++; loadRadarItem(); }, 1100);
+          } else {
+            btn.className = 'btn-toy py-2 rounded-xl bg-rose-500 border-2 border-rose-600 border-b-4 border-b-rose-700 text-white font-kids font-bold text-sm';
+            playClickTone(170);
+            showToast(opt === inverted ? '¡Ojo! X va primero que Y' : 'Mirá bien los ejes', '💡', false);
+          }
+        };
+        box.appendChild(btn);
+      });
+      drawRadar();
+    }
+    document.getElementById('btn-next-radar').onclick = () => { radarIdx++; loadRadarItem(); };
+
+    /* =========================================================================
+       4. RETO DEL CAPITÁN
+    ========================================================================= */
+    let quizScore = 0, quizStreak = 0, quizIdx = 0;
+    const CHALLENGES = [
+      { prompt: 'En (5, 2), ¿qué número es el Eje X (horizontal)?', hint: 'El primer número siempre es X.', answer: 'El 5', options: ['El 5', 'El 2', 'La suma (7)', 'Ninguno'] },
+      { prompt: '¿Cómo se llama el punto (0, 0)?', hint: 'Donde empieza el mapa.', answer: 'El Origen', options: ['El Origen', 'La Meta', 'El Norte', 'El Centro'] },
+      { prompt: 'Desde (2, 3) caminás 3 a la derecha. ¿Dónde llegás?', hint: 'Sumá 3 a la X (2 + 3).', answer: '(5, 3)', options: ['(5, 3)', '(2, 6)', '(5, 6)', '(3, 2)'] },
+      { prompt: '¿Para qué lado va el Eje Y?', hint: 'El Eje X va acostado y el Y...', answer: 'Hacia arriba', options: ['Hacia arriba', 'Al costado', 'En diagonal', 'En círculo'] }
+    ];
+
+    function loadQuiz() {
+      const c = CHALLENGES[quizIdx % CHALLENGES.length];
+      document.getElementById('quiz-num').textContent = (quizIdx % CHALLENGES.length) + 1;
+      document.getElementById('quiz-prompt').textContent = c.prompt;
+      document.getElementById('quiz-hint').textContent = `Pista: ${c.hint}`;
+      const box = document.getElementById('quiz-options-container');
+      box.innerHTML = '';
+      [...c.options].sort(() => Math.random() - 0.5).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-toy py-2.5 px-3 rounded-2xl bg-amber-50 border-2 border-amber-300 border-b-4 border-b-amber-400 text-amber-950 font-kids font-bold text-xs sm:text-sm';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (opt === c.answer) {
+            quizScore += 15; quizStreak++;
+            document.getElementById('quiz-score').textContent = quizScore;
+            document.getElementById('quiz-streak').textContent = `⭐${quizStreak}`;
+            playTreasureChime(); triggerConfetti();
+            showToast('¡Correcto! +15 pts', '🎉', true);
+            setTimeout(() => { quizIdx++; loadQuiz(); }, 1100);
+          } else {
+            quizStreak = 0;
+            document.getElementById('quiz-streak').textContent = '⭐0';
+            playClickTone(170);
+            showToast('¡Probá otra vez!', '💡', false);
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+    document.getElementById('btn-skip-quiz').onclick = () => { quizIdx++; loadQuiz(); };
+
+    /* =========================================================================
+       5. PESTAÑAS, SONIDO Y CONFETI
+    ========================================================================= */
+    const tabs = [
+      { btn: document.getElementById('tab-hunt'), view: document.getElementById('view-hunt'), cls: 'bg-amber-400 text-amber-950 border-amber-600' },
+      { btn: document.getElementById('tab-radar'), view: document.getElementById('view-radar'), cls: 'bg-sky-500 text-white border-sky-700' },
+      { btn: document.getElementById('tab-quiz'), view: document.getElementById('view-quiz'), cls: 'bg-emerald-500 text-white border-emerald-700' }
+    ];
+
+    tabs.forEach((t, idx) => {
+      t.btn.onclick = () => {
+        tabs.forEach((o, j) => {
+          o.view.classList.toggle('hidden', j !== idx);
+          o.btn.className = j === idx
+            ? `btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold border-b-4 shadow flex items-center justify-center gap-1 ${o.cls}`
+            : 'btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1';
+        });
+        setTimeout(() => { if (idx === 0) resizeMapCanvas(); if (idx === 1) resizeRadarCanvas(); }, 25);
+      };
+    });
+
+    document.getElementById('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔');
+    };
+
+    const confCanvas = document.getElementById('confetti-canvas');
+    const confCtx = confCanvas.getContext('2d');
+    let particles = [];
+    const resizeConf = () => { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; };
+    window.addEventListener('resize', resizeConf); resizeConf();
+
+    function triggerConfetti() {
+      const colors = ['#f59e0b', '#38bdf8', '#22c55e', '#fb7185', '#a855f7'];
+      for (let i = 0; i < 48; i++) {
+        particles.push({
+          x: confCanvas.width / 2, y: confCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 4, color: colors[i % colors.length],
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, opacity: 1
+        });
+      }
+    }
+
+    function animateConf() {
+      if (particles.length > 0) {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { particles.splice(i, 1); continue; }
+          confCtx.save();
+          confCtx.globalAlpha = p.opacity;
+          confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180);
+          confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          confCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateConf);
+    }
+    animateConf();
+
+    window.onload = () => {
+      resizeMapCanvas();
+      pickNewTarget();
+      loadRadarItem();
+      resizeRadarCanvas();
+      loadQuiz();
+    };
+  </script>
+</body>
+</html>

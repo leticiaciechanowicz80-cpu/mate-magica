@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Fábrica de Números • Valor Posicional y Base 10</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      background-color: #e0e7ff;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 28%),
+        radial-gradient(circle at 86% 18%, rgba(253, 230, 138, 0.72) 0%, rgba(253, 230, 138, 0) 28%),
+        radial-gradient(rgba(255, 255, 255, 0.5) 2px, transparent 2px),
+        linear-gradient(180deg, #c7d2fe 0%, #bae6fd 50%, #fef3c7 100%);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
+      margin: 0;
+      color: #0f172a;
+      overflow: hidden;
+    }
+
+    .font-kids { font-family: 'Fredoka', cursive, sans-serif; }
+
+    .btn-toy {
+      transition: transform 0.13s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-toy:hover { filter: brightness(1.04); transform: translateY(-2px); }
+    .btn-toy:active { transform: translateY(3px) scale(0.96); }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      75% { transform: scale(1.12); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-slow { animation: floatSlow 3.2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="flex flex-col p-2 sm:p-3 h-[100dvh]">
+
+  <!-- ENCABEZADO SUPERIOR -->
+  <header class="w-full max-w-4xl mx-auto bg-white/95 backdrop-blur-md px-3 py-1.5 sm:py-2 rounded-[1.5rem] shadow-md border-4 border-white border-b-indigo-300 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="float-slow w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 border-2 border-white shadow flex items-center justify-center text-xl sm:text-2xl shrink-0">
+        🧱
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-kids text-base sm:text-xl font-bold text-indigo-950 leading-tight truncate">
+          Fábrica de Números
+        </h1>
+        <p class="hidden sm:block text-[11px] font-extrabold text-indigo-700 truncate">
+          Valor posicional: U, D, C y UM
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-sound" type="button" class="btn-toy w-9 h-9 rounded-xl bg-amber-100 border-2 border-amber-300 border-b-4 border-b-amber-400 text-base flex items-center justify-center shadow-sm" title="Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center gap-1 px-3 py-1 bg-indigo-100 border-2 border-indigo-300 text-indigo-900 rounded-2xl text-xs font-black">
+        <span>⭐</span> 1° a 6° Grado
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="w-full max-w-4xl mx-auto my-2 flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/90 backdrop-blur-sm rounded-[1.3rem] border-2 border-white shadow-md shrink-0">
+      <button id="tab-blocks" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-xs sm:text-sm font-bold transition-all bg-indigo-500 text-white border-b-4 border-indigo-700 shadow flex items-center justify-center gap-1">
+        <span>🧱</span> <span>Bloques</span>
+      </button>
+      <button id="tab-abacus" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>🧮</span> <span>Ábaco</span>
+      </button>
+      <button id="tab-cashier" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>🏦</span> <span>Cajero</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         VISTA 1: BLOQUES BASE 10
+    ========================================================================= -->
+    <section id="view-blocks" class="bg-white/95 rounded-[1.6rem] p-2 sm:p-3.5 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <!-- Número formado + descomposición -->
+      <div class="bg-gradient-to-r from-purple-50 via-sky-50 to-amber-50 px-2.5 py-1.5 rounded-2xl border-2 border-indigo-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="bg-white px-3 py-0.5 rounded-xl border-2 border-indigo-300 shadow-inner text-center shrink-0">
+            <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Número</span>
+            <div id="big-number-display" class="font-kids text-2xl sm:text-3xl font-bold text-indigo-950 leading-tight">1.345</div>
+          </div>
+          <div class="text-left min-w-0">
+            <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Descomposición</span>
+            <div id="additive-display" class="font-kids text-[11px] sm:text-xs font-bold text-slate-700 truncate"></div>
+          </div>
+        </div>
+        <div id="number-words" class="hidden sm:block font-kids text-xs font-bold text-indigo-900 bg-white px-2.5 py-1 rounded-xl border-2 border-indigo-200 shadow-inner text-center truncate">
+          Mil trescientos cuarenta y cinco
+        </div>
+      </div>
+
+      <!-- 4 Columnas UM / C / D / U (flex-1 sin scroll) -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5 sm:gap-2.5 flex-1 min-h-0">
+
+        <!-- UM -->
+        <div class="bg-purple-50 rounded-[1.2rem] p-2 border-2 border-purple-200 flex flex-col items-center justify-between min-h-0 shadow-sm overflow-hidden">
+          <div class="w-full flex items-center justify-between border-b border-purple-100 pb-1 shrink-0">
+            <span class="text-[10px] font-black text-purple-900">UM (1.000)</span>
+            <span id="badge-um" class="font-kids text-sm font-bold bg-purple-500 text-white px-2 rounded-lg leading-tight">1</span>
+          </div>
+          <div id="tray-um" class="w-full flex-1 min-h-0 flex flex-wrap content-center items-center justify-center gap-1 py-1 overflow-hidden"></div>
+          <div class="w-full flex gap-1 shrink-0">
+            <button type="button" onclick="changePlaceValue('um', -1)" class="btn-toy flex-1 py-1 bg-rose-100 text-rose-700 border border-rose-200 border-b-2 border-b-rose-300 rounded-xl font-kids text-sm font-bold">−</button>
+            <button type="button" onclick="changePlaceValue('um', 1)" class="btn-toy flex-1 py-1 bg-purple-500 text-white border-b-2 border-purple-700 rounded-xl font-kids text-sm font-bold">+</button>
+          </div>
+        </div>
+
+        <!-- C -->
+        <div class="bg-sky-50 rounded-[1.2rem] p-2 border-2 border-sky-200 flex flex-col items-center justify-between min-h-0 shadow-sm overflow-hidden">
+          <div class="w-full flex items-center justify-between border-b border-sky-100 pb-1 shrink-0">
+            <span class="text-[10px] font-black text-sky-900">C (100)</span>
+            <span id="badge-c" class="font-kids text-sm font-bold bg-sky-500 text-white px-2 rounded-lg leading-tight">3</span>
+          </div>
+          <div id="tray-c" class="w-full flex-1 min-h-0 flex flex-wrap content-center items-center justify-center gap-1 py-1 overflow-hidden"></div>
+          <div class="w-full flex gap-1 shrink-0">
+            <button type="button" onclick="changePlaceValue('c', -1)" class="btn-toy flex-1 py-1 bg-rose-100 text-rose-700 border border-rose-200 border-b-2 border-b-rose-300 rounded-xl font-kids text-sm font-bold">−</button>
+            <button type="button" onclick="changePlaceValue('c', 1)" class="btn-toy flex-1 py-1 bg-sky-500 text-white border-b-2 border-sky-700 rounded-xl font-kids text-sm font-bold">+</button>
+          </div>
+        </div>
+
+        <!-- D -->
+        <div class="bg-amber-50 rounded-[1.2rem] p-2 border-2 border-amber-200 flex flex-col items-center justify-between min-h-0 shadow-sm overflow-hidden">
+          <div class="w-full flex items-center justify-between border-b border-amber-100 pb-1 shrink-0">
+            <span class="text-[10px] font-black text-amber-900">D (10)</span>
+            <span id="badge-d" class="font-kids text-sm font-bold bg-amber-500 text-white px-2 rounded-lg leading-tight">4</span>
+          </div>
+          <div id="tray-d" class="w-full flex-1 min-h-0 flex flex-wrap content-center items-center justify-center gap-1 py-1 overflow-hidden"></div>
+          <div class="w-full flex gap-1 shrink-0">
+            <button type="button" onclick="changePlaceValue('d', -1)" class="btn-toy flex-1 py-1 bg-rose-100 text-rose-700 border border-rose-200 border-b-2 border-b-rose-300 rounded-xl font-kids text-sm font-bold">−</button>
+            <button type="button" onclick="changePlaceValue('d', 1)" class="btn-toy flex-1 py-1 bg-amber-500 text-white border-b-2 border-amber-700 rounded-xl font-kids text-sm font-bold">+</button>
+          </div>
+        </div>
+
+        <!-- U -->
+        <div class="bg-rose-50 rounded-[1.2rem] p-2 border-2 border-rose-200 flex flex-col items-center justify-between min-h-0 shadow-sm overflow-hidden">
+          <div class="w-full flex items-center justify-between border-b border-rose-100 pb-1 shrink-0">
+            <span class="text-[10px] font-black text-rose-900">U (1)</span>
+            <span id="badge-u" class="font-kids text-sm font-bold bg-rose-500 text-white px-2 rounded-lg leading-tight">5</span>
+          </div>
+          <div id="tray-u" class="w-full flex-1 min-h-0 flex flex-wrap content-center items-center justify-center gap-1 py-1 overflow-hidden"></div>
+          <div class="w-full flex gap-1 shrink-0">
+            <button type="button" onclick="changePlaceValue('u', -1)" class="btn-toy flex-1 py-1 bg-rose-100 text-rose-700 border border-rose-200 border-b-2 border-b-rose-300 rounded-xl font-kids text-sm font-bold">−</button>
+            <button type="button" onclick="changePlaceValue('u', 1)" class="btn-toy flex-1 py-1 bg-emerald-500 text-white border-b-2 border-emerald-700 rounded-xl font-kids text-sm font-bold">+</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Barra inferior de acciones compacta -->
+      <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-200 shrink-0">
+        <button id="btn-auto-trade" type="button" class="btn-toy py-1.5 px-2.5 bg-amber-400 border-b-2 border-amber-600 text-amber-950 font-kids font-bold text-[11px] rounded-xl flex items-center gap-1 shadow shrink-0">
+          <span>✨</span> Canjear
+        </button>
+
+        <div class="flex items-center gap-1 overflow-x-auto">
+          <button type="button" onclick="setQuickNumber(100)" class="btn-toy py-1 px-2 bg-slate-100 border border-slate-300 text-slate-700 font-bold text-[10px] rounded-lg shrink-0">100</button>
+          <button type="button" onclick="setQuickNumber(524)" class="btn-toy py-1 px-2 bg-slate-100 border border-slate-300 text-slate-700 font-bold text-[10px] rounded-lg shrink-0">524</button>
+          <button type="button" onclick="setQuickNumber(1000)" class="btn-toy py-1 px-2 bg-slate-100 border border-slate-300 text-slate-700 font-bold text-[10px] rounded-lg shrink-0">1.000</button>
+          <button id="btn-clear-blocks" type="button" class="btn-toy py-1 px-2 bg-rose-100 border border-rose-200 text-rose-700 font-kids font-bold text-[10px] rounded-lg shrink-0">
+            🧹
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 2: ÁBACO ESCOLAR
+    ========================================================================= -->
+    <section id="view-abacus" class="hidden bg-white/95 rounded-[1.6rem] p-2.5 sm:p-4 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+
+      <div class="bg-gradient-to-r from-amber-50 to-orange-50 px-3 py-1.5 rounded-2xl border-2 border-amber-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 border-2 border-white text-xl flex items-center justify-center shadow shrink-0">🧮</div>
+          <div class="min-w-0">
+            <h2 class="font-kids text-sm sm:text-base font-bold text-amber-950 truncate">Ábaco Escolar</h2>
+            <p class="hidden sm:block text-[11px] font-bold text-amber-800 truncate">Tocá una cuenta para quitar o el <strong>+</strong> para sumar.</p>
+          </div>
+        </div>
+        <div class="bg-white px-3 py-0.5 rounded-xl border-2 border-amber-300 shadow-inner text-center shrink-0">
+          <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Total</span>
+          <span id="abacus-total-display" class="font-kids text-xl font-bold text-amber-800 leading-tight">1.345</span>
+        </div>
+      </div>
+
+      <!-- Marco de madera flexible -->
+      <div class="relative w-full flex-1 min-h-[200px] bg-gradient-to-b from-[#3b2316] to-[#21120a] rounded-[1.4rem] border-4 border-[#6d452c] shadow-2xl p-2.5 flex flex-col justify-between overflow-hidden">
+        <div class="w-full h-2.5 bg-gradient-to-b from-[#8b5a3c] to-[#5e3a24] rounded-full shadow shrink-0"></div>
+        <div class="flex-1 min-h-0 grid grid-cols-4 gap-2 relative px-2 sm:px-6">
+          <div class="relative flex flex-col items-center justify-end h-full">
+            <div class="absolute inset-y-0 w-2 bg-gradient-to-r from-slate-500 via-slate-100 to-slate-500 rounded-full"></div>
+            <div id="abacus-rod-um" class="relative z-10 w-full flex flex-col items-center justify-end gap-1 pb-1.5"></div>
+          </div>
+          <div class="relative flex flex-col items-center justify-end h-full">
+            <div class="absolute inset-y-0 w-2 bg-gradient-to-r from-slate-500 via-slate-100 to-slate-500 rounded-full"></div>
+            <div id="abacus-rod-c" class="relative z-10 w-full flex flex-col items-center justify-end gap-1 pb-1.5"></div>
+          </div>
+          <div class="relative flex flex-col items-center justify-end h-full">
+            <div class="absolute inset-y-0 w-2 bg-gradient-to-r from-slate-500 via-slate-100 to-slate-500 rounded-full"></div>
+            <div id="abacus-rod-d" class="relative z-10 w-full flex flex-col items-center justify-end gap-1 pb-1.5"></div>
+          </div>
+          <div class="relative flex flex-col items-center justify-end h-full">
+            <div class="absolute inset-y-0 w-2 bg-gradient-to-r from-slate-500 via-slate-100 to-slate-500 rounded-full"></div>
+            <div id="abacus-rod-u" class="relative z-10 w-full flex flex-col items-center justify-end gap-1 pb-1.5"></div>
+          </div>
+        </div>
+        <div class="w-full bg-[#5e3a24] py-1 rounded-xl grid grid-cols-4 gap-2 text-center font-kids text-xs font-bold shadow-inner shrink-0">
+          <span class="text-purple-200">UM</span>
+          <span class="text-sky-200">C</span>
+          <span class="text-amber-200">D</span>
+          <span class="text-rose-200">U</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 3: CAJERO NUMÉRICO
+    ========================================================================= -->
+    <section id="view-cashier" class="hidden bg-white/95 rounded-[1.6rem] p-2.5 sm:p-4 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="flex items-center justify-between gap-2 bg-gradient-to-r from-emerald-100 to-teal-100 px-3 py-1.5 rounded-2xl border-2 border-emerald-300 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white border-2 border-emerald-300 text-2xl flex items-center justify-center shadow-sm shrink-0">🏦</div>
+          <div class="min-w-0">
+            <div class="font-kids text-xs sm:text-sm font-bold text-emerald-950 truncate">Banco Matemático</div>
+            <div class="hidden sm:block text-[10px] font-bold text-emerald-800 truncate">¡Armá la cifra exacta del cliente!</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border-2 border-emerald-200 text-center shadow-sm">
+            <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Pts</span>
+            <span id="cashier-score" class="font-kids text-base font-bold text-emerald-600 leading-none">0</span>
+          </div>
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border-2 border-amber-200 text-center shadow-sm">
+            <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Racha</span>
+            <span id="cashier-streak" class="font-kids text-base font-bold text-amber-500 leading-none">⭐0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-emerald-950 rounded-[1.5rem] p-3.5 text-white shadow-lg border-4 border-emerald-400 text-center flex-1 flex flex-col justify-center gap-1">
+        <span class="inline-block mx-auto px-3 py-0.5 rounded-full bg-white/15 text-emerald-300 text-[10px] font-black uppercase tracking-wider">Cliente en ventanilla 🙋</span>
+        <div class="font-kids text-4xl sm:text-5xl font-bold text-amber-300" id="target-number-client">2.436</div>
+        <p id="target-number-words" class="text-[11px] sm:text-xs font-bold text-emerald-100/90">(dos mil cuatrocientos treinta y seis)</p>
+      </div>
+
+      <!-- Mostrador y barra de progreso -->
+      <div class="space-y-1 shrink-0">
+        <div class="flex items-center justify-between text-xs font-black text-slate-600">
+          <span>En tu mostrador:</span>
+          <span id="current-tendered-val" class="font-kids text-lg font-bold text-indigo-700 bg-indigo-50 px-3 py-0.5 rounded-xl border-2 border-indigo-200 leading-none">0</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+          <div id="cashier-progress" class="h-full w-0 bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-200"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 shrink-0">
+        <button type="button" onclick="tenderAdd(1000)" class="btn-toy py-2 px-2 bg-purple-500 border-b-4 border-purple-700 text-white rounded-xl font-kids font-bold text-sm flex flex-col items-center shadow">
+          <span>+1.000</span>
+          <span id="count-tender-um" class="text-[10px] font-extrabold opacity-90">Puestos: 0</span>
+        </button>
+        <button type="button" onclick="tenderAdd(100)" class="btn-toy py-2 px-2 bg-sky-500 border-b-4 border-sky-700 text-white rounded-xl font-kids font-bold text-sm flex flex-col items-center shadow">
+          <span>+100</span>
+          <span id="count-tender-c" class="text-[10px] font-extrabold opacity-90">Puestos: 0</span>
+        </button>
+        <button type="button" onclick="tenderAdd(10)" class="btn-toy py-2 px-2 bg-amber-500 border-b-4 border-amber-700 text-white rounded-xl font-kids font-bold text-sm flex flex-col items-center shadow">
+          <span>+10</span>
+          <span id="count-tender-d" class="text-[10px] font-extrabold opacity-90">Puestos: 0</span>
+        </button>
+        <button type="button" onclick="tenderAdd(1)" class="btn-toy py-2 px-2 bg-rose-500 border-b-4 border-rose-700 text-white rounded-xl font-kids font-bold text-sm flex flex-col items-center shadow">
+          <span>+1</span>
+          <span id="count-tender-u" class="text-[10px] font-extrabold opacity-90">Puestos: 0</span>
+        </button>
+      </div>
+
+      <div class="flex gap-2 shrink-0">
+        <button id="btn-tender-clear" type="button" class="btn-toy flex-1 py-2 bg-slate-100 border-2 border-slate-300 border-b-4 text-slate-700 font-kids font-bold text-xs sm:text-sm rounded-2xl">
+          🧹 Limpiar
+        </button>
+        <button id="btn-tender-submit" type="button" class="btn-toy flex-[2] py-2 bg-emerald-500 border-b-4 border-emerald-700 text-white font-kids font-bold text-sm sm:text-base rounded-2xl shadow-lg">
+          ✨ ¡Entregar!
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-5 py-3 rounded-2xl bg-slate-900 text-white font-kids font-bold text-sm shadow-2xl flex items-center gap-2 border-2 border-slate-700">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    /* =========================================================================
+       1. SONIDOS (Web Audio API)
+    ========================================================================= */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playBlockSound(type = 'u') {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const freqs = { u: 600, d: 460, c: 340, um: 230 };
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freqs[type] || 500, now);
+        osc.frequency.exponentialRampToValueAtTime((freqs[type] || 500) * 0.6, now + 0.1);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.12);
+      } catch (e) {}
+    }
+
+    function playChime() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+          const t = audioCtx.currentTime + i * 0.055;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.34);
+        });
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', ok = true) {
+      const toast = document.getElementById('toast-msg');
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+      box.className = ok
+        ? 'px-5 py-3 rounded-2xl bg-emerald-700 text-white font-kids font-bold text-sm shadow-2xl flex items-center gap-2 border-2 border-emerald-300'
+        : 'px-5 py-3 rounded-2xl bg-rose-600 text-white font-kids font-bold text-sm shadow-2xl flex items-center gap-2 border-2 border-rose-200';
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 2200);
+    }
+
+    function numberToWords(n) {
+      if (n === 0) return 'cero';
+      if (n > 9999) return n.toLocaleString('es-AR');
+      const u = ['', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+      const t1 = ['diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve'];
+      const t2 = ['', 'diez', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+      const h = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos'];
+      let w = '';
+      const um = Math.floor(n / 1000), r1 = n % 1000;
+      if (um === 1) w += 'mil '; else if (um > 1) w += `${u[um]} mil `;
+      const c = Math.floor(r1 / 100), r2 = r1 % 100;
+      if (c === 1 && r2 === 0) w += 'cien '; else if (c > 0) w += `${h[c]} `;
+      const d = Math.floor(r2 / 10), un = r2 % 10;
+      if (d === 1) w += t1[un];
+      else if (d === 2) w += un === 0 ? 'veinte' : `veinti${u[un]}`;
+      else if (d > 2) w += t2[d] + (un > 0 ? ` y ${u[un]}` : '');
+      else if (un > 0) w += u[un];
+      return w.trim();
+    }
+
+    /* =========================================================================
+       2. BLOQUES BASE 10 Y ÁBACO
+    ========================================================================= */
+    let values = { um: 1, c: 3, d: 4, u: 5 };
+    const totalVal = () => values.um * 1000 + values.c * 100 + values.d * 10 + values.u;
+
+    function renderBlocks() {
+      const tot = totalVal();
+      document.getElementById('big-number-display').textContent = tot.toLocaleString('es-AR');
+      document.getElementById('number-words').textContent = numberToWords(tot);
+      document.getElementById('badge-um').textContent = values.um;
+      document.getElementById('badge-c').textContent = values.c;
+      document.getElementById('badge-d').textContent = values.d;
+      document.getElementById('badge-u').textContent = values.u;
+
+      document.getElementById('additive-display').innerHTML =
+        `<span class="text-purple-600">${(values.um * 1000).toLocaleString('es-AR')}</span> + ` +
+        `<span class="text-sky-600">${values.c * 100}</span> + ` +
+        `<span class="text-amber-600">${values.d * 10}</span> + ` +
+        `<span class="text-rose-600">${values.u}</span>`;
+
+      const tUm = document.getElementById('tray-um');
+      tUm.innerHTML = Array.from({ length: values.um }, () => `
+        <div class="w-9 h-9 animate-pop drop-shadow">
+          <svg viewBox="0 0 40 40" class="w-full h-full">
+            <polygon points="10,14 20,8 30,14 20,20" fill="#c084fc" stroke="#6b21a8" stroke-width="1.5"/>
+            <polygon points="10,14 20,20 20,34 10,28" fill="#a855f7" stroke="#6b21a8" stroke-width="1.5"/>
+            <polygon points="20,20 30,14 30,28 20,34" fill="#7e22ce" stroke="#581c87" stroke-width="1.5"/>
+            <text x="20" y="24" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">1k</text>
+          </svg>
+        </div>`).join('');
+
+      const tC = document.getElementById('tray-c');
+      tC.innerHTML = Array.from({ length: values.c }, () => `
+        <div class="w-8 h-8 bg-sky-400 border-2 border-sky-600 rounded-md grid grid-cols-3 grid-rows-3 p-0.5 gap-0.5 animate-pop shadow-sm">
+          ${'<div class="bg-sky-100/80 rounded-[1px]"></div>'.repeat(9)}
+        </div>`).join('');
+
+      const tD = document.getElementById('tray-d');
+      tD.innerHTML = Array.from({ length: values.d }, () => `
+        <div class="w-3 h-12 bg-amber-400 border-2 border-amber-600 rounded flex flex-col justify-between py-0.5 animate-pop shadow-sm">
+          ${'<div class="w-full h-[1px] bg-amber-700/40"></div>'.repeat(6)}
+        </div>`).join('');
+
+      const tU = document.getElementById('tray-u');
+      tU.innerHTML = Array.from({ length: values.u }, () => `
+        <div class="w-4 h-4 bg-rose-500 border-2 border-rose-700 rounded shadow-sm animate-pop"></div>`).join('');
+
+      renderAbacus();
+    }
+
+    window.changePlaceValue = (type, delta) => {
+      if (delta > 0) {
+        values[type] += 1;
+        playBlockSound(type);
+        if (values[type] >= 10) showToast('¡Tenés 10 o más! Podés canjear con ✨', '💡', false);
+      } else if (values[type] > 0) {
+        values[type] -= 1;
+        playBlockSound(type);
+      }
+      renderBlocks();
+    };
+
+    window.setQuickNumber = (n) => {
+      values = {
+        um: Math.floor(n / 1000),
+        c: Math.floor((n % 1000) / 100),
+        d: Math.floor((n % 100) / 10),
+        u: n % 10
+      };
+      playChime();
+      renderBlocks();
+    };
+
+    document.getElementById('btn-clear-blocks').onclick = () => {
+      values = { um: 0, c: 0, d: 0, u: 0 };
+      playBlockSound('um');
+      renderBlocks();
+    };
+
+    document.getElementById('btn-auto-trade').onclick = () => {
+      let traded = false;
+      if (values.u >= 10) { values.d += Math.floor(values.u / 10); values.u %= 10; traded = true; }
+      if (values.d >= 10) { values.c += Math.floor(values.d / 10); values.d %= 10; traded = true; }
+      if (values.c >= 10) { values.um += Math.floor(values.c / 10); values.c %= 10; traded = true; }
+      if (traded) { playChime(); triggerConfetti(); renderBlocks(); showToast('¡Canjeado con éxito!', '✨', true); }
+      else showToast('No hay grupos de 10 para canjear', '💡', false);
+    };
+
+    function renderAbacus() {
+      document.getElementById('abacus-total-display').textContent = totalVal().toLocaleString('es-AR');
+      const rods = [
+        { id: 'abacus-rod-um', count: values.um, cls: 'bg-purple-500 border-purple-700', type: 'um' },
+        { id: 'abacus-rod-c',  count: values.c,  cls: 'bg-sky-500 border-sky-700',       type: 'c' },
+        { id: 'abacus-rod-d',  count: values.d,  cls: 'bg-amber-500 border-amber-700',   type: 'd' },
+        { id: 'abacus-rod-u',  count: values.u,  cls: 'bg-rose-500 border-rose-700',     type: 'u' }
+      ];
+      rods.forEach(r => {
+        const el = document.getElementById(r.id);
+        el.innerHTML = '';
+        const cap = Math.min(r.count, 9);
+        for (let i = 0; i < cap; i++) {
+          const b = document.createElement('div');
+          b.className = `w-11 h-5 rounded-full border-2 shadow-md ${r.cls} cursor-pointer active:scale-95 flex items-center justify-center`;
+          b.innerHTML = '<div class="w-4 h-1 rounded-full bg-white/50"></div>';
+          b.onclick = () => changePlaceValue(r.type, -1);
+          el.appendChild(b);
+        }
+        if (cap < 9) {
+          const add = document.createElement('button');
+          add.type = 'button';
+          add.className = 'w-8 h-6 rounded-lg bg-white/25 hover:bg-white/40 text-white font-black text-xs mt-1';
+          add.textContent = '+';
+          add.onclick = () => changePlaceValue(r.type, 1);
+          el.appendChild(add);
+        }
+      });
+    }
+
+    /* =========================================================================
+       3. CAJERO NUMÉRICO
+    ========================================================================= */
+    let cashierScore = 0, cashierStreak = 0, targetNum = 2436;
+    let tendered = { um: 0, c: 0, d: 0, u: 0 };
+    const tenderedTotal = () => tendered.um * 1000 + tendered.c * 100 + tendered.d * 10 + tendered.u;
+
+    function newCashierMission() {
+      targetNum = Math.floor(Math.random() * 4500) + 150;
+      document.getElementById('target-number-client').textContent = targetNum.toLocaleString('es-AR');
+      document.getElementById('target-number-words').textContent = `(${numberToWords(targetNum)})`;
+      tendered = { um: 0, c: 0, d: 0, u: 0 };
+      updateCashierUI();
+    }
+
+    function updateCashierUI() {
+      const tot = tenderedTotal();
+      document.getElementById('current-tendered-val').textContent = tot.toLocaleString('es-AR');
+      document.getElementById('count-tender-um').textContent = `Puestos: ${tendered.um}`;
+      document.getElementById('count-tender-c').textContent = `Puestos: ${tendered.c}`;
+      document.getElementById('count-tender-d').textContent = `Puestos: ${tendered.d}`;
+      document.getElementById('count-tender-u').textContent = `Puestos: ${tendered.u}`;
+      const pct = Math.min(100, Math.round((tot / targetNum) * 100));
+      const bar = document.getElementById('cashier-progress');
+      bar.style.width = `${pct}%`;
+      bar.className = tot > targetNum
+        ? 'h-full bg-rose-500 transition-all duration-200'
+        : 'h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-200';
+    }
+
+    window.tenderAdd = (amt) => {
+      if (amt === 1000) tendered.um++;
+      else if (amt === 100) tendered.c++;
+      else if (amt === 10) tendered.d++;
+      else tendered.u++;
+      playBlockSound(amt === 1000 ? 'um' : amt === 100 ? 'c' : amt === 10 ? 'd' : 'u');
+      updateCashierUI();
+    };
+
+    document.getElementById('btn-tender-clear').onclick = () => {
+      tendered = { um: 0, c: 0, d: 0, u: 0 };
+      playBlockSound('u');
+      updateCashierUI();
+    };
+
+    document.getElementById('btn-tender-submit').onclick = () => {
+      const tot = tenderedTotal();
+      if (tot === targetNum) {
+        cashierScore += 15; cashierStreak++;
+        document.getElementById('cashier-score').textContent = cashierScore;
+        document.getElementById('cashier-streak').textContent = `⭐ ${cashierStreak}`;
+        playChime(); triggerConfetti();
+        showToast('¡Exacto! +15 puntos', '🎉', true);
+        setTimeout(newCashierMission, 1200);
+      } else {
+        cashierStreak = 0;
+        document.getElementById('cashier-streak').textContent = '⭐ 0';
+        playBlockSound('um');
+        showToast(tot < targetNum ? 'Todavía falta un poquito' : 'Te pasaste, limpiá y probá', '💡', false);
+      }
+    };
+
+    /* =========================================================================
+       4. PESTAÑAS, SONIDO Y CONFETI
+    ========================================================================= */
+    const tabs = [
+      { btn: document.getElementById('tab-blocks'), view: document.getElementById('view-blocks'), act: 'bg-indigo-500 border-indigo-700' },
+      { btn: document.getElementById('tab-abacus'), view: document.getElementById('view-abacus'), act: 'bg-amber-500 border-amber-700' },
+      { btn: document.getElementById('tab-cashier'), view: document.getElementById('view-cashier'), act: 'bg-emerald-500 border-emerald-700' }
+    ];
+
+    tabs.forEach((t, idx) => {
+      t.btn.onclick = () => {
+        tabs.forEach((o, j) => {
+          o.view.classList.toggle('hidden', j !== idx);
+          o.btn.className = j === idx
+            ? `btn-toy py-1.5 px-1.5 rounded-xl font-kids text-xs sm:text-sm font-bold transition-all text-white border-b-4 shadow flex items-center justify-center gap-1 ${o.act}`
+            : 'btn-toy py-1.5 px-1.5 rounded-xl font-kids text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1';
+        });
+        if (idx === 1) renderAbacus();
+      };
+    });
+
+    document.getElementById('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔', true);
+    };
+
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+    window.addEventListener('resize', resize); resize();
+
+    function triggerConfetti() {
+      const colors = ['#9333ea', '#0284c7', '#f59e0b', '#f43f5e', '#10b981'];
+      for (let i = 0; i < 45; i++) {
+        particles.push({
+          x: canvas.width / 2, y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 5, color: colors[i % colors.length],
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, opacity: 1
+        });
+      }
+    }
+
+    function animate() {
+      if (particles.length > 0) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { particles.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = p.opacity;
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = () => {
+      renderBlocks();
+      newCashierMission();
+      animate();
+    };
+  </script>
+</body>
+</html>

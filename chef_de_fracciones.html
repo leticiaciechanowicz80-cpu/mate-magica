@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Chef de Fracciones • Laboratorio Matemático</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      font-family: 'Fredoka', cursive, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .btn-bouncy {
+      transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+    .btn-bouncy:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(3deg); }
+    }
+    .animate-float {
+      animation: floaty 3.2s ease-in-out infinite;
+    }
+
+    .slice-path {
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.18s ease;
+      transform-origin: 160px 160px;
+    }
+    .slice-path:hover {
+      filter: brightness(1.06);
+    }
+
+    input[type="range"].kids-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].kids-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 4px solid currentColor;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-amber-100 via-sky-100 to-indigo-100 h-[100dvh] text-slate-800 flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+
+  <!-- ENCABEZADO COMPACTO -->
+  <header class="w-full max-w-4xl mx-auto flex items-center justify-between bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-sm border-2 border-amber-200 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-amber-400 flex items-center justify-center text-xl shadow-inner animate-float shrink-0">
+        🍕
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-lg font-bold text-amber-950 leading-tight truncate">Chef de Fracciones</h1>
+        <p class="hidden sm:block text-[11px] text-amber-700 font-semibold truncate">¡Aprendé jugando con pizza y chocolate!</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-sound" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold text-sm flex items-center justify-center active:scale-95" title="Activar/Desactivar Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center px-2.5 py-1 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-xl text-[11px] font-bold">
+        ⭐ 1° a 6°
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL SIN SCROLL -->
+  <main class="w-full max-w-4xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/85 backdrop-blur-sm rounded-2xl border-2 border-indigo-100 shadow-sm shrink-0">
+      <button id="tab-pizza" type="button" class="tab-btn py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all bg-amber-500 text-white shadow flex items-center justify-center gap-1">
+        <span>🍕</span> <span class="truncate">Pizza</span>
+      </button>
+      <button id="tab-chocolate" type="button" class="tab-btn py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-amber-100 flex items-center justify-center gap-1">
+        <span>🍫</span> <span class="truncate">Barras</span>
+      </button>
+      <button id="tab-game" type="button" class="tab-btn py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-amber-100 flex items-center justify-center gap-1">
+        <span>👾</span> <span class="truncate">Monstruo</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         VISTA 1: PIZZA TÁCTIL
+    ========================================================================= -->
+    <section id="view-pizza" class="bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-amber-200 flex-1 min-h-0 flex flex-col md:flex-row items-center justify-between gap-2 sm:gap-4 overflow-hidden">
+
+      <!-- Pizza SVG interactiva (flexible sin recortar) -->
+      <div class="flex flex-col items-center justify-center flex-1 min-h-0 w-full md:w-auto">
+        <div class="relative w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full bg-slate-200 border-4 border-slate-300 shadow-inner"></div>
+          <svg id="pizza-svg" viewBox="0 0 320 320" class="w-full h-full relative z-10 drop-shadow-md"></svg>
+        </div>
+        <span class="mt-1 text-[10px] sm:text-xs text-slate-500 font-bold bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+          👆 Tocá una porción para comer o poner
+        </span>
+      </div>
+
+      <!-- Panel de control y lectura -->
+      <div class="w-full md:w-[50%] flex flex-col gap-2 shrink-0">
+
+        <!-- Tarjeta de fracción -->
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl px-3 py-2 flex items-center justify-around shadow-sm">
+          <div class="text-center">
+            <span class="text-[9px] uppercase font-bold text-amber-800 block leading-none mb-0.5">Fracción</span>
+            <div class="inline-flex flex-col items-center">
+              <span id="num-display" class="text-2xl sm:text-3xl font-black text-rose-500 leading-none">3</span>
+              <div class="w-10 sm:w-12 h-1 bg-amber-900 rounded-full my-0.5"></div>
+              <span id="den-display" class="text-2xl sm:text-3xl font-black text-indigo-600 leading-none">6</span>
+            </div>
+          </div>
+
+          <div class="h-12 w-0.5 bg-amber-200"></div>
+
+          <div class="text-center space-y-1">
+            <span class="text-[9px] uppercase font-bold text-slate-500 block leading-none">Se lee:</span>
+            <div id="fraction-name" class="text-sm sm:text-lg font-black text-amber-900 capitalize leading-tight">Tres sextos</div>
+            <div class="flex items-center justify-center gap-1.5 text-[10px] sm:text-xs font-bold">
+              <span id="val-percent" class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md">50%</span>
+              <span id="val-decimal" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">0.50</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Denominador -->
+        <div class="bg-slate-50 px-3 py-2 rounded-2xl border-2 border-slate-200 space-y-1.5">
+          <div class="flex justify-between items-center text-[11px] sm:text-xs font-bold text-slate-700">
+            <span>🔪 Partes (Denominador):</span>
+            <span id="label-den-slices" class="font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-200">6 partes</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-sub-slice" type="button" class="btn-bouncy w-9 h-9 bg-rose-500 hover:bg-rose-600 text-white text-xl font-bold rounded-xl flex items-center justify-center shrink-0">−</button>
+            <input id="slider-den" type="range" min="1" max="12" value="6" class="kids-slider w-full bg-indigo-200 text-indigo-600">
+            <button id="btn-add-slice" type="button" class="btn-bouncy w-9 h-9 bg-emerald-500 hover:bg-emerald-600 text-white text-xl font-bold rounded-xl flex items-center justify-center shrink-0">+</button>
+          </div>
+        </div>
+
+        <!-- Acciones rápidas -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-eat-all" type="button" class="btn-bouncy py-2 px-2 rounded-xl bg-orange-400 hover:bg-orange-500 text-white font-bold text-xs flex items-center justify-center gap-1">
+            <span>🍽️</span> Vaciar (0)
+          </button>
+          <button id="btn-fill-all" type="button" class="btn-bouncy py-2 px-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs flex items-center justify-center gap-1">
+            <span>✨</span> Llenar (n/n)
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         VISTA 2: BARRAS DE CHOCOLATE (Equivalencias)
+    ========================================================================= -->
+    <section id="view-chocolate" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-amber-200 flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="text-center shrink-0">
+        <h2 class="text-sm sm:text-lg font-bold text-amber-950">¿Fracciones que valen lo mismo?</h2>
+        <p class="text-[11px] sm:text-xs text-slate-500">Tocá los cuadraditos para comparar las dos barras.</p>
+      </div>
+
+      <!-- Barra 1 -->
+      <div class="bg-amber-50 p-2.5 sm:p-3 rounded-2xl border-2 border-amber-300 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase text-amber-800">🍫 Superior</span>
+          <span id="bar1-fraction-text" class="text-xs sm:text-sm font-black text-amber-900 bg-white px-2 py-0.5 rounded-lg border border-amber-300">1 / 2</span>
+        </div>
+        <div id="bar1-container" class="h-12 sm:h-14 w-full bg-amber-950/15 rounded-xl p-1 flex gap-1 border-2 border-amber-900/30"></div>
+        <div class="flex items-center justify-between gap-2 text-[11px]">
+          <span class="font-bold text-slate-600">Cortar en:</span>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="setBarDen(1, 2)" class="px-2.5 py-1 bg-white border border-amber-300 hover:bg-amber-100 rounded-lg font-bold text-amber-900">2</button>
+            <button type="button" onclick="setBarDen(1, 3)" class="px-2.5 py-1 bg-white border border-amber-300 hover:bg-amber-100 rounded-lg font-bold text-amber-900">3</button>
+            <button type="button" onclick="setBarDen(1, 4)" class="px-2.5 py-1 bg-white border border-amber-300 hover:bg-amber-100 rounded-lg font-bold text-amber-900">4</button>
+            <button type="button" onclick="setBarDen(1, 6)" class="px-2.5 py-1 bg-white border border-amber-300 hover:bg-amber-100 rounded-lg font-bold text-amber-900">6</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra 2 -->
+      <div class="bg-sky-50 p-2.5 sm:p-3 rounded-2xl border-2 border-sky-300 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase text-sky-800">🍫 Inferior</span>
+          <span id="bar2-fraction-text" class="text-xs sm:text-sm font-black text-sky-900 bg-white px-2 py-0.5 rounded-lg border border-sky-300">2 / 4</span>
+        </div>
+        <div id="bar2-container" class="h-12 sm:h-14 w-full bg-amber-950/15 rounded-xl p-1 flex gap-1 border-2 border-amber-900/30"></div>
+        <div class="flex items-center justify-between gap-2 text-[11px]">
+          <span class="font-bold text-slate-600">Cortar en:</span>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="setBarDen(2, 4)" class="px-2.5 py-1 bg-white border border-sky-300 hover:bg-sky-100 rounded-lg font-bold text-sky-900">4</button>
+            <button type="button" onclick="setBarDen(2, 6)" class="px-2.5 py-1 bg-white border border-sky-300 hover:bg-sky-100 rounded-lg font-bold text-sky-900">6</button>
+            <button type="button" onclick="setBarDen(2, 8)" class="px-2.5 py-1 bg-white border border-sky-300 hover:bg-sky-100 rounded-lg font-bold text-sky-900">8</button>
+            <button type="button" onclick="setBarDen(2, 12)" class="px-2.5 py-1 bg-white border border-sky-300 hover:bg-sky-100 rounded-lg font-bold text-sky-900">12</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resultado -->
+      <div id="equivalent-banner" class="p-2.5 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-center flex items-center justify-center gap-2 shrink-0">
+        <span class="text-xl">🎉</span>
+        <span class="text-xs sm:text-sm font-bold text-emerald-900">¡Son exactamente equivalentes!</span>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         VISTA 3: MISIÓN MONSTRUO
+    ========================================================================= -->
+    <section id="view-game" class="hidden bg-white/95 rounded-3xl p-2.5 sm:p-4 shadow-xl border-4 border-amber-200 flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <!-- Marcador -->
+      <div class="flex items-center justify-between bg-purple-50 px-3 py-1.5 rounded-2xl border-2 border-purple-200 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">👾</span>
+          <div>
+            <div class="text-xs font-bold text-purple-900 leading-tight">Monstruito Glotón</div>
+            <div class="text-[10px] text-purple-600">¡Servile la orden exacta!</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-purple-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Pts</span>
+            <span id="game-score" class="text-base font-black text-purple-700 leading-none">0</span>
+          </div>
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center">
+            <span class="text-[8px] uppercase font-bold text-slate-400 block leading-none">Racha</span>
+            <span id="game-streak" class="text-base font-black text-amber-500 leading-none">⭐0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pedido del monstruo -->
+      <div class="bg-amber-50 px-3 py-2 rounded-2xl border-2 border-amber-300 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-full bg-purple-200 border-2 border-purple-400 flex items-center justify-center text-2xl shrink-0">😋</div>
+          <p class="text-[11px] sm:text-xs text-amber-950 font-bold leading-tight">Quiero exactamente:</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-white px-3 py-1 rounded-xl border-2 border-purple-400 shadow-sm shrink-0">
+          <span id="target-fraction-text" class="text-lg sm:text-2xl font-black text-purple-700">3 / 4</span>
+          <span id="target-name-text" class="hidden sm:inline text-xs font-bold text-slate-600">(Tres cuartos)</span>
+        </div>
+      </div>
+
+      <!-- Pizza de respuesta + botones -->
+      <div class="flex-1 min-h-0 flex flex-col md:flex-row items-center justify-center gap-2 sm:gap-5">
+        <div class="flex flex-col items-center">
+          <svg id="game-pizza-svg" viewBox="0 0 320 320" class="w-44 h-44 sm:w-56 sm:h-56 drop-shadow-md cursor-pointer"></svg>
+        </div>
+
+        <div class="w-full md:w-[46%] space-y-2 shrink-0">
+          <div class="bg-slate-50 px-3 py-2 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[9px] uppercase font-bold text-slate-400 block leading-none">Tu pizza:</span>
+              <span id="game-current-frac" class="text-xl font-black text-indigo-600 leading-tight">0 / 4</span>
+            </div>
+            <span id="game-hint" class="text-[11px] font-bold text-slate-500 text-right">Te faltan rebanadas</span>
+          </div>
+
+          <button id="btn-submit-order" type="button" class="btn-bouncy w-full py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm sm:text-base shadow-lg flex items-center justify-center gap-1.5">
+            <span>✨</span> ¡Entregar Orden!
+          </button>
+
+          <button id="btn-next-order" type="button" class="w-full py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs">
+            Otra orden ➡️
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-4 py-2 rounded-2xl bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border border-slate-700 whitespace-nowrap">
+      <span id="toast-emoji">🎉</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playChompSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.11);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.11);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.12);
+      } catch (e) {}
+    }
+
+    function playSuccessSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        [440, 554.37, 659.25, 880].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const t = audioCtx.currentTime + idx * 0.07;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.2, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.3);
+        });
+      } catch (e) {}
+    }
+
+    function playErrorSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.linearRampToValueAtTime(130, now + 0.18);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.2);
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', isSuccess = true) {
+      const toast = document.getElementById('toast-msg');
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+
+      box.className = isSuccess
+        ? 'px-4 py-2 rounded-2xl bg-emerald-900 text-emerald-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-emerald-400 whitespace-nowrap'
+        : 'px-4 py-2 rounded-2xl bg-rose-900 text-rose-100 font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2 border-2 border-rose-400 whitespace-nowrap';
+
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 2200);
+    }
+
+    function getFractionName(num, den) {
+      if (num === 0) return 'Cero porciones';
+      if (num === den) return num === 1 ? 'Un entero' : 'Entero completo';
+      const numWords = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'];
+      const denSing = ['', 'entero', 'medio', 'tercio', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo', 'noveno', 'décimo', 'onceavo', 'doceavo'];
+      const denPlur = ['', 'enteros', 'medios', 'tercios', 'cuartos', 'quintos', 'sextos', 'séptimos', 'octavos', 'novenos', 'décimos', 'onceavos', 'doceavos'];
+      return `${numWords[num] || num} ${(num === 1 ? denSing[den] : denPlur[den]) || 'partes'}`;
+    }
+
+    let currentDenominator = 6;
+    let selectedSlices = [true, true, true, false, false, false];
+
+    function renderPizza(svgElem, den, activeList, clickCallback) {
+      svgElem.innerHTML = '';
+      const cx = 160, cy = 160, r = 135, crustR = 145;
+      const angleStep = (2 * Math.PI) / den;
+
+      const baseCrust = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      baseCrust.setAttribute('cx', cx); baseCrust.setAttribute('cy', cy); baseCrust.setAttribute('r', crustR);
+      baseCrust.setAttribute('fill', '#e09848'); baseCrust.setAttribute('stroke', '#b86d24'); baseCrust.setAttribute('stroke-width', '4');
+      svgElem.appendChild(baseCrust);
+
+      if (den === 1) {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.style.cursor = 'pointer';
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r);
+        c.setAttribute('fill', activeList[0] ? '#f59e0b' : '#f8fafc');
+        c.setAttribute('stroke', '#d97706'); c.setAttribute('stroke-width', '3');
+        g.appendChild(c);
+        if (activeList[0]) {
+          [[cx - 40, cy - 30], [cx + 40, cy - 20], [cx, cy + 50], [cx - 20, cy + 20], [cx + 30, cy + 30]].forEach(([sx, sy]) => {
+            const p = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            p.setAttribute('cx', sx); p.setAttribute('cy', sy); p.setAttribute('r', '13'); p.setAttribute('fill', '#dc2626');
+            g.appendChild(p);
+          });
+        }
+        g.onclick = () => clickCallback && clickCallback(0);
+        svgElem.appendChild(g);
+        return;
+      }
+
+      for (let i = 0; i < den; i++) {
+        const startAngle = i * angleStep - Math.PI / 2;
+        const endAngle = (i + 1) * angleStep - Math.PI / 2;
+        const x1 = cx + r * Math.cos(startAngle), y1 = cy + r * Math.sin(startAngle);
+        const x2 = cx + r * Math.cos(endAngle), y2 = cy + r * Math.sin(endAngle);
+        const largeArc = angleStep > Math.PI ? 1 : 0;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'slice-path');
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`);
+        path.setAttribute('fill', activeList[i] ? '#f59e0b' : '#f1f5f9');
+        path.setAttribute('stroke', '#b45309'); path.setAttribute('stroke-width', '2.5');
+        g.appendChild(path);
+
+        if (activeList[i]) {
+          const mid = startAngle + angleStep / 2;
+          const px = cx + r * 0.65 * Math.cos(mid), py = cy + r * 0.65 * Math.sin(mid);
+          const pep = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pep.setAttribute('cx', px); pep.setAttribute('cy', py);
+          pep.setAttribute('r', den > 8 ? '8' : '11');
+          pep.setAttribute('fill', '#dc2626'); pep.setAttribute('stroke', '#991b1b'); pep.setAttribute('stroke-width', '1.5');
+          g.appendChild(pep);
+
+          const herb = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          herb.setAttribute('cx', px + 6); herb.setAttribute('cy', py - 6); herb.setAttribute('r', '3'); herb.setAttribute('fill', '#16a34a');
+          g.appendChild(herb);
+        }
+
+        g.onclick = () => clickCallback && clickCallback(i);
+        svgElem.appendChild(g);
+      }
+    }
+
+    function updatePizzaMath() {
+      const activeCount = selectedSlices.filter(Boolean).length;
+      document.getElementById('num-display').textContent = activeCount;
+      document.getElementById('den-display').textContent = currentDenominator;
+      document.getElementById('label-den-slices').textContent = `${currentDenominator} partes`;
+      document.getElementById('fraction-name').textContent = getFractionName(activeCount, currentDenominator);
+      const dec = activeCount / currentDenominator;
+      document.getElementById('val-decimal').textContent = dec.toFixed(2);
+      document.getElementById('val-percent').textContent = Math.round(dec * 100) + '%';
+
+      renderPizza(document.getElementById('pizza-svg'), currentDenominator, selectedSlices, (i) => {
+        selectedSlices[i] = !selectedSlices[i];
+        playChompSound();
+        updatePizzaMath();
+      });
+    }
+
+    function setDenominator(newDen) {
+      if (newDen < 1 || newDen > 12) return;
+      const ratio = selectedSlices.filter(Boolean).length / selectedSlices.length;
+      const newCount = Math.round(ratio * newDen);
+      currentDenominator = newDen;
+      document.getElementById('slider-den').value = newDen;
+      selectedSlices = Array.from({ length: newDen }, (_, i) => i < newCount);
+      playChompSound();
+      updatePizzaMath();
+    }
+
+    document.getElementById('slider-den').addEventListener('input', (e) => setDenominator(+e.target.value));
+    document.getElementById('btn-add-slice').onclick = () => setDenominator(currentDenominator + 1);
+    document.getElementById('btn-sub-slice').onclick = () => setDenominator(currentDenominator - 1);
+    document.getElementById('btn-eat-all').onclick = () => { selectedSlices = selectedSlices.map(() => false); playChompSound(); updatePizzaMath(); showToast('¡Todo comido! 0 porciones', '😋'); };
+    document.getElementById('btn-fill-all').onclick = () => { selectedSlices = selectedSlices.map(() => true); playSuccessSound(); updatePizzaMath(); showToast('¡Pizza completa!', '🍕'); };
+
+    let bar1State = { num: 1, den: 2 };
+    let bar2State = { num: 2, den: 4 };
+
+    function renderChocolateBars() {
+      const renderBar = (containerId, textId, state, inactiveCls) => {
+        const box = document.getElementById(containerId);
+        box.innerHTML = '';
+        document.getElementById(textId).textContent = `${state.num} / ${state.den} (${getFractionName(state.num, state.den)})`;
+        for (let i = 0; i < state.den; i++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const active = i < state.num;
+          b.className = `flex-1 h-full rounded-lg transition-all font-bold text-[10px] sm:text-xs flex items-center justify-center border-2 ${
+            active ? 'bg-amber-800 text-amber-100 border-amber-950 shadow' : `${inactiveCls} border-dashed`
+          }`;
+          b.textContent = `1/${state.den}`;
+          b.onclick = () => { state.num = (i + 1 === state.num) ? i : i + 1; playChompSound(); renderChocolateBars(); };
+          box.appendChild(b);
+        }
+      };
+
+      renderBar('bar1-container', 'bar1-fraction-text', bar1State, 'bg-amber-100 text-amber-800/40 border-amber-300');
+      renderBar('bar2-container', 'bar2-fraction-text', bar2State, 'bg-sky-100 text-sky-800/40 border-sky-300');
+
+      const v1 = bar1State.num / bar1State.den, v2 = bar2State.num / bar2State.den;
+      const banner = document.getElementById('equivalent-banner');
+      if (Math.abs(v1 - v2) < 0.0001) {
+        banner.className = 'p-2.5 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-center flex items-center justify-center gap-2 shrink-0';
+        banner.innerHTML = '<span class="text-xl">🎉</span><span class="text-xs sm:text-sm font-bold text-emerald-900">¡Son exactamente equivalentes!</span>';
+      } else if (v1 > v2) {
+        banner.className = 'p-2.5 rounded-2xl bg-amber-100 border-2 border-amber-400 text-center flex items-center justify-center gap-2 shrink-0';
+        banner.innerHTML = `<span class="text-xl">🍫</span><span class="text-xs sm:text-sm font-bold text-amber-900">La superior (${bar1State.num}/${bar1State.den}) es MAYOR.</span>`;
+      } else {
+        banner.className = 'p-2.5 rounded-2xl bg-sky-100 border-2 border-sky-400 text-center flex items-center justify-center gap-2 shrink-0';
+        banner.innerHTML = `<span class="text-xl">🍫</span><span class="text-xs sm:text-sm font-bold text-sky-900">La inferior (${bar2State.num}/${bar2State.den}) es MAYOR.</span>`;
+      }
+    }
+
+    window.setBarDen = (bar, den) => {
+      const s = bar === 1 ? bar1State : bar2State;
+      s.den = den; s.num = Math.min(s.num, den);
+      playChompSound(); renderChocolateBars();
+    };
+
+    const challengesPool = [{ num: 1, den: 2 }, { num: 2, den: 3 }, { num: 3, den: 4 }, { num: 1, den: 4 }, { num: 4, den: 6 }, { num: 3, den: 8 }, { num: 5, den: 8 }, { num: 2, den: 5 }];
+    let targetNum = 3, targetDen = 4, gameSlices = [false, false, false, false], gameScore = 0, gameStreak = 0;
+
+    function generateNewChallenge() {
+      const c = challengesPool[Math.floor(Math.random() * challengesPool.length)];
+      targetNum = c.num; targetDen = c.den;
+      gameSlices = new Array(targetDen).fill(false);
+      document.getElementById('target-fraction-text').textContent = `${targetNum} / ${targetDen}`;
+      document.getElementById('target-name-text').textContent = `(${getFractionName(targetNum, targetDen)})`;
+      updateGameView();
+    }
+
+    function updateGameView() {
+      const count = gameSlices.filter(Boolean).length;
+      document.getElementById('game-current-frac').textContent = `${count} / ${targetDen}`;
+      const hint = document.getElementById('game-hint');
+      if (count === targetNum) { hint.textContent = '¡Listo para entregar!'; hint.className = 'text-[11px] font-bold text-emerald-600 text-right'; }
+      else if (count < targetNum) { hint.textContent = `Faltan ${targetNum - count}`; hint.className = 'text-[11px] font-bold text-slate-500 text-right'; }
+      else { hint.textContent = `Sobran ${count - targetNum}`; hint.className = 'text-[11px] font-bold text-rose-500 text-right'; }
+
+      renderPizza(document.getElementById('game-pizza-svg'), targetDen, gameSlices, (i) => {
+        gameSlices[i] = !gameSlices[i];
+        playChompSound();
+        updateGameView();
+      });
+    }
+
+    document.getElementById('btn-submit-order').onclick = () => {
+      if (gameSlices.filter(Boolean).length === targetNum) {
+        gameScore += 10; gameStreak++;
+        document.getElementById('game-score').textContent = gameScore;
+        document.getElementById('game-streak').textContent = `⭐${gameStreak}`;
+        playSuccessSound(); triggerConfetti();
+        showToast('¡Delicioso! +10 pts', '⭐', true);
+        setTimeout(generateNewChallenge, 1100);
+      } else {
+        gameStreak = 0;
+        document.getElementById('game-streak').textContent = '⭐0';
+        playErrorSound();
+        showToast(`Pedía ${targetNum}/${targetDen}. ¡Probá otra vez!`, '💡', false);
+      }
+    };
+    document.getElementById('btn-next-order').onclick = generateNewChallenge;
+
+    const tabs = [
+      { btn: document.getElementById('tab-pizza'), view: document.getElementById('view-pizza'), act: 'bg-amber-500' },
+      { btn: document.getElementById('tab-chocolate'), view: document.getElementById('view-chocolate'), act: 'bg-amber-700' },
+      { btn: document.getElementById('tab-game'), view: document.getElementById('view-game'), act: 'bg-purple-600' }
+    ];
+
+    tabs.forEach((t, idx) => {
+      t.btn.onclick = () => {
+        tabs.forEach((o, j) => {
+          o.view.classList.toggle('hidden', j !== idx);
+          o.btn.className = j === idx
+            ? `tab-btn py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-white shadow flex items-center justify-center gap-1 ${o.act}`
+            : 'tab-btn py-1.5 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:bg-amber-100 flex items-center justify-center gap-1';
+        });
+        if (idx === 1) renderChocolateBars();
+      };
+    });
+
+    document.getElementById('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔');
+    };
+
+    const confCanvas = document.getElementById('confetti-canvas');
+    const confCtx = confCanvas.getContext('2d');
+    let particles = [];
+    const resizeConf = () => { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; };
+    window.addEventListener('resize', resizeConf); resizeConf();
+
+    function triggerConfetti() {
+      const colors = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'];
+      for (let i = 0; i < 50; i++) {
+        particles.push({
+          x: confCanvas.width / 2, y: confCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 4, color: colors[i % colors.length],
+          rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, opacity: 1
+        });
+      }
+    }
+
+    function animateConf() {
+      if (particles.length > 0) {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += p.vRot; p.opacity -= 0.016;
+          if (p.opacity <= 0) { particles.splice(i, 1); continue; }
+          confCtx.save();
+          confCtx.globalAlpha = p.opacity;
+          confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180);
+          confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          confCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateConf);
+    }
+    animateConf();
+
+    window.onload = () => {
+      updatePizzaMath();
+      renderChocolateBars();
+      generateNewChallenge();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>El Cocodrilo Glotón • Mayor, Menor e Igual</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      background-color: #d9f99d;
+      background-image:
+        radial-gradient(circle at 12% 16%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 26%),
+        radial-gradient(circle at 88% 14%, rgba(167, 243, 208, 0.7) 0%, rgba(167, 243, 208, 0) 28%),
+        radial-gradient(rgba(255, 255, 255, 0.5) 2px, transparent 2px),
+        linear-gradient(180deg, #bef264 0%, #a7f3d0 52%, #7dd3fc 100%);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
+      height: 100dvh;
+      margin: 0;
+      color: #14532d;
+      overflow: hidden;
+    }
+
+    .font-kids {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+
+    /* Botones táctiles con volumen 3D */
+    .btn-toy {
+      transition: transform 0.13s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-toy:hover { filter: brightness(1.04); transform: translateY(-2px); }
+    .btn-toy:active { transform: translateY(3px) scale(0.96); }
+
+    /* Animaciones suaves */
+    @keyframes popIn {
+      0% { transform: scale(0.45) rotate(-6deg); opacity: 0; }
+      75% { transform: scale(1.12) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .float-slow {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    @keyframes chompIdle {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.06) rotate(-3deg); }
+    }
+    .croc-idle {
+      animation: chompIdle 2.2s ease-in-out infinite;
+    }
+
+    @keyframes waterShimmer {
+      0%, 100% { opacity: 0.45; transform: translateX(0); }
+      50% { opacity: 0.85; transform: translateX(8px); }
+    }
+    .water-wave {
+      animation: waterShimmer 3.6s ease-in-out infinite;
+    }
+
+    /* Sliders personalizados */
+    input[type="range"].kids-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].kids-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 4px solid currentColor;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    /* Barra de decena visual */
+    .ten-rod {
+      width: 14px;
+      height: 44px;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2px;
+    }
+    .ten-rod-seg {
+      width: 100%;
+      height: 3px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="flex flex-col p-2 sm:p-3 h-[100dvh] gap-2 overflow-hidden">
+
+  <!-- ENCABEZADO SUPERIOR COMPACTO -->
+  <header class="w-full max-w-4xl mx-auto bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-[1.4rem] shadow-md border-4 border-white border-b-emerald-300 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="croc-idle w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 border-2 border-white shadow flex items-center justify-center text-xl sm:text-2xl shrink-0">
+        🐊
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-kids text-base sm:text-xl font-bold text-emerald-950 leading-tight truncate">
+          El Cocodrilo Glotón
+        </h1>
+        <p class="hidden sm:block text-[11px] font-extrabold text-emerald-700 truncate">
+          Mayor que (&gt;) • Menor que (&lt;) • Igual (=)
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-sound" type="button" class="btn-toy w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-100 border-2 border-amber-300 border-b-4 border-b-amber-400 text-sm sm:text-base flex items-center justify-center shadow-sm" title="Activar o silenciar sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div class="hidden sm:flex items-center gap-1 px-2.5 py-1 bg-emerald-100 border-2 border-emerald-300 text-emerald-900 rounded-xl text-[11px] font-black">
+        <span>⭐</span> 1° y 2°
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL SIN SCROLL -->
+  <main class="w-full max-w-4xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
+
+    <!-- PESTAÑAS DE NAVEGACIÓN -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/90 backdrop-blur-sm rounded-[1.2rem] border-2 border-white shadow-sm shrink-0">
+      <button id="tab-pond" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold transition-all bg-emerald-500 text-white border-b-4 border-emerald-700 shadow flex items-center justify-center gap-1">
+        <span>🏝️</span> <span class="truncate">Laguna</span>
+      </button>
+      <button id="tab-lab" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>🔢</span> <span class="truncate">Compara</span>
+      </button>
+      <button id="tab-quiz" type="button" class="btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1">
+        <span>🏆</span> <span class="truncate">Reto</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         VISTA 1: LA LAGUNA DE LOS PECES (Sin scroll)
+    ========================================================================= -->
+    <section id="view-pond" class="bg-white/95 rounded-[1.6rem] p-2 sm:p-3.5 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <!-- Regla visual y Ecuación Activa -->
+      <div class="bg-gradient-to-r from-emerald-50 via-lime-50 to-sky-50 px-2.5 py-1.5 rounded-2xl border-2 border-emerald-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 border-2 border-white shadow flex items-center justify-center text-lg shrink-0">
+            💡
+          </div>
+          <h2 class="font-kids text-[11px] sm:text-sm font-bold text-emerald-950 leading-tight truncate">
+            ¡Tito come donde hay <span class="text-emerald-600 underline decoration-amber-400 decoration-2">MÁS</span>!
+          </h2>
+        </div>
+
+        <div class="bg-white px-3 py-0.5 rounded-xl border-2 border-emerald-300 shadow-inner text-center shrink-0">
+          <span id="pond-math-equation" class="font-kids text-xl sm:text-2xl font-bold text-emerald-900 tracking-wider leading-none">5 &gt; 3</span>
+        </div>
+      </div>
+
+      <!-- Escenario de la Laguna -->
+      <div class="relative overflow-hidden bg-gradient-to-b from-sky-300 via-sky-200 to-teal-300 rounded-[1.4rem] p-2 sm:p-3 border-4 border-sky-400 shadow-inner flex-1 min-h-0 flex flex-col justify-between gap-2">
+
+        <!-- Onditas de agua decorativas -->
+        <svg class="water-wave absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M20 265 Q 80 250, 140 265 T 260 265" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+          <path d="M350 250 Q 420 235, 490 250 T 590 250" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+        </svg>
+
+        <!-- Cocodrilo Tito centrado arriba en móvil / en el medio en PC -->
+        <div class="relative z-10 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2 flex-1 min-h-0">
+
+          <!-- ISLAS LADO A LADO EN MÓVIL -->
+          <div class="grid grid-cols-2 sm:contents gap-2 w-full flex-1 min-h-0">
+
+            <!-- ISLA IZQUIERDA -->
+            <div class="sm:w-[36%] bg-white/95 rounded-[1.3rem] p-2 border-3 border-emerald-300 shadow-md flex flex-col items-center justify-between min-h-0 order-1">
+              <div class="w-full flex items-center justify-between border-b border-emerald-100 pb-1 shrink-0">
+                <span class="text-[10px] font-black uppercase text-emerald-800 truncate">Izquierda</span>
+                <span id="pond-left-count" class="font-kids text-lg font-bold text-white bg-emerald-500 px-2 rounded-lg leading-tight">5</span>
+              </div>
+
+              <div id="pond-left-items" class="flex-1 min-h-0 flex flex-wrap items-center justify-center content-center gap-1 py-1 w-full overflow-hidden"></div>
+
+              <div class="flex items-center gap-1.5 w-full shrink-0">
+                <button type="button" onclick="changePondItem('left', -1)" class="btn-toy flex-1 py-1.5 bg-rose-100 text-rose-700 font-kids font-bold text-xs rounded-xl border border-rose-200 border-b-2 border-b-rose-300">−</button>
+                <button type="button" onclick="changePondItem('left', 1)" class="btn-toy flex-1 py-1.5 bg-emerald-500 text-white font-kids font-bold text-xs rounded-xl border-b-2 border-emerald-700">+</button>
+              </div>
+            </div>
+
+            <!-- ISLA DERECHA -->
+            <div class="sm:w-[36%] bg-white/95 rounded-[1.3rem] p-2 border-3 border-sky-300 shadow-md flex flex-col items-center justify-between min-h-0 order-3">
+              <div class="w-full flex items-center justify-between border-b border-sky-100 pb-1 shrink-0">
+                <span class="text-[10px] font-black uppercase text-sky-800 truncate">Derecha</span>
+                <span id="pond-right-count" class="font-kids text-lg font-bold text-white bg-sky-500 px-2 rounded-lg leading-tight">3</span>
+              </div>
+
+              <div id="pond-right-items" class="flex-1 min-h-0 flex flex-wrap items-center justify-center content-center gap-1 py-1 w-full overflow-hidden"></div>
+
+              <div class="flex items-center gap-1.5 w-full shrink-0">
+                <button type="button" onclick="changePondItem('right', -1)" class="btn-toy flex-1 py-1.5 bg-rose-100 text-rose-700 font-kids font-bold text-xs rounded-xl border border-rose-200 border-b-2 border-b-rose-300">−</button>
+                <button type="button" onclick="changePondItem('right', 1)" class="btn-toy flex-1 py-1.5 bg-sky-500 text-white font-kids font-bold text-xs rounded-xl border-b-2 border-sky-700">+</button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- COCODRILO TITO CENTRAL -->
+          <div class="flex flex-col items-center justify-center shrink-0 sm:w-[24%] order-first sm:order-2">
+            <div id="croc-stage" class="float-slow flex items-center justify-center scale-90 sm:scale-100"></div>
+            <div id="croc-verdict-label" class="text-[11px] font-black text-emerald-950 bg-white/95 px-3 py-0.5 rounded-full border-2 border-emerald-300 shadow text-center leading-tight">
+              5 es MAYOR que 3
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Selector de comida compacto -->
+      <div class="flex items-center justify-between gap-2 shrink-0 overflow-x-auto no-scrollbar">
+        <span class="hidden sm:inline text-[11px] font-black uppercase text-slate-400 shrink-0">Comida:</span>
+        <div class="flex items-center gap-1.5 w-full sm:w-auto justify-center" id="food-buttons">
+          <button type="button" data-food="🐟" onclick="changePondFood('🐟')" class="food-btn btn-toy py-1 px-2.5 rounded-xl bg-sky-100 border-2 border-sky-400 text-xs font-black text-sky-900 shrink-0">🐟 Peces</button>
+          <button type="button" data-food="🥩" onclick="changePondFood('🥩')" class="food-btn btn-toy py-1 px-2.5 rounded-xl bg-white border-2 border-slate-200 text-xs font-black text-slate-700 shrink-0">🥩 Carne</button>
+          <button type="button" data-food="🍉" onclick="changePondFood('🍉')" class="food-btn btn-toy py-1 px-2.5 rounded-xl bg-white border-2 border-slate-200 text-xs font-black text-slate-700 shrink-0">🍉 Sandía</button>
+          <button type="button" data-food="🦆" onclick="changePondFood('🦆')" class="food-btn btn-toy py-1 px-2.5 rounded-xl bg-white border-2 border-slate-200 text-xs font-black text-slate-700 shrink-0">🦆 Pato</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 2: LABORATORIO DE NÚMEROS (Sin scroll)
+    ========================================================================= -->
+    <section id="view-lab" class="hidden bg-white/95 rounded-[1.6rem] p-2.5 sm:p-4 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <div class="bg-gradient-to-r from-amber-50 via-yellow-50 to-lime-50 px-3 py-2 rounded-2xl border-2 border-amber-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 border-2 border-white shadow flex items-center justify-center text-xl shrink-0">
+            🧱
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-kids text-sm sm:text-base font-bold text-amber-950 truncate">¿Cuál es más grande?</h2>
+            <p class="hidden sm:block text-[11px] font-bold text-amber-800/80">Mueve las barras y toca el signo correcto.</p>
+          </div>
+        </div>
+
+        <div class="bg-white px-3.5 py-1 rounded-xl border-2 border-amber-300 shadow-inner text-center shrink-0">
+          <span id="lab-equation-display" class="font-kids text-xl sm:text-2xl font-bold text-amber-900">34 ? 28</span>
+        </div>
+      </div>
+
+      <!-- Sliders con Bloques Base 10 lado a lado -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1 min-h-0">
+
+        <!-- Número A -->
+        <div class="bg-emerald-50/80 p-2.5 sm:p-3 rounded-[1.3rem] border-2 border-emerald-200 flex flex-col justify-between gap-1.5 min-h-0">
+          <div class="flex items-center justify-between shrink-0">
+            <span class="text-[11px] font-black text-emerald-900 uppercase">Número A</span>
+            <span id="lab-num-a-badge" class="font-kids text-2xl font-bold text-white bg-emerald-500 px-3 rounded-xl shadow leading-tight">34</span>
+          </div>
+          <input id="slider-num-a" type="range" min="0" max="99" value="34" class="kids-slider w-full bg-emerald-200 text-emerald-600 shrink-0">
+          <div id="lab-blocks-a-desc" class="text-[11px] font-extrabold text-emerald-800 shrink-0">3 decenas (30) + 4 unidades</div>
+          <div id="lab-blocks-a-tray" class="flex-1 min-h-[46px] flex flex-wrap items-end gap-1 bg-white p-2 rounded-xl border border-emerald-100 shadow-inner overflow-hidden"></div>
+        </div>
+
+        <!-- Número B -->
+        <div class="bg-sky-50/80 p-2.5 sm:p-3 rounded-[1.3rem] border-2 border-sky-200 flex flex-col justify-between gap-1.5 min-h-0">
+          <div class="flex items-center justify-between shrink-0">
+            <span class="text-[11px] font-black text-sky-900 uppercase">Número B</span>
+            <span id="lab-num-b-badge" class="font-kids text-2xl font-bold text-white bg-sky-500 px-3 rounded-xl shadow leading-tight">28</span>
+          </div>
+          <input id="slider-num-b" type="range" min="0" max="99" value="28" class="kids-slider w-full bg-sky-200 text-sky-600 shrink-0">
+          <div id="lab-blocks-b-desc" class="text-[11px] font-extrabold text-sky-800 shrink-0">2 decenas (20) + 8 unidades</div>
+          <div id="lab-blocks-b-tray" class="flex-1 min-h-[46px] flex flex-wrap items-end gap-1 bg-white p-2 rounded-xl border border-sky-100 shadow-inner overflow-hidden"></div>
+        </div>
+
+      </div>
+
+      <!-- Botones de signos -->
+      <div class="grid grid-cols-3 gap-2 max-w-md w-full mx-auto shrink-0">
+        <button type="button" onclick="testLabSign('>')" class="btn-toy py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-400 border-b-4 border-b-emerald-600 text-emerald-950 font-kids font-bold flex flex-col items-center shadow">
+          <span class="text-2xl sm:text-3xl leading-none">&gt;</span>
+          <span class="text-[10px] font-black text-emerald-800 uppercase">Mayor</span>
+        </button>
+        <button type="button" onclick="testLabSign('=')" class="btn-toy py-2 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-400 border-b-4 border-b-amber-600 text-amber-950 font-kids font-bold flex flex-col items-center shadow">
+          <span class="text-2xl sm:text-3xl leading-none">=</span>
+          <span class="text-[10px] font-black text-amber-800 uppercase">Igual</span>
+        </button>
+        <button type="button" onclick="testLabSign('<')" class="btn-toy py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-400 border-b-4 border-b-sky-600 text-sky-950 font-kids font-bold flex flex-col items-center shadow">
+          <span class="text-2xl sm:text-3xl leading-none">&lt;</span>
+          <span class="text-[10px] font-black text-sky-800 uppercase">Menor</span>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         VISTA 3: RETO DEL PANTANO (Sin scroll)
+    ========================================================================= -->
+    <section id="view-quiz" class="hidden bg-white/95 rounded-[1.6rem] p-2.5 sm:p-4 shadow-xl border-4 border-white flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+      <!-- Marcador -->
+      <div class="flex items-center justify-between gap-2 bg-gradient-to-r from-lime-100 to-emerald-100 px-3 py-2 rounded-2xl border-2 border-emerald-200 shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-white border-2 border-emerald-300 flex items-center justify-center text-2xl shadow-sm">🐊</div>
+          <div>
+            <div class="font-kids text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Guardián del Pantano</div>
+            <div class="text-[10px] font-bold text-emerald-700">¡Ayudá a Tito!</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-emerald-200 text-center">
+            <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Pts</span>
+            <span id="quiz-score" class="font-kids text-base font-bold text-emerald-600 leading-none">0</span>
+          </div>
+          <div class="bg-white px-2.5 py-0.5 rounded-xl border border-amber-200 text-center">
+            <span class="text-[8px] uppercase font-black text-slate-400 block leading-none">Racha</span>
+            <span id="quiz-streak" class="font-kids text-base font-bold text-amber-500 leading-none">⭐0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta visual del desafío -->
+      <div class="bg-gradient-to-br from-emerald-800 via-teal-800 to-sky-900 rounded-[1.5rem] p-4 text-white shadow-lg border-4 border-emerald-600 text-center flex-1 flex flex-col justify-center gap-2">
+        <span class="inline-block mx-auto px-3 py-0.5 rounded-full bg-white/15 text-lime-200 text-[10px] font-black uppercase">
+          Desafío #<span id="quiz-num">1</span>
+        </span>
+        <div id="quiz-visual-pair" class="flex items-center justify-center gap-3 py-1"></div>
+        <h3 id="quiz-prompt" class="text-sm sm:text-base font-extrabold text-white/95"></h3>
+        <p id="quiz-hint" class="text-[11px] text-lime-200 font-bold bg-black/20 inline-block mx-auto px-3 py-0.5 rounded-full"></p>
+      </div>
+
+      <!-- Opciones -->
+      <div id="quiz-options-container" class="grid grid-cols-3 gap-2 shrink-0"></div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-500 font-bold shrink-0">
+        <span>Tocá el signo correcto</span>
+        <button id="btn-skip-quiz" type="button" class="underline hover:text-emerald-700 font-black">Siguiente ⏭️</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST DE MENSAJES -->
+  <div id="toast-msg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div id="toast-box" class="px-5 py-3 rounded-2xl bg-slate-900 text-white font-kids font-bold text-sm shadow-2xl flex items-center gap-2 border-2 border-slate-700">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">¡Mensaje!</span>
+    </div>
+  </div>
+
+  <!-- CANVAS DE CONFETI -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
+
+  <script>
+    /* =========================================================================
+       1. SONIDOS (Web Audio API)
+    ========================================================================= */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playChompSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.1);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } catch (e) {}
+    }
+
+    function playVictoryChime() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const t = audioCtx.currentTime + idx * 0.065;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.35);
+        });
+      } catch (e) {}
+    }
+
+    function playSplashPop(freq = 460) {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + 0.08);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(text, emoji = '✨', isSuccess = true) {
+      const toast = document.getElementById('toast-msg');
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+
+      box.className = isSuccess
+        ? 'px-5 py-3 rounded-2xl bg-emerald-700 text-white font-kids font-bold text-sm shadow-2xl flex items-center gap-2 border-2 border-emerald-300'
+        : 'px-5 py-3 rounded-2xl bg-rose-600 text-white font-kids font-bold text-sm shadow-2xl flex items-center gap-2 border-2 border-rose-200';
+
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+      }, 2200);
+    }
+
+    /* =========================================================================
+       2. SVG EXPRESIVO DEL COCODRILO TITO
+    ========================================================================= */
+    function buildCrocSVG(sign) {
+      if (sign === '>') {
+        // Boca abierta hacia la izquierda (come al lado izquierdo)
+        return `
+          <svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-32 sm:h-32 drop-shadow-lg animate-pop">
+            <circle cx="72" cy="30" r="14" fill="#16a34a" stroke="#14532d" stroke-width="4"/>
+            <circle cx="69" cy="29" r="6" fill="#ffffff"/>
+            <circle cx="67" cy="29" r="3" fill="#0f172a"/>
+            <!-- Mandíbula superior -->
+            <path d="M98 48 C 82 28, 40 34, 14 22 L 26 42 L 88 58 Z" fill="#22c55e" stroke="#14532d" stroke-width="4" stroke-linejoin="round"/>
+            <!-- Dientes superiores -->
+            <polygon points="34,34 40,46 47,36" fill="#ffffff"/>
+            <polygon points="54,39 60,51 67,41" fill="#ffffff"/>
+            <!-- Mandíbula inferior -->
+            <path d="M98 72 C 82 92, 40 86, 14 98 L 26 78 L 88 62 Z" fill="#16a34a" stroke="#14532d" stroke-width="4" stroke-linejoin="round"/>
+            <!-- Dientes inferiores -->
+            <polygon points="34,86 40,74 47,84" fill="#ffffff"/>
+            <polygon points="54,81 60,69 67,79" fill="#ffffff"/>
+            <!-- Símbolo > brillante -->
+            <rect x="74" y="46" width="38" height="30" rx="10" fill="#fef08a" stroke="#14532d" stroke-width="3"/>
+            <text x="93" y="69" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="24" font-weight="700" fill="#14532d">&gt;</text>
+          </svg>`;
+      }
+      if (sign === '<') {
+        // Boca abierta hacia la derecha (come al lado derecho)
+        return `
+          <svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-32 sm:h-32 drop-shadow-lg animate-pop">
+            <circle cx="48" cy="30" r="14" fill="#0284c7" stroke="#0c4a6e" stroke-width="4"/>
+            <circle cx="51" cy="29" r="6" fill="#ffffff"/>
+            <circle cx="53" cy="29" r="3" fill="#0f172a"/>
+            <path d="M22 48 C 38 28, 80 34, 106 22 L 94 42 L 32 58 Z" fill="#22c55e" stroke="#14532d" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="86,34 80,46 73,36" fill="#ffffff"/>
+            <polygon points="66,39 60,51 53,41" fill="#ffffff"/>
+            <path d="M22 72 C 38 92, 80 86, 106 98 L 94 78 L 32 62 Z" fill="#16a34a" stroke="#14532d" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="86,86 80,74 73,84" fill="#ffffff"/>
+            <polygon points="66,81 60,69 53,79" fill="#ffffff"/>
+            <rect x="8" y="46" width="38" height="30" rx="10" fill="#fef08a" stroke="#14532d" stroke-width="3"/>
+            <text x="27" y="69" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="24" font-weight="700" fill="#14532d">&lt;</text>
+          </svg>`;
+      }
+      // Igual (=)
+      return `
+        <svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-32 sm:h-32 drop-shadow-lg animate-pop">
+          <circle cx="44" cy="30" r="13" fill="#22c55e" stroke="#14532d" stroke-width="4"/>
+          <circle cx="76" cy="30" r="13" fill="#22c55e" stroke="#14532d" stroke-width="4"/>
+          <circle cx="44" cy="30" r="5" fill="#ffffff"/><circle cx="44" cy="30" r="2.5" fill="#0f172a"/>
+          <circle cx="76" cy="30" r="5" fill="#ffffff"/><circle cx="76" cy="30" r="2.5" fill="#0f172a"/>
+          <rect x="16" y="42" width="88" height="52" rx="22" fill="#f59e0b" stroke="#92400e" stroke-width="4"/>
+          <rect x="34" y="57" width="52" height="10" rx="5" fill="#ffffff"/>
+          <rect x="34" y="73" width="52" height="10" rx="5" fill="#ffffff"/>
+        </svg>`;
+    }
+
+    /* =========================================================================
+       3. VISTA 1: LA LAGUNA
+    ========================================================================= */
+    let pondLeftCount = 5;
+    let pondRightCount = 3;
+    let currentFoodIcon = '🐟';
+
+    function renderPond() {
+      document.getElementById('pond-left-count').textContent = pondLeftCount;
+      document.getElementById('pond-right-count').textContent = pondRightCount;
+
+      const leftBox = document.getElementById('pond-left-items');
+      const rightBox = document.getElementById('pond-right-items');
+
+      leftBox.innerHTML = pondLeftCount === 0
+        ? `<span class="text-xs font-bold text-slate-400">Sin comida</span>`
+        : Array.from({ length: pondLeftCount }, () => `<span class="text-2xl sm:text-3xl animate-pop">${currentFoodIcon}</span>`).join('');
+
+      rightBox.innerHTML = pondRightCount === 0
+        ? `<span class="text-xs font-bold text-slate-400">Sin comida</span>`
+        : Array.from({ length: pondRightCount }, () => `<span class="text-2xl sm:text-3xl animate-pop">${currentFoodIcon}</span>`).join('');
+
+      const sign = pondLeftCount > pondRightCount ? '>' : pondLeftCount < pondRightCount ? '<' : '=';
+      document.getElementById('pond-math-equation').textContent = `${pondLeftCount} ${sign} ${pondRightCount}`;
+      document.getElementById('croc-stage').innerHTML = buildCrocSVG(sign);
+
+      const label = document.getElementById('croc-verdict-label');
+      if (sign === '>') {
+        label.textContent = `${pondLeftCount} es MAYOR que ${pondRightCount}`;
+      } else if (sign === '<') {
+        label.textContent = `${pondLeftCount} es MENOR que ${pondRightCount}`;
+      } else {
+        label.textContent = `¡Iguales! ${pondLeftCount} = ${pondRightCount}`;
+      }
+    }
+
+    window.changePondItem = function(side, delta) {
+      if (side === 'left') pondLeftCount = Math.max(0, Math.min(12, pondLeftCount + delta));
+      else pondRightCount = Math.max(0, Math.min(12, pondRightCount + delta));
+      playChompSound();
+      renderPond();
+    };
+
+    window.changePondFood = function(food) {
+      currentFoodIcon = food;
+      document.querySelectorAll('.food-btn').forEach(btn => {
+        if (btn.getAttribute('data-food') === food) {
+          btn.className = 'food-btn btn-toy py-1.5 px-3 rounded-2xl bg-sky-100 border-2 border-sky-400 text-sm font-black text-sky-900 shadow-sm';
+        } else {
+          btn.className = 'food-btn btn-toy py-1.5 px-3 rounded-2xl bg-white border-2 border-slate-200 text-sm font-black text-slate-700';
+        }
+      });
+      playSplashPop(540);
+      renderPond();
+    };
+
+    /* =========================================================================
+       4. VISTA 2: LABORATORIO DE NÚMEROS (Decenas y Unidades)
+    ========================================================================= */
+    let labNumA = 34;
+    let labNumB = 28;
+
+    function buildBlocksHTML(num, rodClass, dotClass) {
+      const tens = Math.floor(num / 10);
+      const units = num % 10;
+      let html = '';
+      for (let t = 0; t < tens; t++) {
+        html += `<div class="ten-rod ${rodClass} shadow-sm" title="10">
+          <div class="ten-rod-seg"></div><div class="ten-rod-seg"></div><div class="ten-rod-seg"></div><div class="ten-rod-seg"></div>
+        </div>`;
+      }
+      for (let u = 0; u < units; u++) {
+        html += `<div class="w-4 h-4 rounded-md ${dotClass} shadow-sm" title="1"></div>`;
+      }
+      return html || `<span class="text-xs font-bold text-slate-400">0</span>`;
+    }
+
+    function renderLab() {
+      document.getElementById('lab-num-a-badge').textContent = labNumA;
+      document.getElementById('lab-num-b-badge').textContent = labNumB;
+      document.getElementById('lab-equation-display').textContent = `${labNumA} ? ${labNumB}`;
+
+      const tA = Math.floor(labNumA / 10), uA = labNumA % 10;
+      const tB = Math.floor(labNumB / 10), uB = labNumB % 10;
+
+      document.getElementById('lab-blocks-a-desc').textContent = `${tA} decena${tA === 1 ? '' : 's'} (${tA * 10}) + ${uA} unidad${uA === 1 ? '' : 'es'}`;
+      document.getElementById('lab-blocks-b-desc').textContent = `${tB} decena${tB === 1 ? '' : 's'} (${tB * 10}) + ${uB} unidad${uB === 1 ? '' : 'es'}`;
+
+      document.getElementById('lab-blocks-a-tray').innerHTML = buildBlocksHTML(labNumA, 'bg-emerald-500 border border-emerald-700', 'bg-emerald-400 border border-emerald-600');
+      document.getElementById('lab-blocks-b-tray').innerHTML = buildBlocksHTML(labNumB, 'bg-sky-500 border border-sky-700', 'bg-sky-400 border border-sky-600');
+    }
+
+    document.getElementById('slider-num-a').addEventListener('input', (e) => {
+      labNumA = parseInt(e.target.value, 10);
+      playSplashPop(320 + labNumA * 3);
+      renderLab();
+    });
+
+    document.getElementById('slider-num-b').addEventListener('input', (e) => {
+      labNumB = parseInt(e.target.value, 10);
+      playSplashPop(320 + labNumB * 3);
+      renderLab();
+    });
+
+    window.testLabSign = function(chosenSign) {
+      const correctSign = labNumA > labNumB ? '>' : labNumA < labNumB ? '<' : '=';
+      if (chosenSign === correctSign) {
+        document.getElementById('lab-equation-display').textContent = `${labNumA} ${correctSign} ${labNumB}`;
+        playChompSound();
+        playVictoryChime();
+        triggerConfetti();
+        showToast(`¡Genial! ${labNumA} ${correctSign} ${labNumB}`, '🐊', true);
+      } else {
+        playSplashPop(170);
+        showToast('¡Casi! Mirá las barras de decenas y probá otra vez.', '💡', false);
+      }
+    };
+
+    /* =========================================================================
+       5. VISTA 3: RETO DEL PANTANO
+    ========================================================================= */
+    let quizScore = 0;
+    let quizStreak = 0;
+    let currentQuizIndex = 0;
+
+    const CROC_CHALLENGES = [
+      { a: 15, b: 9,  prompt: '¿Qué signo va entre 15 y 9?', hint: 'El 15 tiene 1 decena; el 9 no llega a decena.', answer: '>' },
+      { a: 7,  b: 12, prompt: '¿Qué signo va entre 7 y 12?', hint: 'La bocota se abre siempre hacia el 12.', answer: '<' },
+      { a: 10, b: 10, prompt: '10 manzanas de cada lado...', hint: '¡Tienen la misma cantidad exacta!', answer: '=' },
+      { a: 45, b: 54, prompt: 'Compara 45 y 54', hint: 'Mirá primero las decenas: 4 contra 5.', answer: '<' },
+      { a: 80, b: 20, prompt: '¿Quién tiene más?', hint: '8 decenas es mucho más que 2 decenas.', answer: '>' },
+      { a: 33, b: 33, prompt: 'Compara 33 y 33', hint: 'Decenas iguales y unidades iguales.', answer: '=' }
+    ];
+
+    function loadQuizChallenge() {
+      const c = CROC_CHALLENGES[currentQuizIndex % CROC_CHALLENGES.length];
+      document.getElementById('quiz-num').textContent = (currentQuizIndex % CROC_CHALLENGES.length) + 1;
+      document.getElementById('quiz-prompt').textContent = c.prompt;
+      document.getElementById('quiz-hint').textContent = `Pista: ${c.hint}`;
+      document.getElementById('quiz-visual-pair').innerHTML = `
+        <span class="font-kids text-5xl sm:text-6xl font-bold bg-white/15 px-5 py-2 rounded-3xl border-2 border-white/25">${c.a}</span>
+        <span id="quiz-gap-sign" class="font-kids text-4xl font-bold text-amber-300 animate-pulse">?</span>
+        <span class="font-kids text-5xl sm:text-6xl font-bold bg-white/15 px-5 py-2 rounded-3xl border-2 border-white/25">${c.b}</span>
+      `;
+
+      const container = document.getElementById('quiz-options-container');
+      container.innerHTML = '';
+
+      ['>', '=', '<'].forEach(opt => {
+        const label = opt === '>' ? 'Mayor' : opt === '<' ? 'Menor' : 'Igual';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-toy py-4 px-2 rounded-[1.6rem] bg-white border-2 border-emerald-300 border-b-[6px] border-b-emerald-500 text-emerald-950 font-kids font-bold shadow flex flex-col items-center justify-center';
+        btn.innerHTML = `<span class="text-4xl leading-none">${opt}</span><span class="text-xs font-black text-slate-500 uppercase mt-1">${label}</span>`;
+
+        btn.onclick = () => {
+          if (opt === c.answer) {
+            quizScore += 10;
+            quizStreak += 1;
+            document.getElementById('quiz-score').textContent = quizScore;
+            document.getElementById('quiz-streak').textContent = `⭐ ${quizStreak}`;
+            const gap = document.getElementById('quiz-gap-sign');
+            gap.textContent = opt;
+            gap.classList.remove('animate-pulse');
+            btn.className = 'btn-toy py-4 px-2 rounded-[1.6rem] bg-emerald-500 border-2 border-emerald-600 border-b-[6px] border-b-emerald-800 text-white font-kids font-bold shadow flex flex-col items-center justify-center';
+            playChompSound();
+            playVictoryChime();
+            triggerConfetti();
+            showToast('¡Excelente! +10 puntos', '🎉', true);
+            setTimeout(() => {
+              currentQuizIndex++;
+              loadQuizChallenge();
+            }, 1150);
+          } else {
+            quizStreak = 0;
+            document.getElementById('quiz-streak').textContent = '⭐ 0';
+            btn.className = 'btn-toy py-4 px-2 rounded-[1.6rem] bg-rose-500 border-2 border-rose-600 border-b-[6px] border-b-rose-800 text-white font-kids font-bold shadow flex flex-col items-center justify-center';
+            playSplashPop(160);
+            showToast('Probá otro signo, mirá la pista.', '💡', false);
+          }
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    document.getElementById('btn-skip-quiz').onclick = () => {
+      currentQuizIndex++;
+      loadQuizChallenge();
+    };
+
+    /* =========================================================================
+       6. NAVEGACIÓN, SONIDO Y CONFETI
+    ========================================================================= */
+    const tabPond = document.getElementById('tab-pond');
+    const tabLab = document.getElementById('tab-lab');
+    const tabQuiz = document.getElementById('tab-quiz');
+
+    const viewPond = document.getElementById('view-pond');
+    const viewLab = document.getElementById('view-lab');
+    const viewQuiz = document.getElementById('view-quiz');
+
+    function switchTab(mode) {
+      [tabPond, tabLab, tabQuiz].forEach(b => {
+        b.className = 'btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 border-b-4 border-slate-200 flex items-center justify-center gap-1';
+      });
+      viewPond.classList.add('hidden');
+      viewLab.classList.add('hidden');
+      viewQuiz.classList.add('hidden');
+
+      if (mode === 'pond') {
+        tabPond.className = 'btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold transition-all bg-emerald-500 text-white border-b-4 border-emerald-700 shadow flex items-center justify-center gap-1';
+        viewPond.classList.remove('hidden');
+      } else if (mode === 'lab') {
+        tabLab.className = 'btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold transition-all bg-amber-500 text-white border-b-4 border-amber-700 shadow flex items-center justify-center gap-1';
+        viewLab.classList.remove('hidden');
+        renderLab();
+      } else {
+        tabQuiz.className = 'btn-toy py-1.5 px-1.5 rounded-xl font-kids text-[11px] sm:text-sm font-bold transition-all bg-teal-600 text-white border-b-4 border-teal-800 shadow flex items-center justify-center gap-1';
+        viewQuiz.classList.remove('hidden');
+      }
+    }
+
+    tabPond.onclick = () => switchTab('pond');
+    tabLab.onclick = () => switchTab('lab');
+    tabQuiz.onclick = () => switchTab('quiz');
+
+    document.getElementById('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado', '🔔', true);
+    };
+
+    // Confeti
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function triggerConfetti() {
+      const colors = ['#22c55e', '#facc15', '#38bdf8', '#fb7185', '#a855f7'];
+      for (let i = 0; i < 48; i++) {
+        confettiParticles.push({
+          x: confettiCanvas.width / 2,
+          y: confettiCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 5,
+          color: colors[i % colors.length],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          opacity: 1
+        });
+      }
+    }
+
+    function animateConfetti() {
+      if (confettiParticles.length > 0) {
+        confCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        for (let i = confettiParticles.length - 1; i >= 0; i--) {
+          const p = confettiParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.34;
+          p.rot += p.vRot;
+          p.opacity -= 0.016;
+          if (p.opacity <= 0) {
+            confettiParticles.splice(i, 1);
+            continue;
+          }
+          confCtx.save();
+          confCtx.globalAlpha = p.opacity;
+          confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180);
+          confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          confCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPond();
+      renderLab();
+      loadQuizChallenge();
+      animateConfetti();
+    });
+  </script>
+</body>
+</html>

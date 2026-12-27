@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pajaritos y Casitas Numéricas SVG</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 8px;
+  font-family: "Fredoka", Arial, sans-serif;
+  background: radial-gradient(circle at top, #e0f2fe, #dcfce7 60%, #fef9c3);
+  color: #1e293b;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.card {
+  width: 100%;
+  max-width: 450px;
+  background: #ffffff;
+  border: 4px solid #38bdf8;
+  border-radius: 28px;
+  padding: 10px 12px 12px;
+  box-shadow: 0 12px 30px rgba(2, 132, 199, 0.18);
+  position: relative;
+  overflow: hidden;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(18px, 4.5vw, 22px);
+  color: #0369a1;
+  line-height: 1.15;
+}
+
+.sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.badge {
+  background: #fef3c7;
+  color: #92400e;
+  border: 2px solid #facc15;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.icon-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: linear-gradient(180deg, #fb923c, #ea580c);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #9a3412;
+}
+
+.icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #9a3412;
+}
+
+/* Selector de niveles */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 5px;
+  border-radius: 16px;
+  margin-bottom: 8px;
+}
+
+.tab-btn {
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #475569;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 4px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  transition: transform 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.tab-btn.active {
+  border-color: #0284c7;
+  background: #e0f2fe;
+  color: #0369a1;
+  transform: scale(1.03);
+}
+
+.svg-wrap {
+  width: 100%;
+  aspect-ratio: 420 / 550;
+  max-height: 75vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+svg#birds-svg {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  overflow: visible;
+}
+
+.bird-sticker {
+  cursor: grab;
+}
+
+.bird-sticker:active {
+  cursor: grabbing;
+}
+
+.bird-placed {
+  cursor: default;
+}
+
+@keyframes chirpBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.03); }
+}
+
+.win-chirp {
+  animation: chirpBounce 0.7s ease-in-out infinite;
+}
+
+.win-banner {
+  display: none;
+  position: absolute;
+  inset-inline: 12px;
+  bottom: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #22c55e;
+  border-radius: 20px;
+  padding: 11px 14px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 20;
+}
+
+.win-banner.show {
+  display: flex;
+}
+
+.win-banner h2 {
+  margin: 0;
+  font-size: 16px;
+  color: #15803d;
+}
+
+.win-banner p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #475569;
+}
+
+.next-btn {
+  border: 0;
+  border-radius: 14px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+  color: white;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #14532d;
+  flex-shrink: 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <div class="header-row">
+    <div>
+      <h1>🐦 Pajaritos a su Casita</h1>
+      <p class="sub" id="status-hint">Resolvé la suma y llevá cada pajarito a su nido</p>
+    </div>
+    <div class="actions">
+      <span class="badge" id="progress-badge">0 / 6</span>
+      <button class="icon-btn" onclick="resetCurrent()" title="Nuevas cuentas">🔄</button>
+    </div>
+  </div>
+
+  <!-- Selector de Dificultad / Lámina -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-original" onclick="setMode('original')">📋 Lámina Exacta</button>
+    <button class="tab-btn" id="tab-easy" onclick="setMode('easy')">🌱 Sumas Fáciles</button>
+    <button class="tab-btn" id="tab-challenge" onclick="setMode('challenge')">🚀 Desafío +</button>
+  </div>
+
+  <!-- Lienzo SVG -->
+  <div class="svg-wrap">
+    <svg id="birds-svg" viewBox="0 0 420 550" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="3.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.24"/>
+        </filter>
+        <linearGradient id="woodBanner" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fde68a"/>
+          <stop offset="50%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#b45309"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Capa 1: Cartel superior con dos pajaritos + 6 Casitas con resultados -->
+      <g id="scene-layer"></g>
+
+      <!-- Capa 2: Pajaritos ya posados en sus casitas -->
+      <g id="placed-layer"></g>
+
+      <!-- Capa 3: 6 Pajaritos stickers arrastrables con sus sumas -->
+      <g id="birds-layer"></g>
+    </svg>
+  </div>
+
+  <!-- Banner de Victoria -->
+  <div class="win-banner" id="win-banner">
+    <div>
+      <h2>🎉 ¡Todos los pajaritos en casa!</h2>
+      <p>¡Calculaste todas las sumas súper bien!</p>
+    </div>
+    <button class="next-btn" onclick="resetCurrent()">Nuevas sumas ✨</button>
+  </div>
+</div>
+
+<script>
+const svg = document.getElementById("birds-svg");
+const sceneLayer = document.getElementById("scene-layer");
+const placedLayer = document.getElementById("placed-layer");
+const birdsLayer = document.getElementById("birds-layer");
+
+let currentMode = "original";
+let targets = [];
+let placedCount = 0;
+let selectedBird = null;
+let dragOffset = { x: 0, y: 0 };
+let audioReady = false;
+
+async function initAudio() {
+  if (!audioReady && typeof Tone !== "undefined") {
+    await Tone.start();
+    audioReady = true;
+  }
+}
+
+function playChirpPop(step) {
+  if (!audioReady) return;
+  const notes = ["C5", "E5", "G5", "A5", "B5", "C6"];
+  const synth = new Tone.Synth({
+    oscillator: { type: "sine" },
+    envelope: { attack: 0.008, decay: 0.12, sustain: 0, release: 0.1 }
+  }).toDestination();
+  synth.triggerAttackRelease(notes[step % notes.length], "16n");
+  setTimeout(() => synth.triggerAttackRelease(notes[(step + 2) % notes.length], "32n"), 55);
+}
+
+function playWrongBuzz() {
+  if (!audioReady) return;
+  const synth = new Tone.Synth({
+    oscillator: { type: "triangle" },
+    envelope: { attack: 0.01, decay: 0.14, sustain: 0, release: 0.1 }
+  }).toDestination();
+  synth.triggerAttackRelease("A3", "16n");
+}
+
+function playWinMelody() {
+  if (!audioReady) return;
+  const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+  const now = Tone.now();
+  synth.triggerAttackRelease("C5", "8n", now);
+  synth.triggerAttackRelease("E5", "8n", now + 0.1);
+  synth.triggerAttackRelease("G5", "8n", now + 0.2);
+  synth.triggerAttackRelease("C6", "4n", now + 0.3);
+}
+
+// Paleta de los 6 pajaritos caricaturescos de la imagen
+const birdStyles = [
+  { body: "#38bdf8", wing: "#0284c7", belly: "#fef08a", stroke: "#0c4a6e" }, // Celeste
+  { body: "#fde047", wing: "#eab308", belly: "#fef9c3", stroke: "#854d0e" }, // Amarillo
+  { body: "#f472b6", wing: "#db2777", belly: "#fce7f3", stroke: "#831843" }, // Rosa
+  { body: "#84cc16", wing: "#4d7c0f", belly: "#ecfccb", stroke: "#1a2e05" }, // Verde
+  { body: "#a855f7", wing: "#7e22ce", belly: "#f3e8ff", stroke: "#4c1d95" }, // Violeta
+  { body: "#fb923c", wing: "#ea580c", belly: "#ffedd5", stroke: "#7c2d12" }  // Naranja
+];
+
+// Paleta de las 6 casitas coloridas de la imagen
+const houseStyles = [
+  { wall: "#38bdf8", roof: "#facc15", stroke: "#0369a1", heart: "#a855f7" }, // Celeste con techo amarillo
+  { wall: "#f472b6", roof: "#ec4899", stroke: "#831843", heart: "#facc15" }, // Rosa
+  { wall: "#fde047", roof: "#3b82f6", stroke: "#1e3a8a", heart: "#ec4899" }, // Amarilla con techo azul
+  { wall: "#a855f7", roof: "#65a30d", stroke: "#365314", heart: "#ec4899" }, // Violeta con techo verde
+  { wall: "#facc15", roof: "#ef4444", stroke: "#7f1d1d", heart: "#f97316" }, // Amarilla con techo rojo
+  { wall: "#22c55e", roof: "#9333ea", stroke: "#581c87", heart: "#ec4899" }  // Verde con techo violeta
+];
+
+// ==================== ILUSTRACIONES SVG ====================
+function drawBirdStickerSVG(style, equationText, flipX = false) {
+  const dir = flipX ? -1 : 1;
+  return `
+    <!-- Halo blanco punteado de recorte -->
+    <rect class="sticker-rim" x="-56" y="-44" width="112" height="84" rx="22" fill="#ffffff" stroke="#475569" stroke-width="2" stroke-dasharray="4.5 3.5"/>
+
+    <!-- Ramita con hojas y florecitas rosas -->
+    <g transform="translate(0, 14)">
+      <ellipse cx="-42" cy="-8" rx="11" ry="6" fill="#22c55e" stroke="#14532d" stroke-width="1.5" transform="rotate(-25 -42 -8)"/>
+      <ellipse cx="42" cy="-8" rx="11" ry="6" fill="#22c55e" stroke="#14532d" stroke-width="1.5" transform="rotate(25 42 -8)"/>
+      <circle cx="-40" cy="4" r="6" fill="#f472b6"/><circle cx="-40" cy="4" r="2.2" fill="#facc15"/>
+      <circle cx="40" cy="4" r="6" fill="#f472b6"/><circle cx="40" cy="4" r="2.2" fill="#facc15"/>
+    </g>
+
+    <!-- Pajarito caricaturesco -->
+    <g transform="translate(0, -10) scale(${dir}, 1)">
+      <!-- Cola -->
+      <path d="M 18 4 L 42 -12 L 44 -2 L 26 8 L 46 2 L 42 12 L 20 14 Z" fill="${style.wing}" stroke="${style.stroke}" stroke-width="2" stroke-linejoin="round"/>
+      <!-- Patitas -->
+      <path d="M -6 20 L -6 26 M 6 20 L 6 26" stroke="#ea580c" stroke-width="2.8" stroke-linecap="round"/>
+      <!-- Cuerpo y pancita -->
+      <ellipse cx="2" cy="6" rx="22" ry="18" fill="${style.body}" stroke="${style.stroke}" stroke-width="2.2"/>
+      <path d="M -18 6 C -16 20, 6 22, 10 10 C 2 10, -8 8, -18 6 Z" fill="${style.belly}"/>
+      <!-- Alita -->
+      <path d="M 0 0 C 14 -6, 26 2, 20 12 C 12 16, 2 10, 0 0 Z" fill="${style.wing}" stroke="${style.stroke}" stroke-width="2"/>
+      <!-- Cabeza con copetito -->
+      <path d="M -8 -24 Q -2 -34 4 -24 Q 10 -32 10 -22" fill="${style.body}" stroke="${style.stroke}" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="-8" cy="-10" r="17" fill="${style.body}" stroke="${style.stroke}" stroke-width="2.2"/>
+      <!-- Ojo grande kawaii -->
+      <circle cx="-13" cy="-12" r="5.5" fill="#09090b"/>
+      <circle cx="-15" cy="-14" r="2" fill="#ffffff"/>
+      <circle cx="-11" cy="-10" r="0.9" fill="#ffffff"/>
+      <!-- Mejilla y piquito -->
+      <ellipse cx="-6" cy="-5" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.8"/>
+      <polygon points="-23,-10 -32,-6 -23,-3" fill="#f97316" stroke="#9a3412" stroke-width="1.6" stroke-linejoin="round"/>
+      <polygon points="-23,-4 -29,-2 -23,0" fill="#facc15" stroke="#9a3412" stroke-width="1.4" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Cartelito crema con la operación matemática -->
+    <g transform="translate(0, 22)">
+      <rect x="-46" y="-12" width="92" height="24" rx="8" fill="#fffbeb" stroke="#78350f" stroke-width="2.2"/>
+      <text x="0" y="5" text-anchor="middle" fill="#1e293b" font-size="14.5" font-weight="700">${equationText}</text>
+    </g>
+  `;
+}
+
+function drawBirdhouseSVG(style, resultVal) {
+  return `
+    <!-- Halo punteado -->
+    <rect x="-56" y="-54" width="112" height="104" rx="22" fill="#ffffff" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4.5 3.5"/>
+
+    <!-- Cercas de madera y hojitas verdes -->
+    <g transform="translate(0, 22)">
+      <rect x="-48" y="-14" width="12" height="28" rx="3" fill="#b45309" stroke="#451a03" stroke-width="1.8"/>
+      <rect x="36" y="-14" width="12" height="28" rx="3" fill="#b45309" stroke="#451a03" stroke-width="1.8"/>
+      <ellipse cx="-44" cy="4" rx="14" ry="8" fill="#16a34a" transform="rotate(-25 -44 4)"/>
+      <ellipse cx="44" cy="4" rx="14" ry="8" fill="#16a34a" transform="rotate(25 44 4)"/>
+      <ellipse cx="-32" cy="14" rx="14" ry="7" fill="#22c55e"/>
+      <ellipse cx="32" cy="14" rx="14" ry="7" fill="#22c55e"/>
+    </g>
+
+    <!-- Cuerpo de la casita -->
+    <polygon points="-34,-12 0,-42 34,-12 34,32 -34,32" fill="${style.wall}" stroke="${style.stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+
+    <!-- Tejado a dos aguas -->
+    <path d="M -46 -6 L 0 -48 L 46 -6 L 38 2 L 0 -32 L -38 2 Z" fill="${style.roof}" stroke="${style.stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+
+    <!-- Corazoncito bajo el tejado -->
+    <path d="M 0 -17 C 0 -17, -7 -23, -5 -27 C -4 -29, -1 -29, 0 -26 C 1 -29, 4 -29, 5 -27 C 7 -23, 0 -17, 0 -17 Z" fill="${style.heart}"/>
+
+    <!-- Agujero circular del nido -->
+    <circle cx="0" cy="4" r="14" fill="#451a03" stroke="#fef3c7" stroke-width="3"/>
+    <circle cx="0" cy="6" r="10" fill="#291509"/>
+
+    <!-- Florecitas decorativas -->
+    <g transform="translate(-34, 24)">
+      <circle cx="0" cy="0" r="8" fill="#f472b6"/><circle cx="0" cy="0" r="3" fill="#facc15"/>
+    </g>
+    <g transform="translate(36, 22)">
+      <circle cx="0" cy="0" r="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/><circle cx="0" cy="0" r="2.5" fill="#facc15"/>
+    </g>
+
+    <!-- Cartel crema con el resultado -->
+    <rect x="-32" y="20" width="64" height="24" rx="8" fill="#fffbeb" stroke="#78350f" stroke-width="2.2"/>
+    <text x="0" y="38" text-anchor="middle" fill="#1e293b" font-size="17" font-weight="700">${resultVal}</text>
+  `;
+}
+
+// ==================== GENERADOR DE PROBLEMAS ====================
+function generateProblems(mode) {
+  if (mode === "original") {
+    // Las 6 cuentas exactas de tu lámina
+    return [
+      { a: 35, b: 27, ans: 62 },
+      { a: 49, b: 17, ans: 66 },
+      { a: 33, b: 38, ans: 71 },
+      { a: 26, b: 17, ans: 43 },
+      { a: 55, b: 17, ans: 72 },
+      { a: 39, b: 24, ans: 63 }
+    ];
+  }
+
+  const usedAnswers = new Set();
+  const list = [];
+
+  while (list.length < 6) {
+    let a, b;
+    if (mode === "easy") {
+      a = Math.floor(Math.random() * 9) + 2; // 2 a 10
+      b = Math.floor(Math.random() * 9) + 1; // 1 a 9
+    } else {
+      a = Math.floor(Math.random() * 45) + 15; // 15 a 59
+      b = Math.floor(Math.random() * 35) + 12; // 12 a 46
+    }
+    const ans = a + b;
+    if (!usedAnswers.has(ans)) {
+      usedAnswers.add(ans);
+      list.push({ a, b, ans });
+    }
+  }
+  return list;
+}
+
+// ==================== CONSTRUIR LÁMINA ====================
+function setMode(mode) {
+  currentMode = mode;
+  ["original", "easy", "challenge"].forEach(m => {
+    document.getElementById("tab-" + m).classList.toggle("active", m === mode);
+  });
+  buildScene();
+}
+
+function resetCurrent() {
+  buildScene();
+}
+
+function buildScene() {
+  targets = [];
+  placedCount = 0;
+  selectedBird = null;
+  placedLayer.innerHTML = "";
+  birdsLayer.innerHTML = "";
+  placedLayer.classList.remove("win-chirp");
+  document.getElementById("win-banner").classList.remove("show");
+  document.getElementById("progress-badge").textContent = "0 / 6";
+  document.getElementById("status-hint").textContent = "Resolvé la suma y llevá cada pajarito a su nido";
+
+  const problems = generateProblems(currentMode);
+
+  // 1. Cartel superior de madera con los dos pajaritos (celeste y rosa)
+  sceneLayer.innerHTML = `
+    <g transform="translate(210, 44)">
+      <!-- Hojas verdes detrás -->
+      <ellipse cx="-142" cy="8" rx="22" ry="12" fill="#22c55e" transform="rotate(-20 -142 8)"/>
+      <ellipse cx="142" cy="8" rx="22" ry="12" fill="#22c55e" transform="rotate(20 142 8)"/>
+      <!-- Tablón de madera -->
+      <rect x="-126" y="-26" width="252" height="52" rx="18" fill="url(#woodBanner)" stroke="#78350f" stroke-width="3"/>
+      <text x="0" y="-2" text-anchor="middle" fill="#1e3a8a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" font-size="18.5" font-weight="700">Lleva cada pajarito</text>
+      <text x="0" y="19" text-anchor="middle" fill="#1e3a8a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" font-size="18.5" font-weight="700">a su casita</text>
+
+      <!-- Pajarito celeste izquierdo -->
+      <g transform="translate(-148, -4) scale(-0.72, 0.72)">
+        <circle cx="-8" cy="-10" r="18" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.5"/>
+        <ellipse cx="2" cy="8" rx="22" ry="18" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.5"/>
+        <circle cx="-13" cy="-12" r="5" fill="#09090b"/><circle cx="-15" cy="-14" r="1.8" fill="#fff"/>
+        <polygon points="-24,-10 -33,-6 -24,-3" fill="#f97316"/>
+      </g>
+      <!-- Pajarito rosa derecho -->
+      <g transform="translate(148, -4) scale(0.72)">
+        <circle cx="-8" cy="-10" r="18" fill="#f472b6" stroke="#831843" stroke-width="2.5"/>
+        <ellipse cx="2" cy="8" rx="22" ry="18" fill="#f472b6" stroke="#831843" stroke-width="2.5"/>
+        <circle cx="-13" cy="-12" r="5" fill="#09090b"/><circle cx="-15" cy="-14" r="1.8" fill="#fff"/>
+        <polygon points="-24,-10 -33,-6 -24,-3" fill="#f97316"/>
+      </g>
+    </g>
+  `;
+
+  // 2. Posiciones de las 6 Casitas abajo (Filas 3 y 4)
+  const houseCoords = [
+    { x: 74,  y: 355 }, { x: 210, y: 355 }, { x: 346, y: 355 },
+    { x: 74,  y: 478 }, { x: 210, y: 478 }, { x: 346, y: 478 }
+  ];
+
+  // Mezclar el orden de los resultados en las casitas
+  const houseProblems = [...problems].sort(() => Math.random() - 0.5);
+
+  houseProblems.forEach((prob, idx) => {
+    const pos = houseCoords[idx];
+    const hStyle = houseStyles[idx];
+
+    targets.push({
+      answer: prob.ans,
+      x: pos.x,
+      y: pos.y,
+      occupied: false
+    });
+
+    const houseG = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    houseG.setAttribute("transform", `translate(${pos.x}, ${pos.y})`);
+    houseG.innerHTML = drawBirdhouseSVG(hStyle, prob.ans);
+    sceneLayer.appendChild(houseG);
+  });
+
+  // 3. Posiciones de los 6 Pajaritos arriba (Filas 1 y 2)
+  const birdCoords = [
+    { x: 74,  y: 128 }, { x: 210, y: 128 }, { x: 346, y: 128 },
+    { x: 74,  y: 232 }, { x: 210, y: 232 }, { x: 346, y: 232 }
+  ];
+
+  problems.forEach((prob, idx) => {
+    const pos = birdCoords[idx];
+    const bStyle = birdStyles[idx];
+
+    const birdG = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    birdG.setAttribute("class", "bird-sticker");
+    birdG.setAttribute("data-answer", prob.ans);
+    birdG.setAttribute("data-eq", `${prob.a} + ${prob.b}`);
+    birdG.setAttribute("data-home-x", pos.x);
+    birdG.setAttribute("data-home-y", pos.y);
+    birdG.setAttribute("transform", `translate(${pos.x}, ${pos.y})`);
+    birdG.setAttribute("filter", "url(#dropShadow)");
+    birdG.innerHTML = `
+      ${drawBirdStickerSVG(bStyle, `${prob.a} + ${prob.b}`, idx % 2 === 1)}
+      <circle cx="0" cy="0" r="46" fill="transparent"/>
+    `;
+
+    birdG.addEventListener("pointerdown", onBirdDown);
+    birdsLayer.appendChild(birdG);
+  });
+}
+
+// ==================== MOTOR DE ARRASTRE POINTER EVENTS ====================
+function getSVGPoint(evt) {
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX;
+  pt.y = evt.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+function onBirdDown(evt) {
+  if (evt.currentTarget.classList.contains("bird-placed")) return;
+  evt.preventDefault();
+  initAudio();
+
+  selectedBird = evt.currentTarget;
+  selectedBird.setPointerCapture(evt.pointerId);
+  birdsLayer.appendChild(selectedBird);
+
+  const pt = getSVGPoint(evt);
+  const tf = selectedBird.transform.baseVal.getItem(0);
+  dragOffset.x = pt.x - tf.matrix.e;
+  dragOffset.y = pt.y - tf.matrix.f;
+
+  selectedBird.setAttribute("transform", `translate(${tf.matrix.e}, ${tf.matrix.f}) scale(1.12)`);
+}
+
+svg.addEventListener("pointermove", evt => {
+  if (!selectedBird) return;
+  evt.preventDefault();
+  const pt = getSVGPoint(evt);
+  selectedBird.setAttribute("transform", `translate(${pt.x - dragOffset.x}, ${pt.y - dragOffset.y}) scale(1.12)`);
+});
+
+svg.addEventListener("pointerup", evt => {
+  if (!selectedBird) return;
+  if (evt.pointerId && selectedBird.hasPointerCapture(evt.pointerId)) {
+    selectedBird.releasePointerCapture(evt.pointerId);
+  }
+
+  const tf = selectedBird.transform.baseVal.getItem(0);
+  const cx = tf.matrix.e;
+  const cy = tf.matrix.f;
+  const birdAns = parseInt(selectedBird.getAttribute("data-answer"), 10);
+  const birdEq = selectedBird.getAttribute("data-eq");
+
+  // Buscar si cayó sobre alguna casita libre
+  let hoveredHouse = null;
+  let minDist = 54;
+  for (const t of targets) {
+    if (!t.occupied) {
+      const d = Math.hypot(cx - t.x, cy - t.y);
+      if (d < minDist) {
+        minDist = d;
+        hoveredHouse = t;
+      }
+    }
+  }
+
+  if (hoveredHouse) {
+    if (hoveredHouse.answer === birdAns) {
+      // ¡Suma correcta! Posar el pajarito sobre su casita
+      hoveredHouse.occupied = true;
+      const item = selectedBird;
+      const rim = item.querySelector(".sticker-rim");
+      if (rim) rim.setAttribute("opacity", "0");
+
+      placedLayer.appendChild(item);
+      item.setAttribute("transform", `translate(${hoveredHouse.x}, ${hoveredHouse.y - 16}) scale(0.84)`);
+      item.classList.remove("bird-sticker");
+      item.classList.add("bird-placed");
+      item.removeAttribute("filter");
+
+      playChirpPop(placedCount);
+      placedCount++;
+      document.getElementById("progress-badge").textContent = `${placedCount} / 6`;
+      document.getElementById("status-hint").textContent = `¡Muy bien! ${birdEq} = ${birdAns} 🐦`;
+
+      if (placedCount === 6) {
+        playWinMelody();
+        placedLayer.classList.add("win-chirp");
+        setTimeout(() => {
+          document.getElementById("win-banner").classList.add("show");
+        }, 320);
+      }
+    } else {
+      // Casita equivocada
+      playWrongBuzz();
+      document.getElementById("status-hint").textContent = `Esa casita es el ${hoveredHouse.answer}. ¿Cuánto es ${birdEq}?`;
+      returnBirdHome(selectedBird);
+    }
+  } else {
+    returnBirdHome(selectedBird);
+  }
+
+  selectedBird = null;
+});
+
+function returnBirdHome(bird) {
+  const hx = bird.getAttribute("data-home-x");
+  const hy = bird.getAttribute("data-home-y");
+  bird.setAttribute("transform", `translate(${hx}, ${hy}) scale(1)`);
+}
+
+window.onload = buildScene;
+</script>
+</body>
+</html>
