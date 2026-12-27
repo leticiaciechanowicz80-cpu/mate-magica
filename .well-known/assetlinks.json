@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.workers.wiczstudio.mate_magica.twa",
+        "sha256_cert_fingerprints": ["05:51:1E:D0:3D:91:6C:1C:10:7A:A0:14:1A:7D:34:6D:A0:8E:EA:15:1F:2A:01:FB:E1:4E:9C:71:7C:20:99:A8"]
+      }
+    }]
